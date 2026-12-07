@@ -259,14 +259,32 @@ export default function ProductsPage() {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       aria-label="Milka Boo Flavour Menu Showcase"
-      style={{
-        backgroundColor: activeFlavour.softBg,
-        transition: "background-color 700ms cubic-bezier(0.22, 1, 0.36, 1)",
-      }}
-      className={`relative w-full h-[100svh] overflow-hidden text-[#2B1D1B] select-none ${
+      className={`relative w-full h-[100svh] overflow-hidden bg-[#ebe2f4] text-[#2B1D1B] select-none ${
         isDragging ? "cursor-grabbing" : "cursor-grab"
       }`}
     >
+      {/* Meadow Illustrated Background */}
+      <Image
+        src="/images/menu-bg.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        aria-hidden="true"
+        draggable={false}
+        className="object-cover object-center pointer-events-none select-none z-0"
+      />
+
+      {/* Subtle Flavour-Tinted Atmospheric Wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          backgroundColor: activeFlavour.softBg,
+          opacity: 0.16,
+          transition: "background-color 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      />
       {/* Subtle warm editorial top accent hairline */}
       <div
         className="pointer-events-none absolute top-0 left-0 right-0 h-[4px] z-40 transition-colors duration-700"

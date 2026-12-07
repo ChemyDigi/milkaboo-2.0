@@ -215,7 +215,7 @@ export const FLAVOURS: Flavour[] = [
     garnishImage: "/images/blackcurrentmilka1.png",
     bobaImage: "/images/Home/boba1.png",
     domeColor: "#3D1B58",
-    drinkColor: "#9E56D4",
+    drinkColor: "#8A3EC4",
     ringTextColor: "#D894FF",
     accentColor: "#7A3EA6",
     softBg: "#EDE0FA",
