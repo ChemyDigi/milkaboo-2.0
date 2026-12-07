@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { SparkleIcon, HeartOutlineIcon } from "./AboutIcons";
 import heroSceneImg from "../../public/images/about/hero-scene.jpg";
 
 /** Section 02: Seamless full-bleed cloudy panoramic Hero section matching the visual reference. */
@@ -33,12 +32,6 @@ export default function AboutHero() {
       <div className="about-container about-hero__inner">
         <div className="about-hero__grid">
           <div className="about-hero__content about-reveal">
-            <span className="about-badge about-badge--cream about-hero__badge">
-              <SparkleIcon size={14} className="text-[#f3be46]" />
-              <span>A Peek Into Our World</span>
-              <SparkleIcon size={14} className="text-[#f3be46]" />
-            </span>
-
             <h1 id="about-hero-heading" className="about-heading about-hero__title">
               About
               <br />
@@ -67,14 +60,22 @@ export default function AboutHero() {
             </svg>
           </div>
 
-          {/* Right side spacer + floating purple outline hearts near the cow mascot */}
+          {/* Right side spacer + floating hand-painted pink hearts near the cow mascot */}
           <div className="about-hero__mascot-zone" aria-hidden="true">
-            <HeartOutlineIcon
-              size={30}
+            <Image
+              src="/images/about/doodle-heart-lg.png"
+              alt=""
+              width={56}
+              height={54}
+              unoptimized
               className="about-hero__heart about-hero__heart--upper about-anim-float"
             />
-            <HeartOutlineIcon
-              size={34}
+            <Image
+              src="/images/about/doodle-heart-sm.png"
+              alt=""
+              width={40}
+              height={54}
+              unoptimized
               className="about-hero__heart about-hero__heart--lower about-anim-sway"
             />
           </div>
@@ -83,12 +84,22 @@ export default function AboutHero() {
 
       {/* Mobile-only seamless panoramic cow + milk splash scene below the copy */}
       <div className="about-hero__mobile-scene">
-        <HeartOutlineIcon
-          size={24}
+        <Image
+          src="/images/about/doodle-heart-lg.png"
+          alt=""
+          width={42}
+          height={40}
+          unoptimized
+          aria-hidden="true"
           className="about-hero__mobile-heart about-hero__mobile-heart--1 about-anim-float"
         />
-        <HeartOutlineIcon
-          size={28}
+        <Image
+          src="/images/about/doodle-heart-sm.png"
+          alt=""
+          width={32}
+          height={44}
+          unoptimized
+          aria-hidden="true"
           className="about-hero__mobile-heart about-hero__mobile-heart--2 about-anim-sway"
         />
         <Image
