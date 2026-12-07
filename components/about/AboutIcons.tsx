@@ -60,29 +60,80 @@ export function HeartFilledIcon({ className = "", size = 24 }: IconProps) {
   );
 }
 
-export function LeafPairIcon({ className = "", size = 28 }: IconProps) {
+export function HeartGlossyIcon({ className = "", size = 30 }: IconProps) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 28 28"
+      viewBox="0 0 32 32"
       fill="none"
       className={className}
       aria-hidden="true"
     >
+      <defs>
+        <linearGradient id="about-heart-gloss" x1="6" y1="5" x2="25" y2="27" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ff7bb4" />
+          <stop offset="55%" stopColor="#ff3b8b" />
+          <stop offset="100%" stopColor="#de1267" />
+        </linearGradient>
+      </defs>
       <path
-        d="M14 23C14 14.5 18.5 8 24 6C24 14 20.5 20 14 23Z"
-        fill="#69c86f"
-        stroke="#2f8d46"
-        strokeWidth="1.8"
+        d="M16 27.2C16 27.2 4.5 19.6 4.5 11.8C4.5 7.7 7.6 4.8 11.4 4.8C13.6 4.8 15.1 5.9 16 7.4C16.9 5.9 18.4 4.8 20.6 4.8C24.4 4.8 27.5 7.7 27.5 11.8C27.5 19.6 16 27.2 16 27.2Z"
+        fill="url(#about-heart-gloss)"
+      />
+      <ellipse
+        cx="11"
+        cy="10.2"
+        rx="2.6"
+        ry="1.4"
+        transform="rotate(-28 11 10.2)"
+        fill="#ffffff"
+        fillOpacity="0.55"
+      />
+    </svg>
+  );
+}
+
+export function LeafPairIcon({ className = "", size = 34 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 34 34"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="about-leaf-right" x1="17" y1="8" x2="29" y2="27" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#8be44c" />
+          <stop offset="100%" stopColor="#2fa12c" />
+        </linearGradient>
+        <linearGradient id="about-leaf-left" x1="5" y1="11" x2="17" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#a8ef65" />
+          <stop offset="100%" stopColor="#49b73b" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M17 28C17 17.5 22.2 9.5 29 7C29 17 24.5 24.2 17 28Z"
+        fill="url(#about-leaf-right)"
+        stroke="#278228"
+        strokeWidth="1.2"
         strokeLinejoin="round"
       />
       <path
-        d="M14 23C13.5 15.5 9.5 10.5 4 9.5C4.5 16.5 8.2 21 14 23Z"
-        fill="#8ae07a"
-        stroke="#2f8d46"
-        strokeWidth="1.8"
+        d="M17 28C16.3 18.8 11.6 12.6 5 11.2C5.6 19.6 10 25.5 17 28Z"
+        fill="url(#about-leaf-left)"
+        stroke="#278228"
+        strokeWidth="1.2"
         strokeLinejoin="round"
+      />
+      <path
+        d="M17 27.5C19 20.5 22.8 14.5 27.2 9.5M17 27.5C14.8 21.5 11.5 16.5 7 13"
+        stroke="#d8ffb5"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeOpacity="0.65"
       />
     </svg>
   );

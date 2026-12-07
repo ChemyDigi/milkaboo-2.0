@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export interface PhilosophyCardProps {
   title: string;
   description: string;
-  variant: "cream" | "lavender" | "pink";
+  variant: "cream" | "sky" | "lavender" | "pink";
   iconBg: "green" | "purple" | "pink";
   icon: ReactNode;
 }
