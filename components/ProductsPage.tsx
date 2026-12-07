@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, ViewTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,40 +9,154 @@ import { useLenis } from "@/components/SmoothScroll";
 
 const TOTAL = FLAVOURS.length;
 
+// Remembers the last centered flavour across /menu <-> /menu/[slug] navigations
+// so the shared-element cup always morphs directly back into its exact center spot.
+let rememberedIndex = 0;
+
 function mod(n: number, m: number) {
   return ((n % m) + m) % m;
+}
+
+/** Shortest signed modular distance in [-TOTAL/2, TOTAL/2) */
+function wrapDiff(index: number, pos: number) {
+  let d = mod(index - pos, TOTAL);
+  if (d >= TOTAL / 2) d -= TOTAL;
+  return d;
+}
+
+function getCupMetrics(index: number, pos: number, mobile: boolean) {
+  const xStep = mobile ? 68 : 44.5;
+  const t = wrapDiff(index, pos);
+  const absT = Math.abs(t);
+
+  const xVw =
+    absT <= 1
+      ? t * xStep
+      : Math.sign(t) * (xStep + (absT - 1) * (mobile ? 36 : 26));
+
+  const yVh =
+    t < 0
+      ? 2 + t * 8 - t * t * 0.4
+      : 2 + t * 14 - t * t * 1.0;
+
+  let rotDeg = -5;
+  if (t < 0) {
+    const p = Math.min(1, absT);
+    const p2 = Math.max(0, absT - 1);
+    rotDeg = -5 + p * 22 - p2 * 6;
+  } else {
+    const p = Math.min(1, absT);
+    const p2 = Math.max(0, absT - 1);
+    rotDeg = -5 + p * 14 + p2 * 6;
+  }
+
+  const scale = Math.max(0.42, 1.12 - absT * 0.48 + absT * absT * 0.06);
+  const opacity =
+    absT <= 0.35
+      ? 1
+      : absT <= 1.25
+        ? Math.max(0.76, 1 - (absT - 0.35) * 0.28)
+        : Math.max(0, 0.76 - (absT - 1.25) * 2.2);
+
+  const zIndex = absT < 0.45 ? 30 : absT < 1.35 ? 18 : 12;
+
+  return {
+    transform: `translate3d(${xVw.toFixed(3)}vw, ${yVh.toFixed(3)}vh, 0) rotate(${rotDeg.toFixed(2)}deg) scale(${scale.toFixed(4)})`,
+    opacity,
+    zIndex,
+    visibility: opacity < 0.01 ? ("hidden" as const) : ("visible" as const),
+  };
 }
 
 export default function ProductsPage() {
   const router = useRouter();
   const lenis = useLenis();
-  // Default to index 1 (Rose - deep burgundy dome) or 0 (Green Apple). Starting at 0 shows Green Apple with Custard left & Rose right!
-  const [activeIndex, setActiveIndex] = useState(0);
+
+  // Only discrete UI state lives in React — ZERO per-frame setState!
+  const [activeIndex, setActiveIndex] = useState(rememberedIndex);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-
-  // Smooth continuous wheel state driven by rAF for 60/120fps buttery motion
-  const targetPosRef = useRef(0);
-  const currentPosRef = useRef(0);
-  const [renderPos, setRenderPos] = useState(0);
-  const [ringDeg, setRingDeg] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
 
-  // Wheel & pointer gesture tracking
+  // Imperative refs for 120fps zero-re-render GPU animation
+  const cupRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const targetPosRef = useRef(rememberedIndex);
+  const currentPosRef = useRef(rememberedIndex);
+  const isMobileRef = useRef(false);
+  const rafRef = useRef(0);
+
+  // Input gesture refs
   const wheelAccumRef = useRef(0);
   const wheelCooldownRef = useRef(0);
   const pointerStartRef = useRef<{ x: number; y: number; startPos: number; moved: boolean } | null>(null);
 
   const activeFlavour = FLAVOURS[activeIndex];
 
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener("resize", checkMobile, { passive: true });
-    return () => window.removeEventListener("resize", checkMobile);
+  // Apply GPU-only transform & opacity directly to the 4 permanently mounted cup DOM nodes
+  const paintCups = useCallback((pos: number) => {
+    const mobile = isMobileRef.current;
+    for (let i = 0; i < TOTAL; i++) {
+      const el = cupRefs.current[i];
+      if (!el) continue;
+      const m = getCupMetrics(i, pos, mobile);
+      el.style.transform = m.transform;
+      el.style.opacity = m.opacity.toFixed(3);
+      el.style.zIndex = String(m.zIndex);
+      el.style.visibility = m.visibility;
+    }
   }, []);
 
-  // Lock page scroll & pause Lenis while on this full-viewport showcase so wheel rotates the carousel cleanly
+  // On-demand rAF loop: runs ONLY while moving, idles at 0% CPU when settled!
+  const startLoop = useCallback(() => {
+    if (rafRef.current) return;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const diff = targetPosRef.current - currentPosRef.current;
+      const factor = 1 - Math.exp(-10.5 * dt);
+
+      if (Math.abs(diff) > 0.0008) {
+        currentPosRef.current += diff * factor;
+        paintCups(currentPosRef.current);
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        currentPosRef.current = targetPosRef.current;
+        paintCups(currentPosRef.current);
+        rafRef.current = 0;
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+  }, [paintCups]);
+
+  // Initial paint, back-navigation sync & resize handler
+  useEffect(() => {
+    const syncAndPaint = () => {
+      const m = window.innerWidth < 768;
+      isMobileRef.current = m;
+      setIsMobile(m);
+      setDrawerOpen(false);
+      paintCups(currentPosRef.current);
+    };
+    syncAndPaint();
+    window.addEventListener("resize", syncAndPaint, { passive: true });
+    window.addEventListener("pageshow", syncAndPaint);
+    return () => {
+      window.removeEventListener("resize", syncAndPaint);
+      window.removeEventListener("pageshow", syncAndPaint);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [paintCups]);
+
+  // Prefetch all 4 flavour pages upfront so ViewTransition morph pairs immediately
+  useEffect(() => {
+    FLAVOURS.forEach((f) => router.prefetch(`/menu/${f.slug}`));
+  }, [router]);
+
+  // Lock page scroll & pause Lenis while on this full-viewport showcase
   useEffect(() => {
     lenis?.stop();
     const prevOverflow = document.body.style.overflow;
@@ -53,53 +167,35 @@ export default function ProductsPage() {
     };
   }, [lenis]);
 
-  const stepTo = useCallback((delta: number) => {
-    targetPosRef.current = Math.round(targetPosRef.current) + delta;
-    setActiveIndex(mod(Math.round(targetPosRef.current), TOTAL));
+  const updateActive = useCallback((idx: number) => {
+    rememberedIndex = idx;
+    setActiveIndex((prev) => (prev === idx ? prev : idx));
   }, []);
 
-  const jumpToFlavour = useCallback((targetIdx: number) => {
-    const currentRounded = Math.round(targetPosRef.current);
-    const currentMod = mod(currentRounded, TOTAL);
-    let diff = targetIdx - currentMod;
-    if (diff > TOTAL / 2) diff -= TOTAL;
-    if (diff < -TOTAL / 2) diff += TOTAL;
-    targetPosRef.current = currentRounded + diff;
-    setActiveIndex(targetIdx);
-  }, []);
+  const stepTo = useCallback(
+    (delta: number) => {
+      targetPosRef.current = Math.round(targetPosRef.current) + delta;
+      updateActive(mod(Math.round(targetPosRef.current), TOTAL));
+      startLoop();
+    },
+    [startLoop, updateActive],
+  );
 
-  // 60/120fps smooth spring-lerp animation loop + curved ring text rotation
-  useEffect(() => {
-    let rafId = 0;
-    let lastTime = performance.now();
-    let angle = 0;
+  const jumpToFlavour = useCallback(
+    (targetIdx: number) => {
+      const currentRounded = Math.round(targetPosRef.current);
+      const currentMod = mod(currentRounded, TOTAL);
+      let diff = targetIdx - currentMod;
+      if (diff > TOTAL / 2) diff -= TOTAL;
+      if (diff < -TOTAL / 2) diff += TOTAL;
+      targetPosRef.current = currentRounded + diff;
+      updateActive(targetIdx);
+      startLoop();
+    },
+    [startLoop, updateActive],
+  );
 
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
-      const diff = targetPosRef.current - currentPosRef.current;
-      // Exponential frame-rate independent smoothing
-      const factor = 1 - Math.exp(-8.5 * dt);
-      if (Math.abs(diff) > 0.0004) {
-        currentPosRef.current += diff * factor;
-      } else {
-        currentPosRef.current = targetPosRef.current;
-      }
-
-      // Continuous slow clockwise drift + reactive spin proportional to scroll velocity
-      angle = (angle + dt * 5.2 + diff * 1.45) % 360;
-
-      setRenderPos(currentPosRef.current);
-      setRingDeg(angle);
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
-  // Wheel listener (scroll down -> next flavour, scroll up -> previous flavour)
+  // Wheel listener
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (drawerOpen) return;
@@ -109,7 +205,7 @@ export default function ProductsPage() {
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       wheelAccumRef.current += delta;
 
-      if (now - wheelCooldownRef.current > 240 && Math.abs(wheelAccumRef.current) >= 36) {
+      if (now - wheelCooldownRef.current > 210 && Math.abs(wheelAccumRef.current) >= 34) {
         const dir = wheelAccumRef.current > 0 ? 1 : -1;
         wheelAccumRef.current = 0;
         wheelCooldownRef.current = now;
@@ -147,7 +243,6 @@ export default function ProductsPage() {
   // Pointer drag / swipe handling
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (drawerOpen) return;
-    // Ignore clicks on buttons/links in chrome
     if ((e.target as HTMLElement).closest("button, a")) return;
     pointerStartRef.current = {
       x: e.clientX,
@@ -167,10 +262,11 @@ export default function ProductsPage() {
       drag.moved = true;
     }
     const primary = Math.abs(dx) >= Math.abs(dy) ? -dx : -dy;
-    const sensitivity = isMobile ? 210 : 340;
+    const sensitivity = isMobileRef.current ? 210 : 340;
     const nextPos = drag.startPos + primary / sensitivity;
     targetPosRef.current = nextPos;
-    setActiveIndex(mod(Math.round(nextPos), TOTAL));
+    updateActive(mod(Math.round(nextPos), TOTAL));
+    startLoop();
   };
 
   const onPointerUp = () => {
@@ -178,78 +274,13 @@ export default function ProductsPage() {
     if (!drag) return;
     const snapped = Math.round(targetPosRef.current);
     targetPosRef.current = snapped;
-    setActiveIndex(mod(snapped, TOTAL));
+    updateActive(mod(snapped, TOTAL));
     pointerStartRef.current = null;
     setIsDragging(false);
+    startLoop();
   };
 
-  // Compute 5 continuous wheel slots centered around current floating position
-  const baseSlot = Math.round(renderPos);
-  const visibleSlots = [-2, -1, 0, 1, 2].map((rel) => {
-    const slotId = baseSlot + rel;
-    const flavourIndex = mod(slotId, TOTAL);
-    const flavour = FLAVOURS[flavourIndex];
-    const t = slotId - renderPos; // continuous offset from center (0 = center, -1 = left, +1 = right, ±2 = edge peek)
-    const absT = Math.abs(t);
-
-    // Wide, airy Agrumea diagonal arc geometry so side cups frame the edges without crowding the giant title
-    const xStep = isMobile ? 68 : 44.5;
-    const xVw =
-      absT <= 1
-        ? t * xStep
-        : Math.sign(t) * (xStep + (absT - 1) * (isMobile ? 36 : 24));
-
-    // Asymmetric diagonal vertical arc matching the Agrumea composition
-    const yVh =
-      t < 0
-        ? 2 + t * 8 - t * t * 0.4
-        : 2 + t * 14 - t * t * 1.0;
-
-    // Rotation in degrees (compensating slightly for the cup PNG's subtle right tilt)
-    let rotDeg = -5;
-    if (t < 0) {
-      const p = Math.min(1, absT);
-      const p2 = Math.max(0, absT - 1);
-      rotDeg = -5 + p * 22 - p2 * 6;
-    } else {
-      const p = Math.min(1, absT);
-      const p2 = Math.max(0, absT - 1);
-      rotDeg = -5 + p * 14 + p2 * 6;
-    }
-
-    // Center hero cup commands the stage; side cups stay compact and subtle at the edges
-    const scale = Math.max(0.42, 1.12 - absT * 0.48 + absT * absT * 0.06);
-
-    // Subtle depth-of-field blur & lower opacity on non-center cups for calm visual hierarchy
-    const blurPx = absT > 0.85 ? Math.min(4.5, (absT - 0.85) * 2.8) : 0;
-    const opacity =
-      absT <= 0.35
-        ? 1
-        : absT <= 1.25
-        ? Math.max(0.76, 1 - (absT - 0.35) * 0.28)
-        : Math.max(0, 0.76 - (absT - 1.25) * 1.1);
-    // Center cup sits in front of the giant overlapping product name (z-24); side cups sit softly behind it
-    const zIndex = absT < 0.45 ? 30 : absT < 1.35 ? 18 : 12;
-
-    return {
-      slotId,
-      flavourIndex,
-      flavour,
-      t,
-      absT,
-      xVw,
-      yVh,
-      rotDeg,
-      scale,
-      blurPx,
-      opacity,
-      zIndex,
-      isCenter: absT < 0.35,
-    };
-  });
-
-  // Subtle organic dome tilt responding to active flavour
-  const domeTilt = -4 + Math.sin(renderPos * 1.57) * 5;
+  const domeTilt = -4 + Math.sin(activeIndex * 1.57) * 5;
 
   return (
     <section
@@ -282,12 +313,13 @@ export default function ProductsPage() {
         style={{
           backgroundColor: activeFlavour.softBg,
           opacity: 0.16,
-          transition: "background-color 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+          transition: "background-color 600ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       />
-      {/* Subtle warm editorial top accent hairline */}
+
+      {/* Subtle top accent hairline */}
       <div
-        className="pointer-events-none absolute top-0 left-0 right-0 h-[4px] z-40 transition-colors duration-700"
+        className="pointer-events-none absolute top-0 left-0 right-0 h-[4px] z-40 transition-colors duration-600"
         style={{ backgroundColor: activeFlavour.domeColor }}
       />
 
@@ -303,14 +335,14 @@ export default function ProductsPage() {
           <span
             style={{
               backgroundColor: `${activeFlavour.softBg}E6`,
-              transition: "background-color 500ms ease, color 300ms ease",
+              transition: "background-color 400ms ease, color 300ms ease",
             }}
-            className="inline-flex items-center justify-center rounded-full border border-[#3B2622]/75 backdrop-blur-sm px-5 sm:px-6 h-10 sm:h-11 text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-[#2B1D1B] group-hover:!bg-[#2B1D1B] group-hover:text-[#FAF4EC]"
+            className="inline-flex items-center justify-center rounded-full border border-[#3B2622]/75 px-5 sm:px-6 h-10 sm:h-11 text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-[#2B1D1B] group-hover:!bg-[#2B1D1B] group-hover:text-[#FAF4EC]"
           >
             {drawerOpen ? "CLOSE" : "FLAVOURS"}
           </span>
           <span
-            className="inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full text-[#FAF4EC] shadow-sm transition-all duration-500 group-hover:scale-105 group-hover:rotate-45"
+            className="inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full text-[#FAF4EC] shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:rotate-45"
             style={{ backgroundColor: activeFlavour.accentColor }}
           >
             <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-current" aria-hidden="true">
@@ -321,49 +353,49 @@ export default function ProductsPage() {
       </div>
 
       {/* =====================================================================
-          SCULPTED LOWER CIRCULAR DISK + SUBTLE CURVED RING TYPOGRAPHY
+          SCULPTED LOWER CIRCULAR DISK + COMPOSITOR-DRIVEN ROTATING RING TEXT
           ===================================================================== */}
       <div className="pointer-events-none absolute inset-0 flex items-end justify-center overflow-hidden z-10">
         <div
-          className="relative w-[125vw] sm:w-[88vw] md:w-[66vw] max-w-[840px] aspect-[1.08/1]"
+          className="relative w-[125vw] sm:w-[88vw] md:w-[66vw] max-w-[840px] aspect-[1.08/1] will-change-transform"
           style={{
-            transform: `translateY(${isMobile ? "58%" : "66%"}) rotate(${domeTilt}deg)`,
-            transition: "transform 800ms cubic-bezier(0.22, 1, 0.36, 1)",
+            transform: `translate3d(0, ${isMobile ? "58%" : "66%"}, 0) rotate(${domeTilt}deg)`,
+            transition: "transform 540ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
-          {/* Organic asymmetric dome backdrop */}
+          {/* Static organic dome shape */}
           <svg
             viewBox="0 0 1000 1000"
-            className="w-full h-full overflow-visible"
+            className="absolute inset-0 w-full h-full overflow-visible"
             aria-hidden="true"
           >
             <path
               d="M 520 55 C 710 55, 920 185, 955 435 C 985 655, 895 920, 620 960 C 345 995, 70 865, 45 585 C 18 295, 255 55, 520 55 Z"
               style={{
                 fill: activeFlavour.domeColor,
-                transition: "fill 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+                transition: "fill 600ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
             />
+          </svg>
 
-            {/* Subtle Curved Rotating Circular Serif Text Orbiting Inside the Disk */}
-            <defs>
-              <path
-                id="milkaboo-dome-circle"
-                d="M 500, 500 m -388, 0 a 388,388 0 1,1 776,0 a 388,388 0 1,1 -776,0"
-              />
-            </defs>
-            <g
-              style={{
-                transformOrigin: "500px 500px",
-                transform: `rotate(${ringDeg}deg)`,
-                opacity: 0.45,
-              }}
+          {/* GPU-Composited Pure-CSS Spinning Curved Ring Text */}
+          <div className="absolute inset-0 animate-disk-spin opacity-45">
+            <svg
+              viewBox="0 0 1000 1000"
+              className="w-full h-full overflow-visible"
+              aria-hidden="true"
             >
+              <defs>
+                <path
+                  id="milkaboo-dome-circle"
+                  d="M 500, 500 m -388, 0 a 388,388 0 1,1 776,0 a 388,388 0 1,1 -776,0"
+                />
+              </defs>
               <text
                 style={{
                   fontFamily: "var(--font-bherisi), sans-serif",
                   fill: activeFlavour.ringTextColor,
-                  transition: "fill 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  transition: "fill 600ms cubic-bezier(0.22, 1, 0.36, 1)",
                   fontSize: "70px",
                   fontWeight: 400,
                   letterSpacing: "0.08em",
@@ -373,8 +405,8 @@ export default function ProductsPage() {
                   {activeFlavour.ringText}
                 </textPath>
               </text>
-            </g>
-          </svg>
+            </svg>
+          </div>
         </div>
       </div>
 
@@ -383,7 +415,10 @@ export default function ProductsPage() {
           ===================================================================== */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center justify-center z-[24] px-3 sm:px-6 -translate-y-[6vh] sm:-translate-y-[8vh]"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center z-[24] px-3 sm:px-6 will-change-transform"
+        style={{
+          transform: `translate3d(0, ${isMobile ? "-6vh" : "-8vh"}, 0)`,
+        }}
       >
         <div
           key={activeFlavour.slug}
@@ -400,78 +435,90 @@ export default function ProductsPage() {
       </div>
 
       {/* =====================================================================
-          INFINITE CIRCULAR ARC PRODUCT WHEEL (4 MILKA BOO FLAVOURS)
+          4 PERMANENTLY MOUNTED CUPS WITH NATIVE SHARED-ELEMENT VIEW TRANSITION
           ===================================================================== */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        {visibleSlots.map((slot) => {
-          const handleCardClick = () => {
-            if (pointerStartRef.current?.moved) return;
-            if (slot.isCenter) {
-              router.push(`/menu/${slot.flavour.slug}`);
-            } else {
-              // Rotate clicked neighbor cleanly into center
-              stepTo(slot.t > 0 ? 1 : -1);
-            }
-          };
+        {FLAVOURS.map((flavour, idx) => {
+          const isCenter = idx === activeIndex;
+          const initialMetrics = getCupMetrics(idx, activeIndex, isMobile);
+
+          const cupVisual = (
+            <ViewTransition name={`flavour-cup-${flavour.slug}`} share="cup-morph" default="none">
+              <div
+                className={`relative w-[370px] h-[500px] sm:w-[480px] sm:h-[640px] md:w-[560px] md:h-[750px] lg:w-[630px] lg:h-[840px] xl:w-[700px] xl:h-[90svh] max-h-[960px] transition-transform duration-400 ease-out ${
+                  isCenter
+                    ? "group-hover:-translate-y-3 group-hover:scale-[1.03]"
+                    : "group-hover:-translate-y-2 group-hover:scale-[1.04]"
+                }`}
+              >
+                <Image
+                  src={flavour.cupImage}
+                  alt={`${flavour.name} Milka Boo`}
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 400px, (max-width: 1024px) 600px, 760px"
+                  draggable={false}
+                  className="object-contain"
+                />
+              </div>
+            </ViewTransition>
+          );
 
           return (
             <div
-              key={slot.slotId}
+              key={flavour.slug}
+              ref={(el) => {
+                cupRefs.current[idx] = el;
+              }}
               style={{
                 position: "absolute",
-                zIndex: slot.zIndex,
-                opacity: slot.opacity,
-                filter: slot.blurPx > 0.05 ? `blur(${slot.blurPx.toFixed(2)}px)` : "none",
-                transform: `translate3d(${slot.xVw}vw, ${slot.yVh}vh, 0) rotate(${slot.rotDeg}deg) scale(${slot.scale})`,
-                willChange: "transform, opacity, filter",
+                transform: initialMetrics.transform,
+                opacity: initialMetrics.opacity,
+                zIndex: initialMetrics.zIndex,
+                visibility: initialMetrics.visibility,
+                willChange: "transform, opacity",
+                backfaceVisibility: "hidden",
               }}
               className="pointer-events-auto"
             >
-              <button
-                type="button"
-                onClick={handleCardClick}
-                aria-label={
-                  slot.isCenter
-                    ? `Explore ${slot.flavour.name} Milka Boo`
-                    : `Select ${slot.flavour.name} Milka Boo`
-                }
-                className="group relative block focus:outline-none cursor-pointer"
-              >
-                {/* Floating cup visual */}
-                <div
-                  className={`relative w-[370px] h-[500px] sm:w-[480px] sm:h-[640px] md:w-[560px] md:h-[750px] lg:w-[630px] lg:h-[840px] xl:w-[700px] xl:h-[90svh] max-h-[960px] transition-transform duration-500 ease-out ${
-                    slot.isCenter
-                      ? "group-hover:-translate-y-3 group-hover:scale-[1.03]"
-                      : "group-hover:-translate-y-2 group-hover:scale-[1.04]"
-                  }`}
+              {isCenter ? (
+                <Link
+                  href={`/menu/${flavour.slug}`}
+                  onClick={(e) => {
+                    if (pointerStartRef.current?.moved) {
+                      e.preventDefault();
+                      return;
+                    }
+                    rememberedIndex = idx;
+                  }}
+                  aria-label={`Explore ${flavour.name} Milka Boo`}
+                  className="group relative block focus:outline-none cursor-pointer"
                 >
-                  <Image
-                    src={slot.flavour.cupImage}
-                    alt={`${slot.flavour.name} Milka Boo`}
-                    fill
-                    priority={slot.absT <= 1.2}
-                    sizes="(max-width: 640px) 400px, (max-width: 1024px) 600px, 760px"
-                    draggable={false}
-                    className="object-contain drop-shadow-[0_28px_36px_rgba(32,16,24,0.34)]"
-                  />
-                </div>
-
-                {/* Subtle editorial floating CTA badge on center hover (positioned below cow logo) */}
-                {slot.isCenter && (
-                  <div
-                    className="pointer-events-none absolute left-1/2 bottom-[14%] -translate-x-1/2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300"
-                    style={{ transform: `rotate(${-slot.rotDeg}deg)` }}
-                  >
+                  {cupVisual}
+                  <div className="pointer-events-none absolute left-1/2 bottom-[14%] -translate-x-1/2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
                     <span
-                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FAF4EC] shadow-xl backdrop-blur-md"
-                      style={{ backgroundColor: `${slot.flavour.domeColor}F0` }}
+                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FAF4EC] shadow-lg"
+                      style={{ backgroundColor: flavour.domeColor }}
                     >
-                      <span>Taste {slot.flavour.name}</span>
+                      <span>Taste {flavour.name}</span>
                       <span aria-hidden="true">→</span>
                     </span>
                   </div>
-                )}
-              </button>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (pointerStartRef.current?.moved) return;
+                    const t = wrapDiff(idx, currentPosRef.current);
+                    stepTo(t >= 0 ? 1 : -1);
+                  }}
+                  aria-label={`Select ${flavour.name} Milka Boo`}
+                  className="group relative block focus:outline-none cursor-pointer"
+                >
+                  {cupVisual}
+                </button>
+              )}
             </div>
           );
         })}
@@ -484,22 +531,21 @@ export default function ProductsPage() {
           AGRUMEA-STYLE SLIDE-OVER FLAVOUR INDEX DRAWER
           ===================================================================== */}
       <div
-        className={`fixed inset-0 z-40 transition-all duration-500 ${
+        className={`fixed inset-0 z-40 transition-opacity duration-400 ${
           drawerOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        {/* Backdrop */}
         <div
           onClick={() => setDrawerOpen(false)}
-          className="absolute inset-0 bg-[#241319]/45 backdrop-blur-xs"
+          className="absolute inset-0 bg-[#241319]/40"
         />
 
-        {/* Panel */}
         <aside
           aria-label="All Milka Boo Flavours"
           style={{
             backgroundColor: activeFlavour.softBg,
-            transition: "transform 500ms cubic-bezier(0.22, 1, 0.36, 1), background-color 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+            transition:
+              "transform 460ms cubic-bezier(0.22, 1, 0.36, 1), background-color 600ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
           className={`absolute top-0 right-0 h-full w-full max-w-md border-l border-[#2B1D1B]/10 shadow-2xl p-8 pt-24 flex flex-col justify-between ${
             drawerOpen ? "translate-x-0" : "translate-x-full"
@@ -521,7 +567,10 @@ export default function ProductsPage() {
                 <li key={flavour.slug}>
                   <Link
                     href={`/menu/${flavour.slug}`}
-                    onClick={() => setDrawerOpen(false)}
+                    onClick={() => {
+                      rememberedIndex = idx;
+                      setDrawerOpen(false);
+                    }}
                     onMouseEnter={() => jumpToFlavour(idx)}
                     className="group py-4 flex items-center gap-4 hover:pl-2 transition-all duration-300"
                   >

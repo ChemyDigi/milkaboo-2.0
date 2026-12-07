@@ -1,5 +1,6 @@
 export interface FlavourSize {
   label: string;
+  shortLabel: string;
   volume: string;
   price: string;
   note: string;
@@ -14,12 +15,20 @@ export interface Flavour {
   slug: string;
   number: string;
   name: string;
+  heroLine1: string;
+  heroLine2: string;
   poeticName: string;
   category: string;
+  originPlace: [string, string];
   shortSubtitle: string;
   tagline: string;
   story: string;
   secondaryStory: string;
+  ingredientsParts: { text: string; bold?: boolean }[];
+  allergenMain: string;
+  allergenTraces: string;
+  servingParagraph: string;
+  freshnessNote: string;
   price: string;
   cupImage: string;
   garnishImage: string;
@@ -46,14 +55,30 @@ export const FLAVOURS: Flavour[] = [
     slug: "green-apple",
     number: "01",
     name: "Green Apple",
+    heroLine1: "GREEN APPLE",
+    heroLine2: "MILKA BOO",
     poeticName: "Orchard Whisper",
     category: "Fruit Milk Tea",
+    originPlace: ["Shaken Fresh", "Milka Boo Meadow"],
     shortSubtitle: "Crisp Orchard Apple & Velvet Milk",
     tagline: "Crisp, bright & orchard-fresh",
     story:
-      "Picked from sun-dappled orchard boughs at the peak of their crunch, vibrant green apples are pressed into a luminous nectar and folded gently into chilled meadow milk with slow-simmered dark tapioca pearls.",
+      "Bright, crisp, and irresistibly velvety—just like biting into a dew-kissed orchard apple folded into chilled meadow milk!",
     secondaryStory:
       "Each sip opens with a lively, zesty snap before melting into a silky dairy finish—playful, refreshing, and balanced like an early autumn breeze.",
+    ingredientsParts: [
+      { text: "Ingredients: " },
+      { text: "farm-fresh whole meadow milk", bold: true },
+      {
+        text: ", cold-pressed Granny Smith green apple reduction, first-flush jasmine green tea infusion, hand-rolled brown sugar tapioca pearls, raw cane nectar, pinch of citrus zest.",
+      },
+    ],
+    allergenMain: "Contains: milk (dairy)",
+    allergenTraces:
+      "Oat or almond milk available on request. Prepared in a studio that handles tree nuts, sesame, and soy.",
+    servingParagraph:
+      "Perfect as an afternoon refresher or paired with buttery shortbread, flaky croissants, or salted cream cheese foam. Best enjoyed ice-cold at 50% sweetness so the crisp orchard acidity shines. Give the cup three gentle swirls before piercing the seal to awaken the warm brown-sugar pearls resting at the base.",
+    freshnessNote: "Shaken to Order · Enjoy within 2 hours chilled",
     price: "$6.25",
     cupImage: "/images/hand apple milkaboo.png",
     garnishImage: "/images/applemilka1.png",
@@ -67,9 +92,9 @@ export const FLAVOURS: Flavour[] = [
     backdropFontSize: "clamp(2.8rem, 10.5vw, 10.8rem)",
     backdropTracking: "0.02em",
     sizes: [
-      { label: "Regular", volume: "450 ml", price: "$6.25", note: "Single cup, shaken to order" },
-      { label: "Large", volume: "650 ml", price: "$7.50", note: "Extra pearls & double orchard press" },
-      { label: "Meadow Carafe", volume: "1.2 L", price: "$13.50", note: "Serves 2–3, sealed fresh" },
+      { label: "Regular", shortLabel: "450ml", volume: "450 ml", price: "$6.25", note: "Single cup, shaken to order" },
+      { label: "Large", shortLabel: "650ml", volume: "650 ml", price: "$7.50", note: "Extra pearls & double orchard press" },
+      { label: "Carafe", shortLabel: "1.2L", volume: "1.2 L", price: "$13.50", note: "Serves 2–3, sealed fresh" },
     ],
     ingredients: [
       "Farm-fresh whole meadow milk",
@@ -98,14 +123,30 @@ export const FLAVOURS: Flavour[] = [
     slug: "rose",
     number: "02",
     name: "Rose",
+    heroLine1: "VELVET ROSE",
+    heroLine2: "MILKA BOO",
     poeticName: "Sinfonia Rosa",
     category: "Botanical Signature",
+    originPlace: ["Shaken Fresh", "Milka Boo Meadow"],
     shortSubtitle: "Damask Rose Petals & Velvet Milk",
     tagline: "Floral, velvety & enchanting",
     story:
-      "Whole crimson damask rosebuds are steeped slowly at dawn to draw out their honeyed, perfume-like warmth, then swirled into silky cold milk and crowned over glossy brown-sugar tapioca pearls.",
+      "Rich in floral notes and creamy warmth, like a blooming dawn garden: fragrant, silky, and unforgettable!",
     secondaryStory:
       "Delicate yet unmistakably rich, Sinfonia Rosa lingers on the palate with soft botanical notes—our most beloved meadow classic.",
+    ingredientsParts: [
+      { text: "Ingredients: " },
+      { text: "farm-fresh whole meadow milk", bold: true },
+      {
+        text: ", slow-steeped damask rose petal infusion, Ceylon velvet black tea, honey-glazed dark tapioca pearls, natural beetroot blossom blush, organic cane sugar.",
+      },
+    ],
+    allergenMain: "Contains: milk (dairy)",
+    allergenTraces:
+      "Oat milk substitution available on request. Prepared in a studio that handles tree nuts, sesame, and soy.",
+    servingParagraph:
+      "Best enjoyed chilled with regular ice to lift the fragrant damask rose bouquet. Pairs wonderfully with pistachio biscotti, vanilla madeleines, or delicate almond macarons. Try it with an extra spoonful of warm honey boba for a silky dessert cup, and swirl gently before your first sip.",
+    freshnessNote: "Steeped Daily · Enjoy within 2 hours chilled",
     price: "$6.50",
     cupImage: "/images/hand.png",
     garnishImage: "/images/Home/rosemilka1.png",
@@ -119,9 +160,9 @@ export const FLAVOURS: Flavour[] = [
     backdropFontSize: "clamp(4.8rem, 18vw, 18.5rem)",
     backdropTracking: "0.14em",
     sizes: [
-      { label: "Regular", volume: "450 ml", price: "$6.50", note: "Single cup, shaken to order" },
-      { label: "Large", volume: "650 ml", price: "$7.75", note: "Extra pearls & floral cream cap" },
-      { label: "Meadow Carafe", volume: "1.2 L", price: "$14.00", note: "Serves 2–3, sealed fresh" },
+      { label: "Regular", shortLabel: "450ml", volume: "450 ml", price: "$6.50", note: "Single cup, shaken to order" },
+      { label: "Large", shortLabel: "650ml", volume: "650 ml", price: "$7.75", note: "Extra pearls & floral cream cap" },
+      { label: "Carafe", shortLabel: "1.2L", volume: "1.2 L", price: "$14.00", note: "Serves 2–3, sealed fresh" },
     ],
     ingredients: [
       "Farm-fresh whole meadow milk",
@@ -150,14 +191,32 @@ export const FLAVOURS: Flavour[] = [
     slug: "custard",
     number: "03",
     name: "Custard",
+    heroLine1: "GOLDEN CUSTARD",
+    heroLine2: "MILKA BOO",
     poeticName: "Golden Hearth",
     category: "Patisserie Classic",
+    originPlace: ["Shaken Fresh", "Milka Boo Meadow"],
     shortSubtitle: "Silky Vanilla Custard & Burnt Caramel",
     tagline: "Velvety, caramelized & indulgent",
     story:
-      "Inspired by wobbly golden crème caramel, our house-whisked vanilla bean custard is folded with chilled meadow milk, a ribbon of toasted amber caramel, and warm chewy tapioca pearls.",
+      "Silky as wobbly golden crème caramel, whisked with split Madagascar vanilla and warm burnt-sugar pearls!",
     secondaryStory:
       "Rich as a patisserie dessert yet light enough to sip effortlessly—Golden Hearth wraps every pearl in toasted sugar and Madagascar vanilla.",
+    ingredientsParts: [
+      { text: "Ingredients: " },
+      { text: "farm-fresh whole meadow milk", bold: true },
+      { text: ", house-whisked Madagascar vanilla bean custard (" },
+      { text: "contains egg", bold: true },
+      {
+        text: "), burnt amber caramel drizzle, Assam roasted black tea, slow-cooked brown sugar tapioca pearls, pinch of flaky sea salt.",
+      },
+    ],
+    allergenMain: "Contains: milk (dairy) and egg",
+    allergenTraces:
+      "Prepared in a studio that handles tree nuts, gluten, sesame, and soy.",
+    servingParagraph:
+      "Delicious either ice-cold or lightly chilled with less ice for a richer, dessert-like custard texture. Pairs wonderfully with espresso sablés, warm cinnamon brioche, or toasted hazelnut wafers. Sip straight from the bottom first to catch the warm caramel-glazed tapioca pearls.",
+    freshnessNote: "Whisked Every Morning · Enjoy fresh chilled",
     price: "$6.50",
     cupImage: "/images/custard.png",
     garnishImage: "/images/Home/boba1.png",
@@ -171,9 +230,9 @@ export const FLAVOURS: Flavour[] = [
     backdropFontSize: "clamp(3.8rem, 14.2vw, 14.5rem)",
     backdropTracking: "0.05em",
     sizes: [
-      { label: "Regular", volume: "450 ml", price: "$6.50", note: "Single cup, shaken to order" },
-      { label: "Large", volume: "650 ml", price: "$7.75", note: "Extra custard swirl & caramel pearls" },
-      { label: "Meadow Carafe", volume: "1.2 L", price: "$14.00", note: "Serves 2–3, sealed fresh" },
+      { label: "Regular", shortLabel: "450ml", volume: "450 ml", price: "$6.50", note: "Single cup, shaken to order" },
+      { label: "Large", shortLabel: "650ml", volume: "650 ml", price: "$7.75", note: "Extra custard swirl & caramel pearls" },
+      { label: "Carafe", shortLabel: "1.2L", volume: "1.2 L", price: "$14.00", note: "Serves 2–3, sealed fresh" },
     ],
     ingredients: [
       "Farm-fresh whole meadow milk",
@@ -202,14 +261,30 @@ export const FLAVOURS: Flavour[] = [
     slug: "blackcurrant",
     number: "04",
     name: "Blackcurrant",
+    heroLine1: "BLACKCURRANT",
+    heroLine2: "MILKA BOO",
     poeticName: "Wild Twilight",
     category: "Berry Reserve",
+    originPlace: ["Shaken Fresh", "Milka Boo Meadow"],
     shortSubtitle: "Crushed Wild Blackcurrants & Cream",
     tagline: "Bold, jammy & vibrant",
     story:
-      "Sun-ripened wild blackcurrants are gently crushed and simmered into a jewel-toned compote, layered generously into chilled meadow milk and bouncy tapioca pearls for a vivid sweet-tart symphony.",
+      "Bold, jewel-toned, and lush with wild hedgerow berries: sweet-tart, velvety, and deeply refreshing!",
     secondaryStory:
       "Deep, fruity, and velvety all at once—Wild Twilight captures the lush hedgerow brightness of ripe blackcurrant berries in every sip.",
+    ingredientsParts: [
+      { text: "Ingredients: " },
+      { text: "farm-fresh whole meadow milk", bold: true },
+      {
+        text: ", small-batch crushed wild blackcurrant reduction, roasted oolong tea base, double-boiled dark tapioca pearls, raw wildflower honey, touch of lemon juice.",
+      },
+    ],
+    allergenMain: "Contains: milk (dairy)",
+    allergenTraces:
+      "Available with oat milk on request. Produced in a studio that handles tree nuts, sesame, and soy.",
+    servingParagraph:
+      "Exquisite at 75% sweetness with light ice for maximum jammy berry depth. Pairs effortlessly with dark chocolate tartlets, warm lemon scones, or vanilla cheesecake. Swirl the cup well before sipping to marble the deep violet blackcurrant compote through the chilled meadow milk.",
+    freshnessNote: "Small-Batch Kettle Compote · Enjoy chilled",
     price: "$6.75",
     cupImage: "/images/black current.png",
     garnishImage: "/images/blackcurrentmilka1.png",
@@ -223,9 +298,9 @@ export const FLAVOURS: Flavour[] = [
     backdropFontSize: "clamp(2.6rem, 9.8vw, 10.2rem)",
     backdropTracking: "0.015em",
     sizes: [
-      { label: "Regular", volume: "450 ml", price: "$6.75", note: "Single cup, shaken to order" },
-      { label: "Large", volume: "650 ml", price: "$8.00", note: "Extra berry compote & pearls" },
-      { label: "Meadow Carafe", volume: "1.2 L", price: "$14.50", note: "Serves 2–3, sealed fresh" },
+      { label: "Regular", shortLabel: "450ml", volume: "450 ml", price: "$6.75", note: "Single cup, shaken to order" },
+      { label: "Large", shortLabel: "650ml", volume: "650 ml", price: "$8.00", note: "Extra berry compote & pearls" },
+      { label: "Carafe", shortLabel: "1.2L", volume: "1.2 L", price: "$14.50", note: "Serves 2–3, sealed fresh" },
     ],
     ingredients: [
       "Farm-fresh whole meadow milk",

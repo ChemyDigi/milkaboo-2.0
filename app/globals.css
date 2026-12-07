@@ -398,6 +398,20 @@ html.nav-open { overflow: hidden; }
   animation: menu-title-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes disk-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-disk-spin {
+  animation: disk-spin 55s linear infinite;
+  will-change: transform;
+}
+
 /* ---------- page transitions (React <ViewTransition> via components/PageTransition) ---------- */
 /* clicks pass through to the live page while the overlay animates */
 ::view-transition { pointer-events: none; }
@@ -423,6 +437,26 @@ html.nav-open { overflow: hidden; }
 ::view-transition-group(site-header) { animation: none; z-index: 100; }
 ::view-transition-old(site-header) { display: none; }
 ::view-transition-new(site-header) { animation: none; }
+
+/* shared-element cup morph between /menu carousel and /menu/[slug] detail page */
+::view-transition-group(.cup-morph) {
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 90;
+}
+::view-transition-old(.cup-morph),
+::view-transition-new(.cup-morph) {
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(.page-out) { animation: 200ms ease both fade-out; }

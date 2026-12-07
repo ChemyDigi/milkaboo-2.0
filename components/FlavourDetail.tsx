@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState, ViewTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { FLAVOURS, type Flavour } from "@/lib/flavours";
 import { useLenis } from "@/components/SmoothScroll";
 
@@ -10,12 +12,18 @@ interface Props {
   flavour: Flavour;
 }
 
-const SWEETNESS_LEVELS = ["25%", "50%", "75%", "100%"] as const;
-const ICE_LEVELS = ["Less Ice", "Regular Ice", "No Ice"] as const;
-
 export default function FlavourDetail({ flavour }: Props) {
+  const router = useRouter();
   const lenis = useLenis();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const heroPinRef = useRef<HTMLElement>(null);
+  const titleWrapRef = useRef<HTMLDivElement>(null);
+  const cupStageRef = useRef<HTMLDivElement>(null);
+  const cupMotionRef = useRef<HTMLDivElement>(null);
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
+
+  const selectedSize = flavour.sizes[selectedSizeIdx];
+  const otherFlavours = FLAVOURS.filter((item) => item.slug !== flavour.slug);
 
   useEffect(() => {
     lenis?.start();
@@ -24,30 +32,127 @@ export default function FlavourDetail({ flavour }: Props) {
     } else {
       window.scrollTo(0, 0);
     }
-  }, [lenis, flavour.slug]);
-  const [sweetness, setSweetness] = useState<(typeof SWEETNESS_LEVELS)[number]>("50%");
-  const [ice, setIce] = useState<(typeof ICE_LEVELS)[number]>("Regular Ice");
-  const [quantity, setQuantity] = useState(1);
-  const [openSection, setOpenSection] = useState<"ingredients" | "serving" | "allergens" | null>("ingredients");
-  const [addedBanner, setAddedBanner] = useState(false);
+    router.prefetch("/menu");
+  }, [lenis, flavour.slug, router]);
 
-  const selectedSize = flavour.sizes[selectedSizeIdx];
-  const otherFlavours = FLAVOURS.filter((item) => item.slug !== flavour.slug);
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      const heroPin = heroPinRef.current;
+      const titleWrap = titleWrapRef.current;
+      const cupStage = cupStageRef.current;
+      const cupMotion = cupMotionRef.current;
+      if (!root || !heroPin || !titleWrap || !cupStage || !cupMotion) return;
 
-  const handleOrder = () => {
-    setAddedBanner(true);
-    window.setTimeout(() => setAddedBanner(false), 3200);
-  };
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Ensure scroll starts at 0 BEFORE ScrollTrigger measures so Image 1 is never clipped
+      if (lenis) {
+        lenis.scrollTo(0, { immediate: true });
+      } else {
+        window.scrollTo(0, 0);
+      }
+
+      if (reduce) {
+        gsap.set([".detail-title-line", ".detail-flank-left", ".detail-flank-right"], {
+          autoAlpha: 1,
+          y: 0,
+          x: 0,
+        });
+        gsap.set(cupMotion, { yPercent: 0, scale: 0.92, rotate: 12 });
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 1. INITIAL STATE = IMAGE 1 (Agrumea landing frame)
+      //    - Huge 2-line title cleanly visible in upper-center
+      //    - Giant upright Milka Boo cup rising from bottom-center right beneath title
+      // -----------------------------------------------------------------------
+      gsap.set(cupMotion, {
+        yPercent: 18,
+        scale: 1.32,
+        rotate: -7, // counteracts cup PNG's slight natural right lean -> stands dead-straight upright!
+        transformOrigin: "50% 50%",
+        force3D: true,
+      });
+
+      // Animate the title & flanking labels cleanly while the shared cup lands
+      const introTl = gsap.timeline({ defaults: { ease: "power3.out", force3D: true } });
+      introTl
+        .fromTo(
+          ".detail-title-line",
+          { y: 24, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.08 },
+          0.1,
+        )
+        .fromTo(
+          ".detail-flank-left",
+          { x: 20, autoAlpha: 0 },
+          { x: 0, autoAlpha: 1, duration: 0.6 },
+          0.18,
+        )
+        .fromTo(
+          ".detail-flank-right",
+          { x: -20, autoAlpha: 0 },
+          { x: 0, autoAlpha: 1, duration: 0.6 },
+          0.18,
+        );
+
+      // -----------------------------------------------------------------------
+      // 2. PINNED SCROLL CHOREOGRAPHY: IMAGE 1  --->  IMAGE 2
+      // -----------------------------------------------------------------------
+      const scrollTl = gsap.timeline({
+        defaults: { ease: "none", force3D: true },
+      });
+
+      scrollTl
+        .to(
+          cupMotion,
+          {
+            yPercent: 0,
+            scale: 0.95,
+            rotate: 14, // tilted clockwise across the 2-line title, matching Agrumea Image 2
+            duration: 1,
+          },
+          0,
+        )
+        .to(
+          titleWrap,
+          {
+            y: "15svh",
+            duration: 1,
+          },
+          0,
+        );
+
+      ScrollTrigger.create({
+        animation: scrollTl,
+        trigger: heroPin,
+        start: "top top",
+        end: "+=115%",
+        pin: true,
+        // Lenis already smooths scroll globally — scrub: true eliminates double-smoothing lag!
+        scrub: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      });
+      ScrollTrigger.refresh();
+    },
+    { scope: rootRef, dependencies: [flavour.slug] },
+  );
 
   return (
-    <div className="relative min-h-screen bg-[#FAF4EC] text-[#2B1D1B] overflow-x-hidden">
+    <div
+      ref={rootRef}
+      className="relative min-h-screen bg-[#FAF4EC] text-[#4E2F2A] overflow-x-clip"
+    >
       {/* Top flavour accent hairline */}
       <div
         className="fixed top-0 left-0 right-0 h-[4px] z-50"
         style={{ backgroundColor: flavour.domeColor }}
       />
 
-      {/* Top-Right Agrumea-Style Back-to-Menu Pill + Accent Circle */}
+      {/* Top-Right Agrumea-Style MENU Pill + Accent Circle */}
       <div className="fixed top-5 sm:top-7 right-5 sm:right-9 z-50">
         <Link
           href="/menu"
@@ -68,493 +173,247 @@ export default function FlavourDetail({ flavour }: Props) {
         </Link>
       </div>
 
-      {/* Main Agrumea-Inspired Two-Column Product Stage */}
-      <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-28 sm:pt-32 pb-20 sm:pb-28">
-        {/* Breadcrumb */}
-        <div className="mb-8 flex items-center gap-3 text-xs tracking-[0.16em] uppercase text-[#6D524A]">
-          <Link href="/menu" className="hover:text-[#2B1D1B] underline underline-offset-4 transition-colors">
-            ← Dispensa Menu
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span style={{ color: flavour.accentColor }} className="font-semibold">
-            N° {flavour.number} · {flavour.name}
+      {/* =====================================================================
+          PINNED 100SVH HERO STAGE — IMAGE 1 (LANDING) ---> IMAGE 2 (ON SCROLL)
+          ===================================================================== */}
+      <section
+        ref={heroPinRef}
+        className="relative w-full h-[100svh] overflow-hidden flex items-center justify-center bg-[#FAF4EC]"
+      >
+        {/* Giant 2-Line Centered Title (starts cleanly below header -> glides to center behind tilted cup) */}
+        <div
+          ref={titleWrapRef}
+          className="pointer-events-none absolute inset-x-0 top-[10svh] sm:top-[11svh] z-10 flex justify-center px-4 text-center"
+        >
+          <h1
+            style={{
+              fontFamily: "var(--font-bherisi), sans-serif",
+              color: flavour.drinkColor,
+            }}
+            className="font-bherisi font-normal uppercase leading-[0.92] tracking-[0.02em] text-[clamp(3.4rem,9.5vw,9.2rem)] select-none"
+          >
+            <span className="detail-title-line block">{flavour.heroLine1}</span>
+            <span className="detail-title-line block">{flavour.heroLine2}</span>
+          </h1>
+        </div>
+
+        {/* Left Flanking Category Label (anchored cleanly like "Savoury") */}
+        <div className="detail-flank-left pointer-events-none hidden md:block absolute left-10 lg:left-16 bottom-[18svh] z-20 text-left">
+          <p className="text-base lg:text-lg font-normal text-[#5A3934] tracking-[0.01em]">
+            {flavour.category}
+          </p>
+        </div>
+
+        {/* Right Flanking Origin Label (anchored cleanly like "Made in Sicily - Italy") */}
+        <div className="detail-flank-right pointer-events-none hidden md:block absolute right-10 lg:right-16 bottom-[17svh] z-20 text-right">
+          <p className="text-base lg:text-lg font-normal text-[#5A3934] leading-snug tracking-[0.01em]">
+            <span className="block">{flavour.originPlace[0]}</span>
+            <span className="block">{flavour.originPlace[1]}</span>
+          </p>
+        </div>
+
+        {/* Centered Cup Container with Shared-Element ViewTransition (z-30 sits IN FRONT of 2-line title!) */}
+        <div
+          ref={cupStageRef}
+          className="relative z-30 flex items-center justify-center pointer-events-none"
+        >
+          <ViewTransition name={`flavour-cup-${flavour.slug}`} share="cup-morph" default="none">
+            <div
+              ref={cupMotionRef}
+              style={{
+                transform: "translate3d(0, 18%, 0) rotate(-7deg) scale(1.32)",
+                transformOrigin: "50% 50%",
+                backfaceVisibility: "hidden",
+              }}
+              className="relative h-[86svh] sm:h-[94svh] max-h-[960px] aspect-[4/5.2] will-change-transform"
+            >
+              <Image
+                src={flavour.cupImage}
+                alt={`${flavour.name} Milka Boo`}
+                fill
+                priority
+                sizes="(max-width: 640px) 460px, (max-width: 1024px) 680px, 820px"
+                draggable={false}
+                className="object-contain"
+              />
+            </div>
+          </ViewTransition>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          CENTERED STORY, INGREDIENTS & ALLERGENS (EXACT AGRUMEA EDITORIAL BLOCK)
+          ===================================================================== */}
+      <section className="max-w-3xl mx-auto px-6 sm:px-10 pt-10 sm:pt-14 pb-12 sm:pb-16 text-center">
+        {/* Mobile Flanking Meta Row */}
+        <div className="flex md:hidden items-center justify-between w-full max-w-sm mx-auto mb-8 text-xs text-[#6B4A44] tracking-wide">
+          <span>{flavour.category}</span>
+          <span>
+            {flavour.originPlace[0]} · {flavour.originPlace[1]}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* =================================================================
-              LEFT COLUMN — STICKY ORGANIC DOME + FLOATING CUP ATELIER STAGE
-              ================================================================= */}
-          <div className="lg:col-span-6 lg:sticky lg:top-24">
-            <div
-              className="relative w-full aspect-[4/4.6] sm:aspect-[4/4.4] rounded-[40px] overflow-hidden flex items-center justify-center border border-[#2B1D1B]/8 shadow-[0_24px_60px_rgba(43,29,27,0.08)]"
-              style={{ backgroundColor: flavour.softBg }}
+        {/* Centered Diamond Divider */}
+        <div className="flex justify-center mb-8 sm:mb-10" aria-hidden="true">
+          <span
+            className="inline-block w-2.5 h-2.5 rotate-45"
+            style={{ backgroundColor: flavour.domeColor }}
+          />
+        </div>
+
+        {/* Poetic Intro + Running Ingredients Paragraph with Bold Allergens */}
+        <div className="text-[17px] sm:text-xl md:text-[22px] leading-[1.65] font-normal text-[#4E2F2A] space-y-1">
+          <p>{flavour.story}</p>
+          <p>
+            {flavour.ingredientsParts.map((part, idx) =>
+              part.bold ? (
+                <strong key={idx} className="font-bold text-[#3A1E1A]">
+                  {part.text}
+                </strong>
+              ) : (
+                <React.Fragment key={idx}>{part.text}</React.Fragment>
+              ),
+            )}
+          </p>
+        </div>
+
+        {/* Smaller Centered Allergen Micro-Copy */}
+        <div className="mt-8 space-y-1 text-xs sm:text-[13px] leading-relaxed text-[#6E4F49]">
+          <p>{flavour.allergenMain}</p>
+          <p>{flavour.allergenTraces}</p>
+        </div>
+
+        {/* Second Centered Diamond Divider */}
+        <div className="flex justify-center mt-10 sm:mt-12" aria-hidden="true">
+          <span
+            className="inline-block w-2.5 h-2.5 rotate-45"
+            style={{ backgroundColor: flavour.domeColor }}
+          />
+        </div>
+      </section>
+
+      {/* =====================================================================
+          3-COLUMN HAIRLINE SPEC GRID (SERVING NOTES | AVAILABLE SIZES | FRESHNESS)
+          ===================================================================== */}
+      <section className="max-w-5xl mx-auto px-6 sm:px-10 pb-20 sm:pb-24">
+        <div className="border-t border-[#4E2F2A]/18 pt-8 grid grid-cols-1 md:grid-cols-12 gap-y-10 md:gap-y-0 md:divide-x md:divide-[#4E2F2A]/14">
+          {/* Column 1: Serving Notes (echoing "CONSIGLI UTILI") */}
+          <div className="md:col-span-6 md:pr-10">
+            <h2
+              className="text-[11px] font-bold uppercase tracking-[0.2em] mb-3.5"
+              style={{ color: flavour.accentColor }}
             >
-              {/* Giant Organic Colored Dome & Slowly Rotating Curved Ring Text */}
-              <div className="pointer-events-none absolute inset-x-[-14%] bottom-[-24%] aspect-square">
-                <svg viewBox="0 0 1000 1000" className="w-full h-full overflow-visible" aria-hidden="true">
-                  <path
-                    d="M 520 55 C 710 55, 920 185, 955 435 C 985 655, 895 920, 620 960 C 345 995, 70 865, 45 585 C 18 295, 255 55, 520 55 Z"
-                    style={{ fill: flavour.domeColor }}
-                  />
-                  <defs>
-                    <path
-                      id={`detail-ring-${flavour.slug}`}
-                      d="M 500, 500 m -380, 0 a 380,380 0 1,1 760,0 a 380,380 0 1,1 -760,0"
-                    />
-                  </defs>
-                  <g className="origin-[500px_500px] animate-[spin_36s_linear_infinite]">
-                    <text
-                      style={{
-                        fontFamily: "var(--font-bherisi), sans-serif",
-                        fill: flavour.ringTextColor,
-                        fontSize: "84px",
-                        fontWeight: 400,
-                        letterSpacing: "0.08em",
-                      }}
-                    >
-                      <textPath href={`#detail-ring-${flavour.slug}`} startOffset="0%">
-                        {flavour.ringText}
-                      </textPath>
-                    </text>
-                  </g>
-                </svg>
-              </div>
-
-              {/* Top-left Artisan Stamp */}
-              <div className="absolute top-6 left-6 z-20 inline-flex items-center gap-2 rounded-full bg-[#FAF4EC]/90 backdrop-blur-sm border border-[#2B1D1B]/12 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#2B1D1B]">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: flavour.accentColor }}
-                />
-                <span>Small Batch · Shaken Fresh</span>
-              </div>
-
-              {/* Floating Real Ingredient Garnish (Top Right) */}
-              <div className="pointer-events-none absolute top-10 right-6 sm:right-10 w-20 h-20 sm:w-28 sm:h-28 z-20 animate-float-gentle drop-shadow-[0_14px_24px_rgba(32,16,24,0.2)]">
-                <Image
-                  src={flavour.garnishImage}
-                  alt={`${flavour.name} natural garnish`}
-                  fill
-                  sizes="112px"
-                  className="object-contain"
-                />
-              </div>
-
-              {/* Floating Boba Accent (Bottom Left) */}
-              <div className="pointer-events-none absolute bottom-10 left-6 sm:left-10 w-16 h-16 sm:w-20 sm:h-20 z-20 animate-float-reverse drop-shadow-[0_10px_18px_rgba(32,16,24,0.28)]">
-                <Image
-                  src={flavour.bobaImage}
-                  alt="Chewy tapioca pearls"
-                  fill
-                  sizes="80px"
-                  className="object-contain"
-                />
-              </div>
-
-              {/* Hero Milka Boo Cup */}
-              <div className="relative z-20 w-[86%] h-[94%] -rotate-3 hover:rotate-0 hover:scale-[1.03] transition-transform duration-500 ease-out">
-                <Image
-                  src={flavour.cupImage}
-                  alt={`${flavour.name} Milka Boo`}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 85vw, 560px"
-                  className="object-contain drop-shadow-[0_32px_40px_rgba(24,10,18,0.38)]"
-                />
-              </div>
-            </div>
-
-            {/* Origin Note Bar beneath visual */}
-            <p className="mt-4 text-center text-xs italic text-[#6D524A]">
-              {flavour.originNote}
+              Serving Notes
+            </h2>
+            <p className="text-sm sm:text-[15px] leading-[1.7] text-[#4E2F2A]">
+              {flavour.servingParagraph}
             </p>
           </div>
 
-          {/* =================================================================
-              RIGHT COLUMN — EDITORIAL STORY, FORMATS, TASTING & ACCORDIONS
-              ================================================================= */}
-          <div className="lg:col-span-6 flex flex-col">
-            <p
-              className="text-xs font-semibold uppercase tracking-[0.26em]"
+          {/* Column 2: Available Sizes with Circular Badges (echoing "PESI DISPONIBILI") */}
+          <div className="md:col-span-3 md:px-8">
+            <h2
+              className="text-[11px] font-bold uppercase tracking-[0.2em] mb-4"
               style={{ color: flavour.accentColor }}
             >
-              {flavour.category} · N° {flavour.number}
-            </p>
-
-            <h1
-              style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
-              className="font-bherisi mt-2 text-5xl sm:text-6xl lg:text-[66px] font-normal leading-[0.98] tracking-normal text-[#2B1D1B]"
-            >
-              {flavour.name}
-            </h1>
-            <p
-              style={{ fontFamily: "var(--font-lato), sans-serif" }}
-              className="mt-2 italic text-lg sm:text-xl text-[#5F453E]"
-            >
-              {flavour.poeticName} — {flavour.shortSubtitle}
-            </p>
-
-            {/* Price & Tagline */}
-            <div className="mt-6 pb-6 border-b border-[#2B1D1B]/12 flex items-baseline justify-between gap-4">
-              <span
-                style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
-                className="font-bherisi text-3xl sm:text-4xl font-normal text-[#2B1D1B]"
-              >
-                {selectedSize.price}
-              </span>
-              <span className="text-xs uppercase tracking-[0.18em] text-[#6D524A]">
-                {selectedSize.volume} · {flavour.tagline}
-              </span>
-            </div>
-
-            {/* Poetic Storytelling */}
-            <div className="mt-6 space-y-4 text-[15px] sm:text-base leading-relaxed text-[#46332E]">
-              <p>{flavour.story}</p>
-              <p className="text-[#624B44]">{flavour.secondaryStory}</p>
-            </div>
-
-            {/* Tasting Profile Dots */}
-            <div className="mt-8 p-5 sm:p-6 rounded-3xl bg-[#F4ECE0]/80 border border-[#2B1D1B]/8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6D524A] mb-4">
-                Tasting Notes
-              </p>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-3.5">
-                {flavour.tastingNotes.map((note) => (
-                  <div key={note.label} className="flex items-center justify-between gap-2">
-                    <span className="text-xs sm:text-sm font-medium text-[#3A2723]">{note.label}</span>
-                    <div className="flex items-center gap-1" aria-label={`${note.label}: ${note.value} out of 5`}>
-                      {[1, 2, 3, 4, 5].map((dot) => (
-                        <span
-                          key={dot}
-                          className="w-2 h-2 rounded-full transition-colors"
-                          style={{
-                            backgroundColor:
-                              dot <= note.value ? flavour.accentColor : "rgba(43, 29, 27, 0.14)",
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Format / Size Selector (Agrumea's 3-size format picker) */}
-            <div className="mt-8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6D524A] mb-3">
-                Choose Your Format
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {flavour.sizes.map((size, idx) => {
-                  const active = idx === selectedSizeIdx;
-                  return (
-                    <button
-                      key={size.label}
-                      type="button"
-                      onClick={() => setSelectedSizeIdx(idx)}
-                      className={`text-left rounded-2xl p-3.5 border transition-all duration-300 cursor-pointer ${
-                        active
-                          ? "text-[#FAF4EC] shadow-md"
-                          : "bg-transparent border-[#2B1D1B]/18 text-[#2B1D1B] hover:border-[#2B1D1B]/45"
+              Available Sizes
+            </h2>
+            <div className="flex items-center gap-3 flex-wrap">
+              {flavour.sizes.map((size, idx) => {
+                const active = idx === selectedSizeIdx;
+                return (
+                  <button
+                    key={size.label}
+                    type="button"
+                    onClick={() => setSelectedSizeIdx(idx)}
+                    aria-pressed={active}
+                    className={`w-13 h-13 rounded-full border text-[12px] font-semibold transition-all duration-300 cursor-pointer flex items-center justify-center ${active
+                      ? "text-[#FAF4EC] shadow-sm scale-105"
+                      : "border-[#4E2F2A]/22 text-[#4E2F2A] hover:border-[#4E2F2A]/55"
                       }`}
-                      style={
-                        active
-                          ? { backgroundColor: flavour.domeColor, borderColor: flavour.domeColor }
-                          : undefined
-                      }
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-sm font-semibold">{size.label}</span>
-                        <span className="text-xs font-semibold opacity-90">{size.price}</span>
-                      </div>
-                      <p className={`text-[11px] mt-0.5 ${active ? "text-[#FAF4EC]/80" : "text-[#6D524A]"}`}>
-                        {size.volume}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Sweetness & Ice Level Selectors */}
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6D524A] mb-2.5">
-                  Sweetness
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {SWEETNESS_LEVELS.map((level) => {
-                    const active = sweetness === level;
-                    return (
-                      <button
-                        key={level}
-                        type="button"
-                        onClick={() => setSweetness(level)}
-                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
-                          active
-                            ? "text-[#FAF4EC]"
-                            : "border-[#2B1D1B]/20 text-[#3B2622] hover:border-[#2B1D1B]/50"
-                        }`}
-                        style={
-                          active
-                            ? { backgroundColor: flavour.accentColor, borderColor: flavour.accentColor }
-                            : undefined
-                        }
-                      >
-                        {level}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6D524A] mb-2.5">
-                  Ice
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {ICE_LEVELS.map((level) => {
-                    const active = ice === level;
-                    return (
-                      <button
-                        key={level}
-                        type="button"
-                        onClick={() => setIce(level)}
-                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
-                          active
-                            ? "text-[#FAF4EC]"
-                            : "border-[#2B1D1B]/20 text-[#3B2622] hover:border-[#2B1D1B]/50"
-                        }`}
-                        style={
-                          active
-                            ? { backgroundColor: flavour.accentColor, borderColor: flavour.accentColor }
-                            : undefined
-                        }
-                      >
-                        {level}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Quantity + Primary CTA */}
-            <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="inline-flex items-center justify-between sm:justify-center rounded-full border border-[#2B1D1B]/25 px-4 h-13 gap-5">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
-                  className="text-lg font-medium text-[#2B1D1B] hover:opacity-60 cursor-pointer"
-                >
-                  −
-                </button>
-                <span className="text-sm font-semibold min-w-[1.5rem] text-center">{quantity}</span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
-                  aria-label="Increase quantity"
-                  className="text-lg font-medium text-[#2B1D1B] hover:opacity-60 cursor-pointer"
-                >
-                  +
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleOrder}
-                className="flex-1 inline-flex items-center justify-center gap-3 rounded-full h-13 px-7 text-xs font-semibold uppercase tracking-[0.22em] text-[#FAF4EC] shadow-lg transition-all duration-300 hover:brightness-110 active:scale-[0.98] cursor-pointer"
-                style={{ backgroundColor: flavour.domeColor }}
-              >
-                <span>Order {flavour.name}</span>
-                <span className="opacity-70">·</span>
-                <span>{selectedSize.price}</span>
-              </button>
-            </div>
-
-            {addedBanner && (
-              <div
-                role="status"
-                className="mt-4 rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between border"
-                style={{
-                  backgroundColor: flavour.softBg,
-                  borderColor: `${flavour.accentColor}40`,
-                  color: flavour.domeColor,
-                }}
-              >
-                <span>
-                  Added {quantity} × {flavour.name} ({selectedSize.label}, {sweetness} sweet, {ice}) to your meadow order!
-                </span>
-                <span aria-hidden="true">✦</span>
-              </div>
-            )}
-
-            {/* Agrumea-Style Editorial Accordions */}
-            <div className="mt-10 border-t border-[#2B1D1B]/15 divide-y divide-[#2B1D1B]/15">
-              {/* Ingredients */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOpenSection(openSection === "ingredients" ? null : "ingredients")
-                  }
-                  className="w-full py-5 flex items-center justify-between text-left cursor-pointer"
-                >
-                  <span
-                    style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
-                    className="font-bherisi text-2xl font-normal text-[#2B1D1B]"
+                    style={
+                      active
+                        ? { backgroundColor: flavour.domeColor, borderColor: flavour.domeColor }
+                        : undefined
+                    }
                   >
-                    Ingredients
-                  </span>
-                  <span className="text-xl font-light text-[#6D524A]">
-                    {openSection === "ingredients" ? "−" : "+"}
-                  </span>
-                </button>
-                {openSection === "ingredients" && (
-                  <ul className="pb-6 space-y-2 text-sm text-[#4D3934]">
-                    {flavour.ingredients.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
-                        <span
-                          className="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: flavour.accentColor }}
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              {/* Best Served & Pairings */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOpenSection(openSection === "serving" ? null : "serving")
-                  }
-                  className="w-full py-5 flex items-center justify-between text-left cursor-pointer"
-                >
-                  <span
-                    style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
-                    className="font-bherisi text-2xl font-normal text-[#2B1D1B]"
-                  >
-                    Best Served &amp; Pairings
-                  </span>
-                  <span className="text-xl font-light text-[#6D524A]">
-                    {openSection === "serving" ? "−" : "+"}
-                  </span>
-                </button>
-                {openSection === "serving" && (
-                  <ul className="pb-6 space-y-2.5 text-sm text-[#4D3934]">
-                    {flavour.bestServed.map((tip) => (
-                      <li key={tip} className="flex items-start gap-2.5">
-                        <span
-                          className="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: flavour.accentColor }}
-                        />
-                        <span>{tip}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              {/* Allergens & Freshness */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOpenSection(openSection === "allergens" ? null : "allergens")
-                  }
-                  className="w-full py-5 flex items-center justify-between text-left cursor-pointer"
-                >
-                  <span
-                    style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
-                    className="font-bherisi text-2xl font-normal text-[#2B1D1B]"
-                  >
-                    Allergens &amp; Craft
-                  </span>
-                  <span className="text-xl font-light text-[#6D524A]">
-                    {openSection === "allergens" ? "−" : "+"}
-                  </span>
-                </button>
-                {openSection === "allergens" && (
-                  <p className="pb-6 text-sm leading-relaxed text-[#4D3934]">
-                    {flavour.allergens}
-                  </p>
-                )}
-              </div>
+                    {size.shortLabel}
+                  </button>
+                );
+              })}
             </div>
+            <p className="mt-4 text-xs text-[#6E4F49]">
+              <strong className="font-bold text-[#3A1E1A]">{selectedSize.price}</strong> ·{" "}
+              {selectedSize.note}
+            </p>
+          </div>
+
+          {/* Column 3: Freshness (echoing "CONSERVAZIONE") */}
+          <div className="md:col-span-3 md:pl-8">
+            <h2
+              className="text-[11px] font-bold uppercase tracking-[0.2em] mb-3.5"
+              style={{ color: flavour.accentColor }}
+            >
+              Freshness
+            </h2>
+            <p className="text-sm sm:text-[15px] leading-[1.65] text-[#4E2F2A]">
+              {flavour.freshnessNote}
+            </p>
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          EXPLORE OTHER FLAVOURS STRIP (AGRUMEA COLLECTION CARDS)
+          OTHER FLAVOURS MINIMAL EXPLORATION STRIP
           ===================================================================== */}
-      <section className="border-t border-[#2B1D1B]/10 bg-[#F4ECE0]/65 py-20 px-5 sm:px-8 lg:px-12">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+      <section className="border-t border-[#4E2F2A]/12 bg-[#F4ECE0]/60 py-16 sm:py-20 px-6 sm:px-10">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#7A5D55]">
-                Continue the Tasting
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#7A5D55]">
+                Explore More Flavours
               </p>
               <h2
                 style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
-                className="font-bherisi text-4xl sm:text-5xl font-normal text-[#2B1D1B] mt-1"
+                className="font-bherisi text-3xl sm:text-4xl font-normal text-[#2B1D1B] mt-1"
               >
-                Other Dispensa Flavours
+                Other Milka Boo Cups
               </h2>
             </div>
             <Link
               href="/menu"
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] underline underline-offset-4 text-[#2B1D1B] hover:opacity-70 transition-opacity"
+              className="text-xs font-semibold uppercase tracking-[0.18em] underline underline-offset-4 text-[#4E2F2A] hover:opacity-70 transition-opacity"
             >
-              <span>Return to Circular Showcase</span>
-              <span aria-hidden="true">→</span>
+              ← Return to Showcase
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {otherFlavours.map((other) => (
               <Link
                 key={other.slug}
                 href={`/menu/${other.slug}`}
-                className="group relative rounded-[32px] overflow-hidden border border-[#2B1D1B]/8 bg-[#FAF4EC] p-6 flex flex-col justify-between transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_45px_rgba(43,29,27,0.1)]"
+                className="group rounded-[28px] bg-[#FAF4EC] border border-[#4E2F2A]/10 p-5 flex flex-col items-center text-center transition-all duration-400 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(43,29,27,0.08)]"
               >
-                <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#6D524A]">
-                  <span>N° {other.number}</span>
-                  <span>{other.price}</span>
-                </div>
-
-                {/* Mini Organic Dome + Floating Tilted Cup */}
-                <div className="relative w-full h-80 my-4 flex items-center justify-center overflow-hidden rounded-3xl" style={{ backgroundColor: other.softBg }}>
-                  <div
-                    className="absolute inset-x-4 -bottom-16 h-48 rounded-[46%_54%_42%_58%] transition-transform duration-500 group-hover:scale-105"
-                    style={{ backgroundColor: other.domeColor }}
+                <div className="relative w-36 h-48 my-2 -rotate-3 group-hover:rotate-0 group-hover:scale-105 transition-transform duration-400">
+                  <Image
+                    src={other.cupImage}
+                    alt={`${other.name} Milka Boo`}
+                    fill
+                    sizes="160px"
+                    className="object-contain drop-shadow-[0_16px_22px_rgba(24,10,18,0.22)]"
                   />
-                  <div className="relative z-10 w-60 h-76 -rotate-6 group-hover:rotate-0 group-hover:scale-105 transition-transform duration-500">
-                    <Image
-                      src={other.cupImage}
-                      alt={`${other.name} Milka Boo`}
-                      fill
-                      sizes="260px"
-                      className="object-contain drop-shadow-[0_18px_24px_rgba(24,10,18,0.3)]"
-                    />
-                  </div>
                 </div>
-
-                <div>
-                  <h3
-                    style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
-                    className="font-bherisi text-3xl font-normal text-[#2B1D1B] leading-tight"
-                  >
-                    {other.name}
-                  </h3>
-                  <p className="mt-1 text-xs text-[#6D524A]">{other.shortSubtitle}</p>
-                </div>
+                <h3
+                  style={{
+                    fontFamily: "var(--font-bherisi), sans-serif",
+                    color: other.drinkColor,
+                  }}
+                  className="font-bherisi text-2xl font-normal mt-2"
+                >
+                  {other.name}
+                </h3>
+                <p className="text-xs text-[#6E4F49] mt-0.5">{other.category}</p>
               </Link>
             ))}
           </div>

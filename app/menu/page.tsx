@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import ProductsPage from "@/components/ProductsPage";
-import PageTransition from "@/components/PageTransition";
 
 export const metadata: Metadata = {
   title: "Menu | Milka Boo",
@@ -10,10 +9,8 @@ export const metadata: Metadata = {
 
 export default function MenuPage() {
   return (
-    <PageTransition>
-      <main className="min-h-[100svh] bg-[#FAF4EC]">
-        <ProductsPage />
-      </main>
-    </PageTransition>
+    <main className="min-h-[100svh] bg-[#ebe2f4]">
+      <ProductsPage />
+    </main>
   );
 }
