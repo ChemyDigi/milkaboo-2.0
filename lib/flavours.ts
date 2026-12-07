@@ -222,7 +222,7 @@ export const FLAVOURS: Flavour[] = [
     freshnessNote: "Whisked Every Morning · Enjoy fresh chilled",
     price: "$6.50",
     cupImage: "/images/custard.png",
-    detailBgImage: "/images/product-bg.jpg",
+    detailBgImage: "/images/custard-bg.jpg",
     garnishImage: "/images/Home/boba1.png",
     bobaImage: "/images/Home/boba2.png",
     domeColor: "#633014",
