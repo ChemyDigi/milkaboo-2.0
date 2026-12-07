@@ -5,7 +5,7 @@ import PageTransition from "@/components/PageTransition";
 export const metadata: Metadata = {
   title: "Menu | Milka Boo",
   description:
-    "Discover Milka Boo's four signature handcrafted milk tea flavours: Green Apple, Rose, Blackberry, and Custard.",
+    "Discover Milka Boo's four signature handcrafted milk tea flavours: Green Apple, Rose, Custard, and Blackcurrant.",
 };
 
 export default function MenuPage() {

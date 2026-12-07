@@ -192,41 +192,44 @@ export default function ProductsPage() {
     const t = slotId - renderPos; // continuous offset from center (0 = center, -1 = left, +1 = right, ±2 = edge peek)
     const absT = Math.abs(t);
 
-    // Agrumea-faithful diagonal arc geometry:
-    // Left neighbor rides higher & tilted inward; center sits majestically on the dome; right rides lower along the curve
-    const xStep = isMobile ? 62 : 34.5;
+    // Wide, airy Agrumea diagonal arc geometry so side cups frame the edges without crowding the giant title
+    const xStep = isMobile ? 68 : 44.5;
     const xVw =
       absT <= 1
         ? t * xStep
-        : Math.sign(t) * (xStep + (absT - 1) * (isMobile ? 38 : 23));
+        : Math.sign(t) * (xStep + (absT - 1) * (isMobile ? 36 : 24));
 
     // Asymmetric diagonal vertical arc matching the Agrumea composition
     const yVh =
       t < 0
-        ? 3.5 + t * 9.5 - t * t * 0.4 // left rises upward (-6.4vh at -1, -17.1vh at -2)
-        : 3.5 + t * 14.5 - t * t * 1.0; // right dips lower (+17vh at +1, +28.5vh at +2)
+        ? 2 + t * 8 - t * t * 0.4
+        : 2 + t * 14 - t * t * 1.0;
 
     // Rotation in degrees (compensating slightly for the cup PNG's subtle right tilt)
-    let rotDeg = -6;
+    let rotDeg = -5;
     if (t < 0) {
-      // Smoothly go from -6deg at center -> +18deg at left neighbor -> +11deg at far left
       const p = Math.min(1, absT);
       const p2 = Math.max(0, absT - 1);
-      rotDeg = -6 + p * 24 - p2 * 7;
+      rotDeg = -5 + p * 22 - p2 * 6;
     } else {
-      // Smoothly go from -6deg at center -> +9deg at right neighbor -> +16deg at far right
       const p = Math.min(1, absT);
       const p2 = Math.max(0, absT - 1);
-      rotDeg = -6 + p * 15 + p2 * 7;
+      rotDeg = -5 + p * 14 + p2 * 6;
     }
 
-    // Scale: center = 1.18, neighbors = 0.85, far edges = 0.58
-    const scale = Math.max(0.5, 1.18 - absT * 0.35 + absT * absT * 0.02);
+    // Center hero cup commands the stage; side cups stay compact and subtle at the edges
+    const scale = Math.max(0.42, 1.12 - absT * 0.48 + absT * absT * 0.06);
 
-    // Depth-of-field blur on far-edge peeking cups (matching blurred green jar on far left of reference)
-    const blurPx = absT > 1.12 ? Math.min(4.5, (absT - 1.12) * 4.4) : 0;
-    const opacity = absT > 1.85 ? Math.max(0, 1 - (absT - 1.85) * 2.1) : 1;
-    const zIndex = absT < 0.45 ? 30 : absT < 1.35 ? 20 : 10;
+    // Subtle depth-of-field blur & lower opacity on non-center cups for calm visual hierarchy
+    const blurPx = absT > 0.85 ? Math.min(4.5, (absT - 0.85) * 2.8) : 0;
+    const opacity =
+      absT <= 0.35
+        ? 1
+        : absT <= 1.25
+        ? Math.max(0.76, 1 - (absT - 0.35) * 0.28)
+        : Math.max(0, 0.76 - (absT - 1.25) * 1.1);
+    // Center cup sits in front of the giant overlapping product name (z-24); side cups sit softly behind it
+    const zIndex = absT < 0.45 ? 30 : absT < 1.35 ? 18 : 12;
 
     return {
       slotId,
@@ -256,40 +259,19 @@ export default function ProductsPage() {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       aria-label="Milka Boo Flavour Menu Showcase"
-      className={`relative w-full h-[100svh] overflow-hidden bg-[#FAF4EC] text-[#2B1D1B] select-none ${
+      style={{
+        backgroundColor: activeFlavour.softBg,
+        transition: "background-color 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+      }}
+      className={`relative w-full h-[100svh] overflow-hidden text-[#2B1D1B] select-none ${
         isDragging ? "cursor-grabbing" : "cursor-grab"
       }`}
     >
-      {/* Subtle warm editorial paper grain / top accent hairline like Agrumea */}
+      {/* Subtle warm editorial top accent hairline */}
       <div
         className="pointer-events-none absolute top-0 left-0 right-0 h-[4px] z-40 transition-colors duration-700"
         style={{ backgroundColor: activeFlavour.domeColor }}
       />
-
-      {/* Top Centered Brand / Section Emblem (echoing Agrumea's centered crest) */}
-      <div className="pointer-events-none absolute top-5 sm:top-7 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center text-center">
-        <span
-          className="text-[11px] sm:text-xs tracking-[0.28em] uppercase font-medium transition-colors duration-500"
-          style={{ color: activeFlavour.accentColor }}
-        >
-          ✦
-        </span>
-        <span
-          style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-          className="text-xl sm:text-2xl md:text-[28px] font-semibold tracking-[0.14em] uppercase leading-none text-[#4A2228]"
-        >
-          MILKA BOO
-        </span>
-        <span
-          style={{
-            fontFamily: "var(--font-editorial), Georgia, serif",
-            color: activeFlavour.accentColor,
-          }}
-          className="italic text-sm sm:text-base tracking-[0.06em] -mt-0.5 transition-colors duration-500"
-        >
-          Dispensa
-        </span>
-      </div>
 
       {/* Top-Right Agrumea-Style Pill + Accent Circle Button */}
       <div className="fixed top-5 sm:top-7 right-5 sm:right-9 z-50 flex items-center gap-2">
@@ -300,7 +282,13 @@ export default function ProductsPage() {
           aria-label={drawerOpen ? "Close flavour index" : "Open flavour index"}
           className="group inline-flex items-center gap-2 focus:outline-none cursor-pointer"
         >
-          <span className="inline-flex items-center justify-center rounded-full border border-[#3B2622]/75 bg-[#FAF4EC]/90 backdrop-blur-sm px-5 sm:px-6 h-10 sm:h-11 text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-[#2B1D1B] transition-all duration-300 group-hover:bg-[#2B1D1B] group-hover:text-[#FAF4EC]">
+          <span
+            style={{
+              backgroundColor: `${activeFlavour.softBg}E6`,
+              transition: "background-color 500ms ease, color 300ms ease",
+            }}
+            className="inline-flex items-center justify-center rounded-full border border-[#3B2622]/75 backdrop-blur-sm px-5 sm:px-6 h-10 sm:h-11 text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-[#2B1D1B] group-hover:!bg-[#2B1D1B] group-hover:text-[#FAF4EC]"
+          >
             {drawerOpen ? "CLOSE" : "FLAVOURS"}
           </span>
           <span
@@ -315,17 +303,17 @@ export default function ProductsPage() {
       </div>
 
       {/* =====================================================================
-          GIANT ORGANIC COLORED DOME + CURVED ROTATING SERIF RING TYPOGRAPHY
+          SCULPTED LOWER CIRCULAR DISK + SUBTLE CURVED RING TYPOGRAPHY
           ===================================================================== */}
       <div className="pointer-events-none absolute inset-0 flex items-end justify-center overflow-hidden z-10">
         <div
-          className="relative w-[135vw] sm:w-[96vw] md:w-[78vw] max-w-[1060px] aspect-[1.08/1] translate-y-[26%] sm:translate-y-[29%]"
+          className="relative w-[125vw] sm:w-[88vw] md:w-[66vw] max-w-[840px] aspect-[1.08/1]"
           style={{
-            transform: `translateY(${isMobile ? "22%" : "29%"}) rotate(${domeTilt}deg)`,
+            transform: `translateY(${isMobile ? "58%" : "66%"}) rotate(${domeTilt}deg)`,
             transition: "transform 800ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
-          {/* Organic asymmetric pillow/dome backdrop (Agrumea Farm signature shape) */}
+          {/* Organic asymmetric dome backdrop */}
           <svg
             viewBox="0 0 1000 1000"
             className="w-full h-full overflow-visible"
@@ -339,7 +327,7 @@ export default function ProductsPage() {
               }}
             />
 
-            {/* Giant Curved Rotating Circular Serif Text Orbiting Inside the Dome */}
+            {/* Subtle Curved Rotating Circular Serif Text Orbiting Inside the Disk */}
             <defs>
               <path
                 id="milkaboo-dome-circle"
@@ -350,16 +338,17 @@ export default function ProductsPage() {
               style={{
                 transformOrigin: "500px 500px",
                 transform: `rotate(${ringDeg}deg)`,
+                opacity: 0.45,
               }}
             >
               <text
                 style={{
-                  fontFamily: "var(--font-editorial), Georgia, serif",
+                  fontFamily: "var(--font-bherisi), sans-serif",
                   fill: activeFlavour.ringTextColor,
                   transition: "fill 700ms cubic-bezier(0.22, 1, 0.36, 1)",
-                  fontSize: "102px",
-                  fontWeight: 500,
-                  letterSpacing: "0.09em",
+                  fontSize: "70px",
+                  fontWeight: 400,
+                  letterSpacing: "0.08em",
                 }}
               >
                 <textPath href="#milkaboo-dome-circle" startOffset="0%">
@@ -372,9 +361,30 @@ export default function ProductsPage() {
       </div>
 
       {/* =====================================================================
+          GIANT OVERLAPPING FLAVOUR NAME (SITS BEHIND THE CENTER HERO CUP)
+          ===================================================================== */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center z-[24] px-3 sm:px-6 -translate-y-[6vh] sm:-translate-y-[8vh]"
+      >
+        <div
+          key={activeFlavour.slug}
+          style={{
+            fontFamily: "var(--font-bherisi), sans-serif",
+            fontSize: activeFlavour.backdropFontSize,
+            letterSpacing: activeFlavour.backdropTracking,
+            color: activeFlavour.drinkColor,
+          }}
+          className="font-bherisi font-normal leading-none whitespace-nowrap text-center select-none animate-menu-title"
+        >
+          {activeFlavour.name}
+        </div>
+      </div>
+
+      {/* =====================================================================
           INFINITE CIRCULAR ARC PRODUCT WHEEL (4 MILKA BOO FLAVOURS)
           ===================================================================== */}
-      <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         {visibleSlots.map((slot) => {
           const handleCardClick = () => {
             if (pointerStartRef.current?.moved) return;
@@ -428,15 +438,15 @@ export default function ProductsPage() {
                   />
                 </div>
 
-                {/* Subtle editorial floating CTA badge on center hover */}
+                {/* Subtle editorial floating CTA badge on center hover (positioned below cow logo) */}
                 {slot.isCenter && (
                   <div
-                    className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300"
+                    className="pointer-events-none absolute left-1/2 bottom-[14%] -translate-x-1/2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300"
                     style={{ transform: `rotate(${-slot.rotDeg}deg)` }}
                   >
                     <span
                       className="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FAF4EC] shadow-xl backdrop-blur-md"
-                      style={{ backgroundColor: `${slot.flavour.domeColor}E8` }}
+                      style={{ backgroundColor: `${slot.flavour.domeColor}F0` }}
                     >
                       <span>Taste {slot.flavour.name}</span>
                       <span aria-hidden="true">→</span>
@@ -449,32 +459,8 @@ export default function ProductsPage() {
         })}
       </div>
 
-      {/* =====================================================================
-          BOTTOM EDITORIAL OVERLAY
-          ===================================================================== */}
+      {/* Accessible page title */}
       <h1 className="sr-only">Milka Boo Menu — {activeFlavour.name}</h1>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 pb-6 sm:pb-8 px-5 sm:px-10 flex items-end justify-between">
-        {/* Bottom Left: Back to Home subtle link (echoing Agrumea's bottom-left link) */}
-        <div className="pointer-events-auto hidden sm:block">
-          <Link
-            href="/"
-            className="text-xs tracking-[0.06em] underline underline-offset-4 text-[#4A2F2A]/80 hover:text-[#2B1D1B] transition-colors"
-          >
-            ← Back to Meadow
-          </Link>
-        </div>
-
-        {/* Bottom Right: Direct link to Active Product Detail Page */}
-        <div className="pointer-events-auto hidden sm:flex items-center gap-3 ml-auto">
-          <Link
-            href={`/menu/${activeFlavour.slug}`}
-            className="inline-flex items-center gap-2 rounded-full border border-[#3B2622]/40 bg-[#FAF4EC]/90 backdrop-blur-sm px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#2B1D1B] hover:bg-[#2B1D1B] hover:text-[#FAF4EC] transition-colors"
-          >
-            <span>Open {activeFlavour.name}</span>
-            <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </div>
 
       {/* =====================================================================
           AGRUMEA-STYLE SLIDE-OVER FLAVOUR INDEX DRAWER
@@ -493,7 +479,11 @@ export default function ProductsPage() {
         {/* Panel */}
         <aside
           aria-label="All Milka Boo Flavours"
-          className={`absolute top-0 right-0 h-full w-full max-w-md bg-[#FAF4EC] border-l border-[#2B1D1B]/10 shadow-2xl p-8 pt-24 flex flex-col justify-between transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          style={{
+            backgroundColor: activeFlavour.softBg,
+            transition: "transform 500ms cubic-bezier(0.22, 1, 0.36, 1), background-color 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+          className={`absolute top-0 right-0 h-full w-full max-w-md border-l border-[#2B1D1B]/10 shadow-2xl p-8 pt-24 flex flex-col justify-between ${
             drawerOpen ? "translate-x-0" : "translate-x-full"
           }`}
         >
@@ -502,8 +492,8 @@ export default function ProductsPage() {
               Milka Boo Dispensa · 04 Signature Cups
             </p>
             <h2
-              style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-              className="text-4xl font-semibold text-[#2B1D1B] mt-2"
+              style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
+              className="font-bherisi text-4xl font-normal text-[#2B1D1B] mt-2"
             >
               Our Flavours
             </h2>
@@ -532,8 +522,8 @@ export default function ProductsPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-baseline justify-between gap-2">
                         <span
-                          style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-                          className="text-2xl font-semibold text-[#2B1D1B] truncate"
+                          style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
+                          className="font-bherisi text-2xl font-normal text-[#2B1D1B] truncate"
                         >
                           {flavour.name}
                         </span>

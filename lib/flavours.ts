@@ -25,10 +25,14 @@ export interface Flavour {
   garnishImage: string;
   bobaImage: string;
   domeColor: string;
+  drinkColor: string;
   ringTextColor: string;
   accentColor: string;
   softBg: string;
   ringText: string;
+  /** Responsive sizing & letter-spacing so every flavour name spans dramatically behind the center cup */
+  backdropFontSize: string;
+  backdropTracking: string;
   sizes: FlavourSize[];
   ingredients: string[];
   allergens: string;
@@ -55,10 +59,13 @@ export const FLAVOURS: Flavour[] = [
     garnishImage: "/images/applemilka1.png",
     bobaImage: "/images/Home/boba2.png",
     domeColor: "#1F4F35",
+    drinkColor: "#7EB832",
     ringTextColor: "#C5E858",
     accentColor: "#3A7A42",
-    softBg: "#EBF3E6",
+    softBg: "#E3F2D8",
     ringText: "WE PICK • WE SHAKE • WE POUR • GREEN APPLE • MILKA BOO • ",
+    backdropFontSize: "clamp(2.8rem, 10.5vw, 10.8rem)",
+    backdropTracking: "0.02em",
     sizes: [
       { label: "Regular", volume: "450 ml", price: "$6.25", note: "Single cup, shaken to order" },
       { label: "Large", volume: "650 ml", price: "$7.50", note: "Extra pearls & double orchard press" },
@@ -104,10 +111,13 @@ export const FLAVOURS: Flavour[] = [
     garnishImage: "/images/Home/rosemilka1.png",
     bobaImage: "/images/Home/boba1.png",
     domeColor: "#6B2138",
+    drinkColor: "#EC568E",
     ringTextColor: "#FF7DA8",
     accentColor: "#C83B68",
-    softBg: "#F7E9EE",
+    softBg: "#FCE5ED",
     ringText: "WE STEEP • WE SHAKE • WE POUR • VELVET ROSE • MILKA BOO • ",
+    backdropFontSize: "clamp(4.8rem, 18vw, 18.5rem)",
+    backdropTracking: "0.14em",
     sizes: [
       { label: "Regular", volume: "450 ml", price: "$6.50", note: "Single cup, shaken to order" },
       { label: "Large", volume: "650 ml", price: "$7.75", note: "Extra pearls & floral cream cap" },
@@ -137,57 +147,8 @@ export const FLAVOURS: Flavour[] = [
     ],
   },
   {
-    slug: "blackberry",
-    number: "03",
-    name: "Blackberry",
-    poeticName: "Wild Twilight",
-    category: "Berry Reserve",
-    shortSubtitle: "Crushed Wild Blackberries & Cream",
-    tagline: "Bold, jammy & vibrant",
-    story:
-      "Sun-ripened wild blackberries are gently crushed and simmered into a jewel-toned compote, layered generously into chilled meadow milk and bouncy tapioca pearls for a vivid sweet-tart symphony.",
-    secondaryStory:
-      "Deep, fruity, and velvety all at once—Wild Twilight captures the lush hedgerow sweetness of late-summer berries in every sip.",
-    price: "$6.75",
-    cupImage: "/images/black current.png",
-    garnishImage: "/images/blackcurrentmilka1.png",
-    bobaImage: "/images/Home/boba1.png",
-    domeColor: "#3D1B58",
-    ringTextColor: "#D894FF",
-    accentColor: "#7A3EA6",
-    softBg: "#EFE7F6",
-    ringText: "WE CRUSH • WE SHAKE • WE POUR • BLACKBERRY • MILKA BOO • ",
-    sizes: [
-      { label: "Regular", volume: "450 ml", price: "$6.75", note: "Single cup, shaken to order" },
-      { label: "Large", volume: "650 ml", price: "$8.00", note: "Extra berry compote & pearls" },
-      { label: "Meadow Carafe", volume: "1.2 L", price: "$14.50", note: "Serves 2–3, sealed fresh" },
-    ],
-    ingredients: [
-      "Farm-fresh whole meadow milk",
-      "Small-batch crushed wild blackberry reduction",
-      "Roasted oolong tea base",
-      "Double-boiled dark tapioca pearls",
-      "Raw wildflower honey",
-      "Touch of lemon juice",
-    ],
-    allergens:
-      "Contains dairy (milk). Available with oat milk on request. Produced in a facility that handles tree nuts and soy.",
-    bestServed: [
-      "Exquisite at 75% sweetness with light ice for maximum jammy berry depth.",
-      "Pairs effortlessly with dark chocolate tartlets, lemon scones, or vanilla cheesecake.",
-      "Swirl well to marble the deep violet berry reduction through the fresh milk.",
-    ],
-    originNote: "Simmered slowly in small kettles to preserve natural anthocyanin color and berry brightness.",
-    tastingNotes: [
-      { label: "Berry Depth", value: 5 },
-      { label: "Tartness", value: 4 },
-      { label: "Creaminess", value: 4 },
-      { label: "Sweetness", value: 4 },
-    ],
-  },
-  {
     slug: "custard",
-    number: "04",
+    number: "03",
     name: "Custard",
     poeticName: "Golden Hearth",
     category: "Patisserie Classic",
@@ -202,10 +163,13 @@ export const FLAVOURS: Flavour[] = [
     garnishImage: "/images/Home/boba1.png",
     bobaImage: "/images/Home/boba2.png",
     domeColor: "#633014",
+    drinkColor: "#D79A3E",
     ringTextColor: "#F6B438",
     accentColor: "#C8671A",
-    softBg: "#F7EFE2",
+    softBg: "#FDF0D5",
     ringText: "WE WHISK • WE SHAKE • WE POUR • GOLDEN CUSTARD • MILKA BOO • ",
+    backdropFontSize: "clamp(3.8rem, 14.2vw, 14.5rem)",
+    backdropTracking: "0.05em",
     sizes: [
       { label: "Regular", volume: "450 ml", price: "$6.50", note: "Single cup, shaken to order" },
       { label: "Large", volume: "650 ml", price: "$7.75", note: "Extra custard swirl & caramel pearls" },
@@ -232,6 +196,58 @@ export const FLAVOURS: Flavour[] = [
       { label: "Caramel Richness", value: 5 },
       { label: "Sweetness", value: 4 },
       { label: "Warmth", value: 5 },
+    ],
+  },
+  {
+    slug: "blackcurrant",
+    number: "04",
+    name: "Blackcurrant",
+    poeticName: "Wild Twilight",
+    category: "Berry Reserve",
+    shortSubtitle: "Crushed Wild Blackcurrants & Cream",
+    tagline: "Bold, jammy & vibrant",
+    story:
+      "Sun-ripened wild blackcurrants are gently crushed and simmered into a jewel-toned compote, layered generously into chilled meadow milk and bouncy tapioca pearls for a vivid sweet-tart symphony.",
+    secondaryStory:
+      "Deep, fruity, and velvety all at once—Wild Twilight captures the lush hedgerow brightness of ripe blackcurrant berries in every sip.",
+    price: "$6.75",
+    cupImage: "/images/black current.png",
+    garnishImage: "/images/blackcurrentmilka1.png",
+    bobaImage: "/images/Home/boba1.png",
+    domeColor: "#3D1B58",
+    drinkColor: "#9E56D4",
+    ringTextColor: "#D894FF",
+    accentColor: "#7A3EA6",
+    softBg: "#EDE0FA",
+    ringText: "WE CRUSH • WE SHAKE • WE POUR • BLACKCURRANT • MILKA BOO • ",
+    backdropFontSize: "clamp(2.6rem, 9.8vw, 10.2rem)",
+    backdropTracking: "0.015em",
+    sizes: [
+      { label: "Regular", volume: "450 ml", price: "$6.75", note: "Single cup, shaken to order" },
+      { label: "Large", volume: "650 ml", price: "$8.00", note: "Extra berry compote & pearls" },
+      { label: "Meadow Carafe", volume: "1.2 L", price: "$14.50", note: "Serves 2–3, sealed fresh" },
+    ],
+    ingredients: [
+      "Farm-fresh whole meadow milk",
+      "Small-batch crushed wild blackcurrant reduction",
+      "Roasted oolong tea base",
+      "Double-boiled dark tapioca pearls",
+      "Raw wildflower honey",
+      "Touch of lemon juice",
+    ],
+    allergens:
+      "Contains dairy (milk). Available with oat milk on request. Produced in a facility that handles tree nuts and soy.",
+    bestServed: [
+      "Exquisite at 75% sweetness with light ice for maximum jammy berry depth.",
+      "Pairs effortlessly with dark chocolate tartlets, lemon scones, or vanilla cheesecake.",
+      "Swirl well to marble the deep violet berry reduction through the fresh milk.",
+    ],
+    originNote: "Simmered slowly in small kettles to preserve natural anthocyanin color and berry brightness.",
+    tastingNotes: [
+      { label: "Berry Depth", value: 5 },
+      { label: "Tartness", value: 4 },
+      { label: "Creaminess", value: 4 },
+      { label: "Sweetness", value: 4 },
     ],
   },
 ];

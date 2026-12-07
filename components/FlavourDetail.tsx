@@ -106,11 +106,11 @@ export default function FlavourDetail({ flavour }: Props) {
                   <g className="origin-[500px_500px] animate-[spin_36s_linear_infinite]">
                     <text
                       style={{
-                        fontFamily: "var(--font-editorial), Georgia, serif",
+                        fontFamily: "var(--font-bherisi), sans-serif",
                         fill: flavour.ringTextColor,
-                        fontSize: "92px",
-                        fontWeight: 500,
-                        letterSpacing: "0.09em",
+                        fontSize: "84px",
+                        fontWeight: 400,
+                        letterSpacing: "0.08em",
                       }}
                     >
                       <textPath href={`#detail-ring-${flavour.slug}`} startOffset="0%">
@@ -183,14 +183,14 @@ export default function FlavourDetail({ flavour }: Props) {
             </p>
 
             <h1
-              style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-              className="mt-2 text-5xl sm:text-6xl lg:text-[66px] font-semibold leading-[0.96] tracking-tight text-[#2B1D1B]"
+              style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
+              className="font-bherisi mt-2 text-5xl sm:text-6xl lg:text-[66px] font-normal leading-[0.98] tracking-normal text-[#2B1D1B]"
             >
               {flavour.name}
             </h1>
             <p
-              style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-              className="mt-1 italic text-2xl sm:text-3xl text-[#5F453E]"
+              style={{ fontFamily: "var(--font-lato), sans-serif" }}
+              className="mt-2 italic text-lg sm:text-xl text-[#5F453E]"
             >
               {flavour.poeticName} — {flavour.shortSubtitle}
             </p>
@@ -198,8 +198,8 @@ export default function FlavourDetail({ flavour }: Props) {
             {/* Price & Tagline */}
             <div className="mt-6 pb-6 border-b border-[#2B1D1B]/12 flex items-baseline justify-between gap-4">
               <span
-                style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-                className="text-3xl sm:text-4xl font-semibold text-[#2B1D1B]"
+                style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
+                className="font-bherisi text-3xl sm:text-4xl font-normal text-[#2B1D1B]"
               >
                 {selectedSize.price}
               </span>
@@ -403,8 +403,8 @@ export default function FlavourDetail({ flavour }: Props) {
                   className="w-full py-5 flex items-center justify-between text-left cursor-pointer"
                 >
                   <span
-                    style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-                    className="text-2xl font-semibold text-[#2B1D1B]"
+                    style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
+                    className="font-bherisi text-2xl font-normal text-[#2B1D1B]"
                   >
                     Ingredients
                   </span>
@@ -437,8 +437,8 @@ export default function FlavourDetail({ flavour }: Props) {
                   className="w-full py-5 flex items-center justify-between text-left cursor-pointer"
                 >
                   <span
-                    style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-                    className="text-2xl font-semibold text-[#2B1D1B]"
+                    style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
+                    className="font-bherisi text-2xl font-normal text-[#2B1D1B]"
                   >
                     Best Served &amp; Pairings
                   </span>
@@ -471,8 +471,8 @@ export default function FlavourDetail({ flavour }: Props) {
                   className="w-full py-5 flex items-center justify-between text-left cursor-pointer"
                 >
                   <span
-                    style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-                    className="text-2xl font-semibold text-[#2B1D1B]"
+                    style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
+                    className="font-bherisi text-2xl font-normal text-[#2B1D1B]"
                   >
                     Allergens &amp; Craft
                   </span>
@@ -502,10 +502,10 @@ export default function FlavourDetail({ flavour }: Props) {
                 Continue the Tasting
               </p>
               <h2
-                style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-                className="text-4xl sm:text-5xl font-semibold text-[#2B1D1B] mt-1"
+                style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
+                className="font-bherisi text-4xl sm:text-5xl font-normal text-[#2B1D1B] mt-1"
               >
-                Other <span className="italic font-normal">Dispensa</span> Flavours
+                Other Dispensa Flavours
               </h2>
             </div>
             <Link
@@ -548,13 +548,10 @@ export default function FlavourDetail({ flavour }: Props) {
 
                 <div>
                   <h3
-                    style={{ fontFamily: "var(--font-editorial), Georgia, serif" }}
-                    className="text-3xl font-semibold text-[#2B1D1B] leading-tight"
+                    style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
+                    className="font-bherisi text-3xl font-normal text-[#2B1D1B] leading-tight"
                   >
-                    {other.name}{" "}
-                    <span className="italic font-normal text-xl text-[#6D524A]">
-                      {other.poeticName}
-                    </span>
+                    {other.name}
                   </h3>
                   <p className="mt-1 text-xs text-[#6D524A]">{other.shortSubtitle}</p>
                 </div>
