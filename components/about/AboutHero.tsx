@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { SparkleIcon, HeartOutlineIcon } from "./AboutIcons";
-import AboutNav from "./AboutNav";
 import heroSceneImg from "../../public/images/about/hero-scene.jpg";
 
 /** Section 02: Seamless full-bleed cloudy panoramic Hero section matching the visual reference. */
@@ -29,9 +28,6 @@ export default function AboutHero() {
         className="about-hero__ambient-cloud about-hero__ambient-cloud--right about-anim-sway"
         aria-hidden="true"
       />
-
-      {/* Top Navigation (Section 01) */}
-      <AboutNav />
 
       {/* Main Hero Content & Floating Hearts */}
       <div className="about-container about-hero__inner">
@@ -105,18 +101,8 @@ export default function AboutHero() {
         />
       </div>
 
-      {/* Smooth organic curve blending the bottom milk splash seamlessly into Our Story */}
-      <svg
-        className="about-hero__bottom-blend"
-        viewBox="0 0 1440 56"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M0,22 C240,54 480,4 720,26 C960,48 1200,8 1440,28 L1440,56 L0,56 Z"
-          fill="currentColor"
-        />
-      </svg>
+      {/* Soft white fade blending the bottom milk splash seamlessly into Our Story */}
+      <div className="about-hero__bottom-fade" aria-hidden="true" />
     </section>
   );
 }
