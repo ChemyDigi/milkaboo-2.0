@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { FLAVOURS, type Flavour } from "@/lib/flavours";
+import { type Flavour } from "@/lib/flavours";
 import { useLenis } from "@/components/SmoothScroll";
 
 interface Props {
@@ -23,7 +23,6 @@ export default function FlavourDetail({ flavour }: Props) {
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
 
   const selectedSize = flavour.sizes[selectedSizeIdx];
-  const otherFlavours = FLAVOURS.filter((item) => item.slug !== flavour.slug);
 
   useEffect(() => {
     lenis?.start();
@@ -144,8 +143,21 @@ export default function FlavourDetail({ flavour }: Props) {
   return (
     <div
       ref={rootRef}
-      className="relative min-h-screen bg-[#FAF4EC] text-[#4E2F2A] overflow-x-clip"
+      className="relative min-h-screen bg-[#eae0f8] text-[#3B2129] overflow-x-clip"
     >
+      {/* Full-Page Vertical Illustrated Meadow Background */}
+      <Image
+        src={flavour.detailBgImage}
+        alt=""
+        fill
+        priority
+        unoptimized
+        sizes="100vw"
+        aria-hidden="true"
+        draggable={false}
+        className="object-cover object-center pointer-events-none select-none z-0"
+      />
+
       {/* Top flavour accent hairline */}
       <div
         className="fixed top-0 left-0 right-0 h-[4px] z-50"
@@ -159,7 +171,7 @@ export default function FlavourDetail({ flavour }: Props) {
           className="group inline-flex items-center gap-2 focus:outline-none"
           aria-label="Back to Menu Showcase"
         >
-          <span className="inline-flex items-center justify-center rounded-full border border-[#3B2622]/75 bg-[#FAF4EC]/90 backdrop-blur-sm px-5 sm:px-6 h-10 sm:h-11 text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-[#2B1D1B] transition-all duration-300 group-hover:bg-[#2B1D1B] group-hover:text-[#FAF4EC]">
+          <span className="inline-flex items-center justify-center rounded-full border border-[#3B2622]/75 bg-white/85 px-5 sm:px-6 h-10 sm:h-11 text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-[#2B1D1B] transition-all duration-300 group-hover:bg-[#2B1D1B] group-hover:text-[#FAF4EC]">
             MENU
           </span>
           <span
@@ -178,7 +190,7 @@ export default function FlavourDetail({ flavour }: Props) {
           ===================================================================== */}
       <section
         ref={heroPinRef}
-        className="relative w-full h-[100svh] overflow-hidden flex items-center justify-center bg-[#FAF4EC]"
+        className="relative z-10 w-full h-[100svh] overflow-hidden flex items-center justify-center bg-transparent"
       >
         {/* Giant 2-Line Centered Title (starts cleanly below header -> glides to center behind tilted cup) */}
         <div
@@ -244,7 +256,7 @@ export default function FlavourDetail({ flavour }: Props) {
       {/* =====================================================================
           CENTERED STORY, INGREDIENTS & ALLERGENS (EXACT AGRUMEA EDITORIAL BLOCK)
           ===================================================================== */}
-      <section className="max-w-3xl mx-auto px-6 sm:px-10 pt-10 sm:pt-14 pb-12 sm:pb-16 text-center">
+      <section className="relative z-10 max-w-3xl mx-auto px-6 sm:px-10 pt-10 sm:pt-14 pb-12 sm:pb-16 text-center">
         {/* Mobile Flanking Meta Row */}
         <div className="flex md:hidden items-center justify-between w-full max-w-sm mx-auto mb-8 text-xs text-[#6B4A44] tracking-wide">
           <span>{flavour.category}</span>
@@ -295,7 +307,7 @@ export default function FlavourDetail({ flavour }: Props) {
       {/* =====================================================================
           3-COLUMN HAIRLINE SPEC GRID (SERVING NOTES | AVAILABLE SIZES | FRESHNESS)
           ===================================================================== */}
-      <section className="max-w-5xl mx-auto px-6 sm:px-10 pb-20 sm:pb-24">
+      <section className="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 pb-40 sm:pb-52">
         <div className="border-t border-[#4E2F2A]/18 pt-8 grid grid-cols-1 md:grid-cols-12 gap-y-10 md:gap-y-0 md:divide-x md:divide-[#4E2F2A]/14">
           {/* Column 1: Serving Notes (echoing "CONSIGLI UTILI") */}
           <div className="md:col-span-6 md:pr-10">
@@ -359,63 +371,6 @@ export default function FlavourDetail({ flavour }: Props) {
             <p className="text-sm sm:text-[15px] leading-[1.65] text-[#4E2F2A]">
               {flavour.freshnessNote}
             </p>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          OTHER FLAVOURS MINIMAL EXPLORATION STRIP
-          ===================================================================== */}
-      <section className="border-t border-[#4E2F2A]/12 bg-[#F4ECE0]/60 py-16 sm:py-20 px-6 sm:px-10">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#7A5D55]">
-                Explore More Flavours
-              </p>
-              <h2
-                style={{ fontFamily: "var(--font-bherisi), sans-serif" }}
-                className="font-bherisi text-3xl sm:text-4xl font-normal text-[#2B1D1B] mt-1"
-              >
-                Other Milka Boo Cups
-              </h2>
-            </div>
-            <Link
-              href="/menu"
-              className="text-xs font-semibold uppercase tracking-[0.18em] underline underline-offset-4 text-[#4E2F2A] hover:opacity-70 transition-opacity"
-            >
-              ← Return to Showcase
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {otherFlavours.map((other) => (
-              <Link
-                key={other.slug}
-                href={`/menu/${other.slug}`}
-                className="group rounded-[28px] bg-[#FAF4EC] border border-[#4E2F2A]/10 p-5 flex flex-col items-center text-center transition-all duration-400 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(43,29,27,0.08)]"
-              >
-                <div className="relative w-36 h-48 my-2 -rotate-3 group-hover:rotate-0 group-hover:scale-105 transition-transform duration-400">
-                  <Image
-                    src={other.cupImage}
-                    alt={`${other.name} Milka Boo`}
-                    fill
-                    sizes="160px"
-                    className="object-contain drop-shadow-[0_16px_22px_rgba(24,10,18,0.22)]"
-                  />
-                </div>
-                <h3
-                  style={{
-                    fontFamily: "var(--font-bherisi), sans-serif",
-                    color: other.drinkColor,
-                  }}
-                  className="font-bherisi text-2xl font-normal mt-2"
-                >
-                  {other.name}
-                </h3>
-                <p className="text-xs text-[#6E4F49] mt-0.5">{other.category}</p>
-              </Link>
-            ))}
           </div>
         </div>
       </section>

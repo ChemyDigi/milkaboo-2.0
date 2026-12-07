@@ -31,6 +31,7 @@ export interface Flavour {
   freshnessNote: string;
   price: string;
   cupImage: string;
+  detailBgImage: string;
   garnishImage: string;
   bobaImage: string;
   domeColor: string;
@@ -81,6 +82,7 @@ export const FLAVOURS: Flavour[] = [
     freshnessNote: "Shaken to Order · Enjoy within 2 hours chilled",
     price: "$6.25",
     cupImage: "/images/hand apple milkaboo.png",
+    detailBgImage: "/images/green-apple-bg.jpg",
     garnishImage: "/images/applemilka1.png",
     bobaImage: "/images/Home/boba2.png",
     domeColor: "#1F4F35",
@@ -149,6 +151,7 @@ export const FLAVOURS: Flavour[] = [
     freshnessNote: "Steeped Daily · Enjoy within 2 hours chilled",
     price: "$6.50",
     cupImage: "/images/hand.png",
+    detailBgImage: "/images/rose-bg.jpg",
     garnishImage: "/images/Home/rosemilka1.png",
     bobaImage: "/images/Home/boba1.png",
     domeColor: "#6B2138",
@@ -219,6 +222,7 @@ export const FLAVOURS: Flavour[] = [
     freshnessNote: "Whisked Every Morning · Enjoy fresh chilled",
     price: "$6.50",
     cupImage: "/images/custard.png",
+    detailBgImage: "/images/product-bg.jpg",
     garnishImage: "/images/Home/boba1.png",
     bobaImage: "/images/Home/boba2.png",
     domeColor: "#633014",
@@ -287,6 +291,7 @@ export const FLAVOURS: Flavour[] = [
     freshnessNote: "Small-Batch Kettle Compote · Enjoy chilled",
     price: "$6.75",
     cupImage: "/images/black current.png",
+    detailBgImage: "/images/product-bg.jpg",
     garnishImage: "/images/blackcurrentmilka1.png",
     bobaImage: "/images/Home/boba1.png",
     domeColor: "#3D1B58",

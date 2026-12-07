@@ -39,7 +39,7 @@ export default async function FlavourPage({
   }
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#FAF4EC]">
+    <main className="min-h-screen flex flex-col bg-[#eae0f8]">
       <FlavourDetail flavour={flavour} />
       <Footer />
     </main>
