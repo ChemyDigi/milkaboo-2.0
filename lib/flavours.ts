@@ -291,7 +291,7 @@ export const FLAVOURS: Flavour[] = [
     freshnessNote: "Small-Batch Kettle Compote · Enjoy chilled",
     price: "$6.75",
     cupImage: "/images/black current.png",
-    detailBgImage: "/images/product-bg.jpg",
+    detailBgImage: "/images/blackcurrant-bg.jpg",
     garnishImage: "/images/blackcurrentmilka1.png",
     bobaImage: "/images/Home/boba1.png",
     domeColor: "#3D1B58",
