@@ -1,0 +1,867 @@
+/* ==========================================================================
+   MILKABOO ABOUT PAGE — STRICTLY SCOPED STYLES (.about-page)
+   All rules are scoped under .about-page so they cannot affect Home or Menu.
+   ========================================================================== */
+
+.about-page {
+  --about-lavender: #ede1f7;
+  --about-pastel-purple: #dcc4f4;
+  --about-pink: #f8a9d9;
+  --about-pink-hover: #f48ec9;
+  --about-white: #ffffff;
+  --about-deep-purple: #25132f;
+  --about-black: #171019;
+  --about-muted: #4b3a58;
+  --about-cta-purple-top: #a47fd1;
+  --about-cta-purple-bottom: #7c54b2;
+
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--about-lavender);
+  color: var(--about-deep-purple);
+  font-family: var(--font-lato), "Lato", sans-serif;
+}
+
+/* ---------- Shared Scoped Utilities ---------- */
+.about-page .about-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.about-page .about-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 1.05rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.about-page .about-badge--cream {
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--about-deep-purple);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 20px rgba(37, 19, 47, 0.06);
+}
+
+.about-page .about-badge--pink {
+  background: var(--about-pink);
+  color: var(--about-deep-purple);
+  box-shadow: 0 6px 18px rgba(248, 169, 217, 0.35);
+}
+
+.about-page .about-badge--lavender {
+  background: rgba(220, 196, 244, 0.8);
+  color: var(--about-deep-purple);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 6px 18px rgba(124, 84, 178, 0.12);
+}
+
+.about-page .about-heading {
+  font-family: var(--font-bherisi), var(--font-lato), sans-serif;
+  color: var(--about-black);
+  letter-spacing: -0.01em;
+  line-height: 1.04;
+  font-weight: 400;
+}
+
+.about-page .about-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.7rem;
+  border-radius: 999px;
+  background: var(--about-pink);
+  color: var(--about-black);
+  font-family: var(--font-lato), sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(248, 169, 217, 0.42), inset 0 -2px 0 rgba(37, 19, 47, 0.08);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.about-page .about-btn-primary:hover {
+  background: var(--about-pink-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(248, 169, 217, 0.52), inset 0 -2px 0 rgba(37, 19, 47, 0.1);
+}
+
+.about-page .about-btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ---------- SECTION 01: Top Navigation Bar ---------- */
+/* Leaves left space clear for the existing fixed <Header /> logo in layout.tsx */
+.about-page .about-nav-wrap {
+  position: relative;
+  z-index: 45;
+  width: 100%;
+  min-height: var(--header-h, 6.25rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: clamp(1.25rem, 3.5vw, 3.25rem);
+  padding-left: clamp(6.75rem, 14vw, 11.5rem);
+  pointer-events: none;
+}
+
+.about-page .about-nav-links {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.85rem, 2.4vw, 2.35rem);
+  margin-inline: auto;
+}
+
+.about-page .about-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.48rem 1.05rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e112a;
+  text-decoration: none;
+  transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.about-page .about-nav-link:hover {
+  background: rgba(255, 255, 255, 0.52);
+  transform: translateY(-1px);
+}
+
+.about-page .about-nav-link--active {
+  padding: 0.5rem 1.45rem;
+  background: #f69dd2;
+  color: var(--about-black);
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(246, 157, 210, 0.48);
+}
+
+.about-page .about-nav-link--active:hover {
+  background: #f48ec9;
+}
+
+.about-page .about-nav-cta {
+  pointer-events: auto;
+  padding: 0.65rem 1.45rem;
+  font-size: 0.88rem;
+  background: #f69dd2;
+  white-space: nowrap;
+}
+
+/* ---------- SECTION 02: Seamless Cloudy Panoramic Hero ---------- */
+.about-page .about-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: clamp(34rem, 55.5vw, 54rem);
+  background: linear-gradient(165deg, #e7d4f9 0%, #eddcfb 52%, #f6e9fc 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.about-page .about-hero__scene-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.about-page .about-hero__scene-img {
+  object-fit: cover;
+  object-position: 62% 100%;
+}
+
+/* Soft drifting ambient cloud glow accents */
+.about-page .about-hero__ambient-cloud {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 1;
+  filter: blur(36px);
+}
+
+.about-page .about-hero__ambient-cloud--left {
+  top: 22%;
+  left: -4rem;
+  width: 16rem;
+  height: 10rem;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.about-page .about-hero__ambient-cloud--right {
+  top: 12%;
+  right: -3rem;
+  width: 18rem;
+  height: 11rem;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.about-page .about-hero__inner {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  max-width: 1320px;
+  padding-top: clamp(0.5rem, 1.5vw, 1.5rem);
+  padding-bottom: clamp(5rem, 9.5vw, 8.25rem);
+}
+
+.about-page .about-hero__grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 0.94fr 1.06fr;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+
+.about-page .about-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.05rem;
+  padding-inline: clamp(0.5rem, 2vw, 2rem);
+}
+
+.about-page .about-hero__badge {
+  background: rgba(255, 253, 250, 0.94);
+  padding: 0.48rem 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #23142e;
+  box-shadow: 0 8px 24px rgba(58, 30, 94, 0.08);
+}
+
+.about-page .about-hero__title {
+  font-size: clamp(3.3rem, 5.8vw, 5.35rem);
+  line-height: 0.96;
+  color: #1a1023;
+  transform: rotate(-1.8deg);
+  text-shadow: 0 4px 20px rgba(255, 255, 255, 0.5);
+  margin-block: 0.15rem;
+}
+
+.about-page .about-hero__subtitle {
+  max-width: 24ch;
+  font-size: clamp(1.08rem, 1.45vw, 1.36rem);
+  font-weight: 700;
+  line-height: 1.38;
+  color: #22132e;
+}
+
+.about-page .about-hero__swoosh {
+  width: 6.8rem;
+  height: 1.1rem;
+  color: #c39cef;
+  margin-top: 0.1rem;
+}
+
+.about-page .about-hero__mascot-zone {
+  position: relative;
+  width: 100%;
+  min-height: clamp(16rem, 26vw, 24rem);
+  pointer-events: none;
+}
+
+.about-page .about-hero__heart {
+  position: absolute;
+  color: #8854c8;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(136, 84, 200, 0.2));
+}
+
+.about-page .about-hero__heart--upper {
+  top: 2%;
+  left: 13%;
+  transform: rotate(10deg);
+}
+
+.about-page .about-hero__heart--lower {
+  top: 21%;
+  left: 4%;
+  transform: rotate(-16deg);
+}
+
+/* Mobile-only panoramic cow + milk splash container (hidden on desktop) */
+.about-page .about-hero__mobile-scene {
+  display: none;
+}
+
+/* Smooth organic wave blending bottom milk splash seamlessly into Our Story */
+.about-page .about-hero__bottom-blend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  z-index: 4;
+  width: 100%;
+  height: clamp(1.35rem, 2.5vw, 2.35rem);
+  color: #f6effc;
+  pointer-events: none;
+}
+
+/* ---------- SECTION 03: Our Story ---------- */
+.about-page .about-story {
+  position: relative;
+  background: linear-gradient(180deg, #f6effc 0%, #ede1f7 100%);
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+}
+
+.about-page .about-story__grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: center;
+  gap: clamp(2.25rem, 5vw, 4.5rem);
+}
+
+.about-page .about-story__media {
+  position: relative;
+  padding: 0.75rem;
+}
+
+.about-page .about-story__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 38% 62% 52% 48% / 44% 38% 62% 56%;
+  overflow: hidden;
+  border: 6px solid var(--about-pastel-purple);
+  box-shadow: 0 22px 50px rgba(37, 19, 47, 0.14), 0 0 0 10px rgba(255, 255, 255, 0.65);
+  background: #e7d8f5;
+}
+
+.about-page .about-story__image {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-page .about-story__frame:hover .about-story__image {
+  transform: scale(1.035);
+}
+
+.about-page .about-story__doodle-sun {
+  position: absolute;
+  top: -0.5rem;
+  left: 1rem;
+  width: 3rem;
+  height: 3rem;
+  color: #f4c84b;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.about-page .about-story__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.15rem;
+}
+
+.about-page .about-story__title {
+  font-size: clamp(2.25rem, 4.2vw, 3.4rem);
+  line-height: 1.04;
+  color: var(--about-black);
+}
+
+.about-page .about-story__doodle-heart {
+  position: absolute;
+  top: 4.5rem;
+  right: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #8b5fbf;
+  pointer-events: none;
+}
+
+.about-page .about-story__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--about-muted);
+  max-width: 44ch;
+}
+
+/* ---------- SECTION 04: Our Philosophy ---------- */
+.about-page .about-philosophy {
+  position: relative;
+  background: linear-gradient(180deg, #ede1f7 0%, #f4ebfb 100%);
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+}
+
+.about-page .about-philosophy__header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  max-width: 38rem;
+  margin-inline: auto;
+  margin-bottom: clamp(3rem, 5.5vw, 4.5rem);
+}
+
+.about-page .about-philosophy__title-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-page .about-philosophy__title {
+  font-size: clamp(2.2rem, 4.2vw, 3.35rem);
+  line-height: 1.05;
+  color: var(--about-black);
+}
+
+.about-page .about-philosophy__splash {
+  position: absolute;
+  width: 2rem;
+  height: 2rem;
+  color: #a978dc;
+  pointer-events: none;
+}
+
+.about-page .about-philosophy__splash--left {
+  left: -2.6rem;
+  top: 0.2rem;
+}
+
+.about-page .about-philosophy__splash--right {
+  right: -2.6rem;
+  top: 0.2rem;
+  transform: scaleX(-1);
+}
+
+.about-page .about-philosophy__subtitle {
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  line-height: 1.55;
+  color: var(--about-muted);
+}
+
+.about-page .about-philosophy__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+  align-items: stretch;
+  padding-top: 1.75rem;
+}
+
+.about-page .about-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  height: 100%;
+  padding: 3.35rem 1.75rem 2.25rem;
+  border-radius: 2rem;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 36px rgba(37, 19, 47, 0.07);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-page .about-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 48px rgba(124, 84, 178, 0.16);
+}
+
+.about-page .about-card--cream {
+  background: linear-gradient(180deg, #fffaf0 0%, #fdf2dc 100%);
+}
+
+.about-page .about-card--lavender {
+  background: linear-gradient(180deg, #f9f4ff 0%, #ede1f7 100%);
+}
+
+.about-page .about-card--pink {
+  background: linear-gradient(180deg, #fff5fb 0%, #fde4f3 100%);
+}
+
+.about-page .about-card__icon-ring {
+  position: absolute;
+  top: -2.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 999px;
+  background: var(--about-white);
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 24px rgba(37, 19, 47, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-page .about-card:hover .about-card__icon-ring {
+  transform: translateX(-50%) scale(1.08);
+}
+
+.about-page .about-card__icon-inner {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.about-page .about-card__icon-inner--green {
+  background: #e4f7de;
+  color: #3da34d;
+}
+
+.about-page .about-card__icon-inner--purple {
+  background: #efe2fc;
+}
+
+.about-page .about-card__icon-inner--pink {
+  background: #ffe3f2;
+  color: #f4438c;
+}
+
+.about-page .about-card__title {
+  font-family: var(--font-bherisi), var(--font-lato), sans-serif;
+  font-size: 1.55rem;
+  font-weight: 400;
+  color: var(--about-black);
+  margin-bottom: 0.65rem;
+}
+
+.about-page .about-card__desc {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--about-muted);
+  max-width: 24ch;
+}
+
+/* ---------- SECTION 05: Final CTA (Last Section, No Footer) ---------- */
+.about-page .about-cta {
+  position: relative;
+  background: linear-gradient(180deg, #f4ebfb 0%, #ede1f7 100%);
+  padding-top: clamp(2rem, 4vw, 3.5rem);
+  padding-bottom: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.about-page .about-cta__card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2.75rem;
+  background: linear-gradient(125deg, #9871cb 0%, #7d55b5 55%, #b28ce0 100%);
+  padding: clamp(2.25rem, 5vw, 4rem);
+  box-shadow: 0 26px 64px rgba(37, 19, 47, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.about-page .about-cta__blob {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.about-page .about-cta__blob--1 {
+  top: -5rem;
+  left: -4rem;
+  width: 18rem;
+  height: 18rem;
+}
+
+.about-page .about-cta__blob--2 {
+  bottom: -6rem;
+  right: 28%;
+  width: 16rem;
+  height: 16rem;
+  background: rgba(248, 169, 217, 0.18);
+}
+
+.about-page .about-cta__grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+.about-page .about-cta__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.15rem;
+}
+
+.about-page .about-cta__title {
+  font-size: clamp(2.2rem, 4.3vw, 3.5rem);
+  line-height: 1.04;
+  color: var(--about-white);
+  text-shadow: 0 4px 16px rgba(37, 19, 47, 0.22);
+}
+
+.about-page .about-cta__desc {
+  font-size: clamp(1rem, 1.25vw, 1.18rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 34ch;
+}
+
+.about-page .about-cta__visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.about-page .about-cta__image-frame {
+  position: relative;
+  width: 100%;
+  max-width: 29rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 2.25rem;
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 20px 48px rgba(23, 16, 25, 0.26);
+  background: #cbb3ea;
+}
+
+.about-page .about-cta__image {
+  object-fit: cover;
+  object-position: center;
+}
+
+.about-page .about-cta__sparkle {
+  position: absolute;
+  top: -0.75rem;
+  left: 0.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: #fde07a;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---------- Ambient Floating Animations ---------- */
+@keyframes about-float-y {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes about-float-sway {
+  0%, 100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(6deg);
+  }
+}
+
+.about-page .about-anim-float {
+  animation: about-float-y 4.5s ease-in-out infinite;
+}
+
+.about-page .about-anim-sway {
+  animation: about-float-sway 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page .about-anim-float,
+  .about-page .about-anim-sway {
+    animation: none;
+  }
+  .about-page .about-btn-primary,
+  .about-page .about-card,
+  .about-page .about-card__icon-ring,
+  .about-page .about-story__image {
+    transition: none;
+  }
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+/* Tablet (<= 1024px) */
+@media (max-width: 64rem) {
+  .about-page .about-hero {
+    min-height: clamp(30rem, 58vw, 40rem);
+  }
+  .about-page .about-hero__scene-img {
+    object-position: 68% 100%;
+  }
+  .about-page .about-hero__grid {
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 1.25rem;
+  }
+  .about-page .about-story__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.25rem;
+  }
+  .about-page .about-philosophy__grid {
+    gap: 1.35rem;
+  }
+  .about-page .about-card {
+    padding: 3rem 1.25rem 1.85rem;
+  }
+}
+
+/* Tablet Portrait & Small Screens (<= 768px) */
+@media (max-width: 48rem) {
+  .about-page .about-nav-wrap {
+    padding-left: 5.5rem;
+    padding-right: 1rem;
+    gap: 0.5rem;
+  }
+  .about-page .about-nav-cta {
+    display: none;
+  }
+  .about-page .about-nav-links {
+    margin-inline: 0;
+    margin-left: auto;
+    gap: 0.35rem;
+    padding: 0.3rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.48);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+  }
+  .about-page .about-nav-link {
+    padding: 0.38rem 0.8rem;
+    font-size: 0.85rem;
+  }
+
+  .about-page .about-hero {
+    min-height: auto;
+    background: linear-gradient(180deg, #e8d5f9 0%, #ebd9fa 58%, #f4e6fc 100%);
+  }
+  .about-page .about-hero__scene-bg,
+  .about-page .about-hero__mascot-zone {
+    display: none;
+  }
+  .about-page .about-hero__inner {
+    padding-top: 1.25rem;
+    padding-bottom: 0.5rem;
+  }
+  .about-page .about-hero__grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .about-page .about-hero__mobile-scene {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    margin-top: -0.5rem;
+  }
+  .about-page .about-hero__mobile-scene-img {
+    width: 146%;
+    max-width: none;
+    height: auto;
+    margin-left: -44%;
+    display: block;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 18%);
+  }
+  .about-page .about-hero__mobile-heart {
+    position: absolute;
+    color: #8854c8;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .about-page .about-hero__mobile-heart--1 {
+    top: 18%;
+    left: 22%;
+    transform: rotate(10deg);
+  }
+  .about-page .about-hero__mobile-heart--2 {
+    top: 30%;
+    left: 14%;
+    transform: rotate(-15deg);
+  }
+
+  .about-page .about-story__grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .about-page .about-story__content {
+    align-items: center;
+    text-align: center;
+  }
+  .about-page .about-story__doodle-heart {
+    display: none;
+  }
+
+  .about-page .about-philosophy__grid {
+    grid-template-columns: 1fr;
+    max-width: 26rem;
+    margin-inline: auto;
+    gap: 3rem;
+  }
+  .about-page .about-philosophy__splash {
+    display: none;
+  }
+
+  .about-page .about-cta__grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .about-page .about-cta__content {
+    align-items: center;
+  }
+  .about-page .about-cta__image-frame {
+    max-width: 24rem;
+  }
+}
+
+/* Mobile (<= 480px: covers 390px and 360px) */
+@media (max-width: 30rem) {
+  .about-page .about-nav-wrap {
+    padding-left: 4.75rem;
+    padding-right: 0.75rem;
+  }
+  .about-page .about-nav-links {
+    padding: 0.25rem 0.35rem;
+    gap: 0.15rem;
+  }
+  .about-page .about-nav-link {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .about-page .about-hero__mobile-scene-img {
+    width: 158%;
+    margin-left: -55%;
+  }
+  .about-page .about-cta__image-frame {
+    border-radius: 1.75rem;
+  }
+  .about-page .about-cta__card {
+    border-radius: 2rem;
+    padding: 1.75rem 1.25rem;
+  }
+  .about-page .about-cta .about-btn-primary {
+    width: 100%;
+  }
+}

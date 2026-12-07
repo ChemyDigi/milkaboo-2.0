@@ -246,6 +246,21 @@ export default function Hero() {
           transform: "translate(-50%, -50%)",
         }}
       >
+        {/* Clickable Oval Sign: About Us -> /about */}
+        <Link
+          href="/about"
+          aria-label="About Us"
+          className="pointer-events-auto absolute rounded-[50%] cursor-pointer focus:outline-none"
+          style={{
+            left: "23.8%",
+            top: "35.5%",
+            width: "8.2%",
+            height: "19.0%",
+          }}
+        >
+          <span className="sr-only">About Us</span>
+        </Link>
+
         {/* Clickable Oval Sign: Menu -> /menu */}
         <Link
           href="/menu"
