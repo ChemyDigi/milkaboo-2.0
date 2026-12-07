@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import PageTransition from "@/components/PageTransition";
+import AboutPageClient from "@/components/about/AboutPageClient";
+import AboutHero from "@/components/about/AboutHero";
+import AboutStory from "@/components/about/AboutStory";
+import AboutPhilosophy from "@/components/about/AboutPhilosophy";
+import AboutCTA from "@/components/about/AboutCTA";
+import "./about.css";
+
+export const metadata: Metadata = {
+  title: "About | Milka Boo",
+  description:
+    "A peek into the magical world of Milkaboo — crafted with fresh milk, playful imagination, and joy in every sip.",
+};
+
+export default function AboutPage() {
+  return (
+    <PageTransition>
+      <main>
+        <AboutPageClient>
+          <AboutHero />
+          <AboutStory />
+          <AboutPhilosophy />
+          <AboutCTA />
+        </AboutPageClient>
+      </main>
+    </PageTransition>
+  );
+}
