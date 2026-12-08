@@ -5,20 +5,24 @@ import Link from "next/link";
 import { useLenis } from "@/components/SmoothScroll";
 
 /* ============================================================================
- * CONFIGURATION — True Left-to-Right Cow Head Movement
- * High-performance 60fps/120fps canvas rendering from Home_Page_Video.mp4
+ * CONFIGURATION — Full-HD (1920x1080) Left-to-Right Cow Head Movement
+ * High-performance 60fps/120fps HiDPI canvas compositing from Home_Page_Video.mp4
  *
- * 1. Full Horizontal Range:
- *    - Frame 01 (col 0): Far Left — Cow looks directly at "About Us"
- *    - Frame 31 (col 30): Center — Cow smiles directly forward at the viewer
- *    - Frame 61 (col 60): Far Right — Cow looks directly at "Menu"
- * 2. Natural Ambient Sway:
- *    - When idle, head continuously sways left & right like in the video.
- * 3. Smooth Mouse/Touch Scrubbing:
- *    - Moving the mouse smoothly glides the cow's gaze across the stall.
+ * 1. Native 1920x1080 Base + Feathered Cow Patches:
+ *    - bg.webp: Full 1920x1080 dead-center frame (q=98 sharp_yuv) for razor-sharp
+ *      sign, cups, stall wood, awning, and meadow on Retina/4K displays.
+ *    - cow_01..57.webp: Native 1080p cropped cow patches (440x400 at 740,360)
+ *      with 16px smooth alpha feathering so every gaze frame blends seamlessly.
+ * 2. Full Horizontal Range:
+ *    - Index 0 (cow_01): Far Left — Cow looks directly at "About Us"
+ *    - Index 37 (bg / cow_38): Dead Center — Cow smiles directly forward
+ *    - Index 56 (cow_57): Far Right — Cow looks directly at "Menu"
+ * 3. Natural Ambient Sway & Smooth Mouse/Touch Scrubbing:
+ *    - Idle sway glides left & right naturally; pointer/touch smoothly steers gaze.
  * ========================================================================== */
-const TOTAL_FRAMES = 61;
-const CENTER_INDEX = 30; // Frame 31 (0-indexed 30) is dead center smiling
+const TOTAL_FRAMES = 57;
+const CENTER_INDEX = 37; // 0-indexed dead center smiling pose (matches bg.webp)
+const COW_BOX = { x: 740, y: 360, w: 440, h: 400 } as const;
 
 export default function Hero() {
   const lenis = useLenis();
@@ -34,53 +38,105 @@ export default function Hero() {
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
-    // Cache containers for all 61 frames
+    // Cache containers for base 1080p background and all 57 native-res cow patches
     const frames: (HTMLImageElement | null)[] = new Array(TOTAL_FRAMES).fill(null);
 
-    // Prioritize loading center smiling pose first (instant poster)
-    const poster = new Image();
-    poster.src = "/images/hero-frames/frame_31.webp";
-    frames[CENTER_INDEX] = poster;
+    let bgReady = false;
+    let lastDrawnIdx = -1;
+    let currentFrameIdx = CENTER_INDEX;
+    let dirty = true;
+    let hasSetReady = false;
 
-    // Preload remaining frames in parallel
-    for (let i = 1; i <= TOTAL_FRAMES; i++) {
-      if (i === CENTER_INDEX + 1) continue;
+    const bg = new Image();
+    bg.decoding = "async";
+    bg.src = "/images/hero-frames/bg.webp";
+    bg.onload = () => {
+      bgReady = true;
+      dirty = true;
+      if (drawFrame(currentFrameIdx) && !hasSetReady) {
+        hasSetReady = true;
+        setIsReady(true);
+      }
+    };
+
+    // Preload cow patches radiating outward from center so initial idle sway is instant
+    const loadOrder: number[] = [];
+    for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
+      if (CENTER_INDEX - offset >= 0) loadOrder.push(CENTER_INDEX - offset);
+      if (CENTER_INDEX + offset < TOTAL_FRAMES) loadOrder.push(CENTER_INDEX + offset);
+    }
+
+    for (const idx of loadOrder) {
       const img = new Image();
-      img.src = `/images/hero-frames/frame_${String(i).padStart(2, "0")}.webp`;
-      const idx = i - 1;
+      img.decoding = "async";
+      img.src = `/images/hero-frames/cow_${String(idx + 1).padStart(2, "0")}.webp`;
       img.onload = () => {
         frames[idx] = img;
+        if (idx === currentFrameIdx) dirty = true;
       };
     }
 
-    // Canvas resize handler (crisp Retina / HiDPI support)
-    // Saves current pixel content, resizes, then redraws immediately to prevent black flash
+    // Crisp HiDPI cover draw helper with sub-pixel aligned native 1080p cow composite
+    const drawFrame = (idx: number) => {
+      if (!bgReady || !bg.complete || bg.naturalWidth === 0) return false;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      if (cw === 0 || ch === 0) return false;
+
+      const iw = bg.naturalWidth;
+      const ih = bg.naturalHeight;
+      const scale = Math.max(cw / iw, ch / ih);
+      const dx = (cw - iw * scale) / 2;
+      const dy = (ch - ih * scale) / 2;
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.translate(dx, dy);
+      ctx.scale(scale, scale);
+      ctx.drawImage(bg, 0, 0, iw, ih);
+
+      if (idx !== CENTER_INDEX) {
+        const cow = frames[idx];
+        if (cow && cow.complete && cow.naturalWidth > 0) {
+          ctx.drawImage(cow, COW_BOX.x, COW_BOX.y, COW_BOX.w, COW_BOX.h);
+        }
+      }
+      ctx.restore();
+
+      lastDrawnIdx = idx;
+      dirty = false;
+      return true;
+    };
+
+    // Find the nearest already-loaded frame so fast scrubbing never snaps back while preloading
+    const resolveLoadedIdx = (desired: number) => {
+      if (desired === CENTER_INDEX || frames[desired]) return desired;
+      for (let d = 1; d < TOTAL_FRAMES; d++) {
+        const lo = desired - d;
+        const hi = desired + d;
+        if (lo >= 0 && (lo === CENTER_INDEX || frames[lo])) return lo;
+        if (hi < TOTAL_FRAMES && (hi === CENTER_INDEX || frames[hi])) return hi;
+      }
+      return CENTER_INDEX;
+    };
+
+    // Canvas resize handler (full Retina / HiDPI up to 3x, zero black flash)
     const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const w = section.clientWidth || window.innerWidth;
+      const h = section.clientHeight || window.innerHeight;
       const newW = Math.round(w * dpr);
       const newH = Math.round(h * dpr);
       if (canvas.width === newW && canvas.height === newH) return;
 
-      // Grab a snapshot of what's currently drawn (may be null before first draw)
-      let snapshot: ImageData | null = null;
-      try {
-        if (canvas.width > 0 && canvas.height > 0) {
-          snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        }
-      } catch (_) { /* cross-origin guard, never fires locally */ }
-
       canvas.width = newW;
       canvas.height = newH;
+      dirty = true;
 
-      // Immediately repaint so there's no single black frame
-      if (snapshot) {
-        ctx.putImageData(snapshot, 0, 0);
-      } else {
-        // Before first frame, draw the poster so we never flash black
-        const img = frames[CENTER_INDEX] || poster;
-        if (img && img.complete && img.naturalWidth > 0) drawCover(img);
+      // Immediately repaint current high-res frame so resize never flashes black or stretched
+      if (bgReady) {
+        drawFrame(resolveLoadedIdx(currentFrameIdx));
       }
     };
     resizeCanvas();
@@ -131,26 +187,6 @@ export default function Hero() {
     );
     io.observe(section);
 
-    // Fast GPU-accelerated cover draw helper (<0.1ms per frame)
-    const drawCover = (img: HTMLImageElement) => {
-      if (!img || !img.complete || img.naturalWidth === 0) return false;
-      const cw = canvas.width;
-      const ch = canvas.height;
-      const iw = img.naturalWidth;
-      const ih = img.naturalHeight;
-      const scale = Math.max(cw / iw, ch / ih);
-      const dw = iw * scale;
-      const dh = ih * scale;
-      const dx = (cw - dw) / 2;
-      const dy = (ch - dh) / 2;
-
-      ctx.drawImage(img, dx, dy, dw, dh);
-      return true;
-    };
-
-    // Track ready state without triggering React re-render on every frame
-    let hasSetReady = false;
-
     // 60/120fps Render Loop
     const tick = () => {
       if (isVisible) {
@@ -164,16 +200,18 @@ export default function Hero() {
         const LERP = isInteracting ? 0.12 : 0.07;
         smoothX += (targetX - smoothX) * LERP;
 
-        // Exact frame mapping: 0 (Left: About Us) -> 30 (Center: Smiling) -> 60 (Right: Menu)
-        const frameIdx = Math.max(
-          0,
-          Math.min(TOTAL_FRAMES - 1, Math.round(smoothX * (TOTAL_FRAMES - 1)))
-        );
+        // Symmetric frame mapping: 0 (Left: About Us) -> CENTER_INDEX (Center) -> TOTAL_FRAMES-1 (Right: Menu)
+        const mapped =
+          smoothX <= 0.5
+            ? Math.round((smoothX / 0.5) * CENTER_INDEX)
+            : Math.round(
+                CENTER_INDEX + ((smoothX - 0.5) / 0.5) * (TOTAL_FRAMES - 1 - CENTER_INDEX)
+              );
+        currentFrameIdx = Math.max(0, Math.min(TOTAL_FRAMES - 1, mapped));
 
-        const imgToDraw = frames[frameIdx] || frames[CENTER_INDEX] || poster;
-        if (imgToDraw) {
-          const drawn = drawCover(imgToDraw);
-          // Only trigger ONE React state update when the first frame successfully draws
+        const effectiveIdx = resolveLoadedIdx(currentFrameIdx);
+        if (bgReady && (effectiveIdx !== lastDrawnIdx || dirty)) {
+          const drawn = drawFrame(effectiveIdx);
           if (drawn && !hasSetReady) {
             hasSetReady = true;
             setIsReady(true);
@@ -218,10 +256,11 @@ export default function Hero() {
       aria-label="Milka Boo Hero"
       className="relative w-full min-h-[100svh] overflow-hidden bg-[#241a33] select-none"
     >
-      {/* Fallback / Instant Poster Frame (zero flash of black) */}
+      {/* Fallback / Instant Full-HD Poster Frame (zero flash of black) */}
       <img
-        src="/images/hero-frames/frame_31.webp"
+        src="/images/hero-frames/bg.webp"
         alt="Milka Boo Cow Stall"
+        fetchPriority="high"
         aria-hidden="true"
         className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-300 ${
           isReady ? "opacity-0" : "opacity-100"
