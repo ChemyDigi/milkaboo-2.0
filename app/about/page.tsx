@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import PageTransition from "@/components/PageTransition";
 import AboutPageClient from "@/components/about/AboutPageClient";
 import AboutHero from "@/components/about/AboutHero";
-import AboutStory from "@/components/about/AboutStory";
+import StorybookSection from "@/components/about/storybook/StorybookSection";
 import AboutPhilosophy from "@/components/about/AboutPhilosophy";
 import AboutCTA from "@/components/about/AboutCTA";
 import "./about.css";
+import "./storybook.css";
 
 export const metadata: Metadata = {
   title: "About | Milka Boo",
@@ -19,7 +20,7 @@ export default function AboutPage() {
       <main>
         <AboutPageClient>
           <AboutHero />
-          <AboutStory />
+          <StorybookSection />
           <AboutPhilosophy />
           <AboutCTA />
         </AboutPageClient>
