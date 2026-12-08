@@ -72,39 +72,16 @@ export default function StorybookSection() {
       className="about-storybook"
       aria-labelledby="about-storybook-heading"
     >
-      {/* Dreamy pastel clouds, stars & doodles framing the open book */}
+      {/* Dreamy 3D pastel cloud & sky background */}
       <div className="sb-atmosphere" aria-hidden="true">
-        <div className="sb-cloud sb-cloud--top-center" />
-        <div className="sb-cloud sb-cloud--left about-anim-float" />
-        <div className="sb-cloud sb-cloud--right about-anim-sway" />
-
         <Image
-          src="/images/about/doodle-heart-lg.png"
+          src="/images/about/storybook-bg.jpg"
           alt=""
-          width={48}
-          height={46}
+          fill
           unoptimized
-          className="sb-deco sb-deco--heart about-anim-float"
+          className="sb-bg-img"
+          sizes="100vw"
         />
-        <Image
-          src="/images/about/doodle-burst-yellow.png"
-          alt=""
-          width={56}
-          height={38}
-          unoptimized
-          className="sb-deco sb-deco--burst about-anim-sway"
-        />
-
-        {/* Golden magical sparkles */}
-        <svg className="sb-star sb-star--1 about-anim-float" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#ffd24c" />
-        </svg>
-        <svg className="sb-star sb-star--2 about-anim-sway" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#ffd24c" />
-        </svg>
-        <svg className="sb-star sb-star--3 about-anim-float" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#ffd24c" />
-        </svg>
       </div>
 
       <div className="about-container sb-container">

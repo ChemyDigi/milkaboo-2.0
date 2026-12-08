@@ -189,7 +189,8 @@ export default function Storybook({
         {Array.from({ length: innerSheetCount }).map((_, idx) => {
           const isFlipped = isOpen && currentSpread > idx;
           const isDraggingThis = drag?.sheetIndex === idx;
-          const angle = isDraggingThis ? drag.angle : isFlipped ? -180 : 0;
+          const isActiveRightPage = isOpen && idx === currentSpread && !isDraggingThis;
+          const angle = isDraggingThis ? drag.angle : isFlipped ? -180 : isActiveRightPage ? -7 : 0;
 
           // Z-index layering so flipping sheet always rides cleanly on top of both stacks
           let zIndex = innerSheetCount - idx + 2;

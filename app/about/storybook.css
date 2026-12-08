@@ -22,6 +22,30 @@
   inset: 0;
   pointer-events: none;
   z-index: 0;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 8%,
+    #000 18%,
+    #000 84%,
+    rgba(0, 0, 0, 0.85) 93%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 8%,
+    #000 18%,
+    #000 84%,
+    rgba(0, 0, 0, 0.85) 93%,
+    transparent 100%
+  );
+}
+
+.about-page .about-storybook .sb-bg-img {
+  object-fit: cover;
+  object-position: center 45%;
+  opacity: 0.96;
 }
 
 .about-page .about-storybook .sb-cloud {
@@ -167,13 +191,13 @@
 
 /* ---------- 3D Storybook Stage ---------- */
 .about-page .about-storybook .sb-stage {
-  perspective: 2200px;
-  perspective-origin: 50% 46%;
+  perspective: 1300px;
+  perspective-origin: 50% 22%;
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-block: 0.75rem 1.75rem;
+  padding-block: 1.5rem 2.75rem;
 }
 
 .about-page .about-storybook .sb-book {
@@ -192,7 +216,7 @@
 }
 
 .about-page .about-storybook .sb-book.is-open {
-  transform: translateX(0%) rotateX(2.5deg);
+  transform: translateX(0%) rotateX(24deg) rotateY(-2deg);
 }
 
 .about-page .about-storybook .sb-book.is-open.is-dragging {
