@@ -190,7 +190,7 @@ export default function Storybook({
           const isFlipped = isOpen && currentSpread > idx;
           const isDraggingThis = drag?.sheetIndex === idx;
           const isActiveRightPage = isOpen && idx === currentSpread && !isDraggingThis;
-          const angle = isDraggingThis ? drag.angle : isFlipped ? -180 : isActiveRightPage ? -7 : 0;
+          const angle = isDraggingThis ? drag.angle : isFlipped ? -180 : isActiveRightPage ? -14 : 0;
 
           // Z-index layering so flipping sheet always rides cleanly on top of both stacks
           let zIndex = innerSheetCount - idx + 2;
@@ -203,9 +203,8 @@ export default function Storybook({
           return (
             <div
               key={STORYBOOK_SPREADS[idx].id}
-              className={`sb-sheet ${isFlipped ? "is-flipped" : ""} ${
-                isDraggingThis ? "is-dragging-sheet" : ""
-              }`}
+              className={`sb-sheet ${isFlipped ? "is-flipped" : ""} ${isDraggingThis ? "is-dragging-sheet" : ""
+                }`}
               style={{
                 zIndex,
                 transform: `rotateY(${angle}deg)`,
@@ -281,13 +280,12 @@ export default function Storybook({
       >
         <div
           key={activeSpread.id}
-          className={`sb-mobile__card ${
-            mobileFlipDir === "next"
-              ? "sb-mobile__card--flip-next"
-              : mobileFlipDir === "prev"
-                ? "sb-mobile__card--flip-prev"
-                : ""
-          }`}
+          className={`sb-mobile__card ${mobileFlipDir === "next"
+            ? "sb-mobile__card--flip-next"
+            : mobileFlipDir === "prev"
+              ? "sb-mobile__card--flip-prev"
+              : ""
+            }`}
         >
           <div className="sb-mobile__art">
             <Image
