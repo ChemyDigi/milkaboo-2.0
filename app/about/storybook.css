@@ -9,7 +9,7 @@
       transparent 76%),
     #ffffff;
   padding-top: clamp(2.5rem, 5vw, 4.25rem);
-  padding-bottom: clamp(3.5rem, 6.5vw, 5.5rem);
+  padding-bottom: clamp(4.5rem, 8vw, 7rem);
   overflow: hidden;
   isolation: isolate;
 }
@@ -22,17 +22,17 @@
   z-index: 0;
   mask-image: linear-gradient(to bottom,
       transparent 0%,
-      rgba(0, 0, 0, 0.85) 8%,
-      #000 18%,
-      #000 84%,
-      rgba(0, 0, 0, 0.85) 93%,
+      rgba(0, 0, 0, 0.45) 10%,
+      #000 24%,
+      #000 76%,
+      rgba(0, 0, 0, 0.45) 90%,
       transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom,
       transparent 0%,
-      rgba(0, 0, 0, 0.85) 8%,
-      #000 18%,
-      #000 84%,
-      rgba(0, 0, 0, 0.85) 93%,
+      rgba(0, 0, 0, 0.45) 10%,
+      #000 24%,
+      #000 76%,
+      rgba(0, 0, 0, 0.45) 90%,
       transparent 100%);
 }
 
@@ -123,7 +123,7 @@
 .about-page .about-storybook .sb-container {
   position: relative;
   z-index: 2;
-  max-width: 1160px;
+  max-width: 1240px;
 }
 
 .about-page .about-storybook .sb-topbar {
@@ -183,34 +183,34 @@
   box-shadow: 0 4px 12px rgba(37, 19, 47, 0.08);
 }
 
-/* ---------- 3D Storybook Stage ---------- */
+/* ---------- 3D Storybook Stage (Illustrated Open-Book Template) ---------- */
 .about-page .about-storybook .sb-stage {
-  perspective: 950px;
-  perspective-origin: 50% 15%;
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-block: 1.5rem 3.25rem;
+  padding-block: 0.75rem 1.75rem;
 }
 
 .about-page .about-storybook .sb-book {
+  --sb-book-w: min(1020px, 92vw);
   position: relative;
-  width: min(940px, 92vw);
-  aspect-ratio: 1.54 / 1;
-  transform-style: preserve-3d;
-  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  width: var(--sb-book-w);
+  aspect-ratio: 1011 / 567;
   user-select: none;
   touch-action: pan-y;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.75s ease;
 }
 
-/* Closed book starts centered without shifting page height */
 .about-page .about-storybook .sb-book.is-closed {
-  transform: translateX(-25%) rotateX(4deg);
+  opacity: 0.92;
+  transform: translateY(14px) scale(0.97);
 }
 
 .about-page .about-storybook .sb-book.is-open {
-  transform: translateX(0%) rotateX(32deg) rotateY(0deg);
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .about-page .about-storybook .sb-book.is-open.is-dragging {
@@ -221,328 +221,203 @@
 .about-page .about-storybook .sb-book::after {
   content: "";
   position: absolute;
-  left: 3%;
-  right: 3%;
-  bottom: -1.5rem;
-  height: 2.2rem;
+  left: 6%;
+  right: 6%;
+  bottom: 2%;
+  height: 2.4rem;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(64, 46, 98, 0.22), transparent 76%);
-  filter: blur(10px);
-  transform: translateZ(-20px);
+  background: radial-gradient(closest-side, rgba(76, 52, 114, 0.2), transparent 78%);
+  filter: blur(12px);
+  z-index: 0;
   pointer-events: none;
 }
 
-/* ---------- Hardcover Forest-Green Boards & Page Stack Depth ---------- */
-.about-page .about-storybook .sb-board {
-  position: absolute;
-  top: 10px;
-  bottom: -28px;
-  width: calc(50% + 22px);
-  background: linear-gradient(160deg, #527e49 0%, #3b6335 60%, #2d4f28 100%);
-  box-shadow: 0 26px 52px rgba(34, 48, 28, 0.28), inset 0 2px 4px rgba(255, 255, 255, 0.22);
-  transform: translateZ(-18px);
-  transition: opacity 0.6s ease;
-}
-
-.about-page .about-storybook .sb-board--left {
-  left: -22px;
-  border-radius: 16px 6px 26% 68% / 14px 6px 18px 26px;
-}
-
-.about-page .about-storybook .sb-book.is-closed .sb-board--left,
-.about-page .about-storybook .sb-book.is-closed .sb-stack--left {
-  opacity: 0;
-}
-
-.about-page .about-storybook .sb-board--right {
-  right: -22px;
-  border-radius: 6px 16px 68% 26% / 6px 14px 26px 18px;
-}
-
-/* Chunky, multi-layered cream paper block along the bottom & outer edges */
-.about-page .about-storybook .sb-stack {
-  position: absolute;
-  top: 2px;
-  bottom: -10px;
-  width: 50%;
-  overflow: hidden;
-  background: repeating-linear-gradient(90deg,
-      #f6e7cb 0px,
-      #fff9ed 2px,
-      #e9d3ad 3.5px);
-  border-bottom: 8px solid #ebd7b3;
-  box-shadow:
-    0 2px 0 #f8ebd2,
-    0 4px 0 #e4cba0,
-    0 6px 0 #f6e7cb,
-    0 8px 0 #dfc293,
-    0 12px 16px rgba(176, 128, 68, 0.24);
-  transform: translateZ(-8px);
-  transition: opacity 0.6s ease;
-}
-
-.about-page .about-storybook .sb-stack::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -14px;
-  height: 14px;
-  background: repeating-linear-gradient(180deg,
-      #fff8ea 0px,
-      #f2dfc0 2px,
-      #dfc293 3.5px);
-  border-radius: inherit;
+.about-page .about-storybook .sb-book__template {
+  object-fit: contain;
   pointer-events: none;
-}
-
-.about-page .about-storybook .sb-stack--left {
-  left: -8px;
-  border-radius: 12px 0 28% 66% / 12px 0 14px 24px;
-}
-
-.about-page .about-storybook .sb-stack--right {
-  right: -8px;
-  border-radius: 0 12px 66% 28% / 0 12px 24px 14px;
-}
-
-/* Hide the square corner-peel tabs */
-.about-page .about-storybook .sb-corner {
-  display: none !important;
-}
-
-/* Center Spine Groove */
-.about-page .about-storybook .sb-spine {
-  position: absolute;
-  top: -10px;
-  bottom: -12px;
-  left: 50%;
-  width: 18px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, #2d4f28 0%, #466f3f 50%, #2d4f28 100%);
-  border-radius: 6px;
   z-index: 1;
+  filter: drop-shadow(0 16px 28px rgba(62, 42, 94, 0.14));
 }
 
-/* Purple Satin Ribbon Bookmark (matching reference image!) */
-.about-page .about-storybook .sb-ribbon {
+/* ---------- Full-Book 3D Page Stage (1:1 Pixel Alignment with Book Template) ---------- */
+.about-page .about-storybook .sb-pages-stage {
   position: absolute;
-  left: 50%;
-  bottom: -2.1rem;
-  transform: translateX(-50%) rotate(-3deg);
-  width: 1.35rem;
-  height: 2.35rem;
-  background: linear-gradient(180deg, #9b6cf8 0%, #7c47e5 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-  box-shadow: 0 8px 14px rgba(124, 71, 229, 0.3);
-  z-index: 1;
-  transition: opacity 0.5s ease;
+  inset: 0;
+  z-index: 3;
+  perspective: calc(var(--sb-book-w) * 1.45);
+  perspective-origin: 50% 42%;
+  transform-style: preserve-3d;
 }
 
-.about-page .about-storybook .sb-book.is-closed .sb-ribbon {
-  opacity: 0;
-}
-
-/* ---------- Static Right Base (Final Spread Page 4) ---------- */
-.about-page .about-storybook .sb-base-right {
+.about-page .about-storybook .sb-plane-half {
   position: absolute;
   top: 0;
-  right: 0;
+  bottom: 0;
   width: 50%;
-  height: 100%;
   z-index: 2;
-  border-radius: 0 12px 12px 0;
-  overflow: hidden;
 }
 
-/* ---------- 3D Flippable Double-Sided Paper Sheets ---------- */
-.about-page .about-storybook .sb-sheet {
+.about-page .about-storybook .sb-plane-half--left {
+  left: 0;
+}
+
+.about-page .about-storybook .sb-plane-half--right {
+  right: 0;
+}
+
+.about-page .about-storybook .sb-plane-half.is-clickable {
+  cursor: pointer;
+}
+
+/* Soft spine-centered ambient shadow cast onto underlying pages during a turn */
+.about-page .about-storybook .sb-turn-book-shadow {
+  position: absolute;
+  top: 7%;
+  bottom: 16%;
+  left: 24%;
+  right: 24%;
+  z-index: 4;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(82, 48, 20, 0.34) 0%,
+    rgba(82, 48, 20, 0.12) 48%,
+    transparent 76%
+  );
+  pointer-events: none;
+}
+
+/* ---------- 3D Turning Full Page (Exact Cutout of Left & Right Cream Sheets) ---------- */
+.about-page .about-storybook .sb-turning-sheet {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 50%;
   width: 50%;
-  height: 100%;
+  z-index: 20;
   transform-origin: left center;
   transform-style: preserve-3d;
-  transition: transform 0.82s cubic-bezier(0.32, 0.08, 0.24, 1);
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.26, 0.1, 0.22, 1);
   will-change: transform;
+  pointer-events: none;
 }
 
-.about-page .about-storybook .sb-cover-sheet {
-  transition: transform 1.08s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.about-page .about-storybook .sb-sheet.is-dragging-sheet {
+.about-page .about-storybook .sb-turning-sheet.is-dragging-sheet {
   transition: none;
 }
 
-.about-page .about-storybook .sb-sheet__face {
+.about-page .about-storybook .sb-turning-face {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  overflow: hidden;
+  background: transparent;
 }
 
-.about-page .about-storybook .sb-sheet__face--front {
-  border-radius: 0 12px 12px 0;
-}
-
-.about-page .about-storybook .sb-sheet__face--back {
+.about-page .about-storybook .sb-turning-face--back {
   transform: rotateY(180deg);
-  border-radius: 12px 0 0 12px;
 }
 
-/* Subtle dynamic shadow overlay while sheet flips */
+.about-page .about-storybook .sb-turning-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .about-page .about-storybook .sb-sheet__turn-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(60, 34, 18, 0.14) 0%, transparent 28%, rgba(255, 255, 255, 0.12) 100%);
-  opacity: 0;
+  z-index: 4;
   pointer-events: none;
-  transition: opacity 0.4s ease;
 }
 
-.about-page .about-storybook .sb-sheet.is-dragging-sheet .sb-sheet__turn-shade {
-  opacity: 1;
+.about-page .about-storybook .sb-sheet__turn-shade--front {
+  background: linear-gradient(
+    90deg,
+    rgba(88, 50, 20, 0.26) 0%,
+    rgba(120, 74, 34, 0.08) 32%,
+    rgba(255, 255, 255, 0.22) 76%,
+    rgba(98, 58, 24, 0.12) 100%
+  );
+  mask-image: url("/images/about/book-page-right.png");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-image: url("/images/about/book-page-right.png");
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
 }
 
-/* ---------- Closed Hardcover Front Design ---------- */
-.about-page .about-storybook .sb-cover-front {
-  background: linear-gradient(150deg, #52804a 0%, #3d6737 52%, #2f532a 100%);
-  padding: clamp(1rem, 2.2vw, 1.75rem);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 12px 0 24px rgba(18, 34, 15, 0.35);
-}
-
-.about-page .about-storybook .sb-cover-front__frame {
-  width: 100%;
-  height: 100%;
-  border-radius: 12px;
-  border: 2.5px solid rgba(250, 224, 152, 0.65);
-  box-shadow: inset 0 0 0 5px rgba(250, 224, 152, 0.14);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 1.5rem;
-  gap: 0.85rem;
-}
-
-.about-page .about-storybook .sb-cover-front__badge {
-  width: 6.25rem;
-  height: 6.25rem;
-  border-radius: 999px;
-  background: radial-gradient(circle, #fff9ee 0%, #f3e4fc 100%);
-  border: 3px solid #f7dc92;
-  box-shadow: 0 10px 24px rgba(18, 34, 15, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.5rem;
-}
-
-.about-page .about-storybook .sb-cover-front__eyebrow {
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #fbe6aa;
-}
-
-.about-page .about-storybook .sb-cover-front__title {
-  font-family: var(--font-bherisi), var(--font-lato), sans-serif;
-  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
-  font-weight: 400;
-  line-height: 1.04;
-  color: #fffaf0;
-  text-shadow: 0 4px 14px rgba(18, 34, 15, 0.35);
-}
-
-.about-page .about-storybook .sb-cover-front__cta {
-  margin-top: 0.5rem;
-  padding: 0.55rem 1.25rem;
-  border-radius: 999px;
-  background: #f9a8d8;
-  color: #1c1026;
-  font-size: 0.88rem;
-  font-weight: 800;
-  box-shadow: 0 8px 18px rgba(18, 34, 15, 0.24);
+.about-page .about-storybook .sb-sheet__turn-shade--back {
+  background: linear-gradient(
+    270deg,
+    rgba(88, 50, 20, 0.26) 0%,
+    rgba(120, 74, 34, 0.08) 32%,
+    rgba(255, 255, 255, 0.22) 76%,
+    rgba(98, 58, 24, 0.12) 100%
+  );
+  mask-image: url("/images/about/book-page-left.png");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-image: url("/images/about/book-page-left.png");
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
 }
 
 /* ---------- Inner Paper Pages (Illustration & Text) ---------- */
 .about-page .about-storybook .sb-page {
   position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
-  background: linear-gradient(155deg, #fffcf6 0%, #fcf3e3 58%, #f5e6cc 100%);
+  background: transparent !important;
   color: #4a2511;
-  overflow: hidden;
 }
 
-.about-page .about-storybook .sb-page--left {
-  padding: clamp(0.85rem, 1.8vw, 1.45rem);
-  padding-right: clamp(0.55rem, 1.1vw, 0.9rem);
-  cursor: pointer;
+/* Safe content box inside each page's curved arches & golden heart-corner frame */
+.about-page .about-storybook .sb-page__safe {
+  position: absolute;
 }
 
-.about-page .about-storybook .sb-page--right {
-  padding: clamp(1.5rem, 3.2vw, 2.75rem) clamp(1.5rem, 3vw, 2.5rem);
+.about-page .about-storybook .sb-page__safe--left {
+  top: 13.5%;
+  bottom: 24%;
+  left: 23.2%;
+  right: 7%;
+  transform: perspective(520px) rotateX(16deg);
+  transform-origin: 50% 50%;
+}
+
+.about-page .about-storybook .sb-page__safe--right {
+  top: 13.5%;
+  bottom: 24%;
+  left: 7.5%;
+  right: 23%;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  cursor: pointer;
+  transform: perspective(560px) rotateX(13deg);
+  transform-origin: 50% 50%;
 }
 
-/* Subtle warm paper vignette */
-.about-page .about-storybook .sb-page__paper-grain {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 85% 85% at 50% 50%,
-      transparent 55%,
-      rgba(190, 150, 102, 0.15) 100%);
-  pointer-events: none;
-  z-index: 2;
+.about-page .about-storybook .sb-corner {
+  display: none !important;
 }
 
-/* Spine crease shadow simulating curved open book center */
-.about-page .about-storybook .sb-page__spine-shadow {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2.75rem;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.about-page .about-storybook .sb-page__spine-shadow--left {
-  right: 0;
-  background: linear-gradient(90deg,
-      transparent 0%,
-      rgba(92, 56, 30, 0.06) 55%,
-      rgba(72, 42, 20, 0.24) 100%);
-}
-
-.about-page .about-storybook .sb-page__spine-shadow--right {
-  left: 0;
-  background: linear-gradient(270deg,
-      transparent 0%,
-      rgba(92, 56, 30, 0.06) 55%,
-      rgba(72, 42, 20, 0.22) 100%);
-}
-
-/* Left Page Full-Bleed Framed Illustration */
+/* Left Page Framed Fairytale Illustration */
 .about-page .about-storybook .sb-page__art-frame {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 10px;
+  border-radius: 14px 10px 10px 14px;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(148, 104, 64, 0.14);
+  box-shadow:
+    0 6px 16px rgba(108, 68, 32, 0.14),
+    0 0 0 1.5px rgba(196, 148, 92, 0.42);
 }
 
 .about-page .about-storybook .sb-page__art-img {
@@ -554,7 +429,12 @@
 .about-page .about-storybook .sb-page__art-vignette {
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 28px rgba(96, 62, 34, 0.16);
+  background: linear-gradient(
+    90deg,
+    transparent 76%,
+    rgba(86, 48, 20, 0.18) 100%
+  );
+  box-shadow: inset 0 0 22px rgba(96, 60, 28, 0.18);
   pointer-events: none;
 }
 
@@ -566,95 +446,99 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: clamp(0.75rem, 1.5vw, 1.15rem);
+  gap: clamp(0.4rem, 0.85vw, 0.72rem);
 }
 
 .about-page .about-storybook .sb-page__chapter-row {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.45rem;
 }
 
 .about-page .about-storybook .sb-page__chapter {
   display: inline-block;
-  padding: 0.28rem 0.85rem;
+  padding: 0.2rem 0.72rem;
   border-radius: 999px;
-  background: rgba(249, 168, 216, 0.28);
+  background: rgba(244, 162, 204, 0.25);
+  border: 1px solid rgba(186, 122, 86, 0.22);
   color: #7b4628;
-  font-size: 0.76rem;
+  font-size: clamp(0.6rem, 0.75vw, 0.72rem);
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .about-page .about-storybook .sb-page__doodle {
   flex-shrink: 0;
+  width: clamp(20px, 2vw, 26px);
+  height: auto;
 }
 
 .about-page .about-storybook .sb-page__title {
   font-family: var(--font-bherisi), var(--font-lato), sans-serif;
-  font-size: clamp(1.65rem, 2.8vw, 2.45rem);
+  font-size: clamp(1.35rem, 2.25vw, 2.15rem);
   font-weight: 400;
   line-height: 1.08;
   color: #4a2511;
-  transform: rotate(-1deg);
-  max-width: 14ch;
+  transform: rotate(-0.8deg);
+  max-width: 15ch;
 }
 
 .about-page .about-storybook .sb-page__body {
-  font-size: clamp(0.95rem, 1.18vw, 1.12rem);
-  line-height: 1.65;
+  font-size: clamp(0.82rem, 1.05vw, 1.04rem);
+  line-height: 1.58;
   color: #5b3822;
   max-width: 30ch;
   font-weight: 500;
 }
 
 .about-page .about-storybook .sb-page__cta-wrap {
-  margin-top: 0.35rem;
+  margin-top: 0.2rem;
 }
 
 .about-page .about-storybook .sb-page__cta-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.72rem 1.55rem;
+  gap: 0.4rem;
+  padding: 0.55rem 1.25rem;
   border-radius: 999px;
   background: linear-gradient(135deg, #ffa8db 0%, #f58bc8 100%);
   color: #1c1026;
-  font-size: 0.92rem;
+  font-size: clamp(0.76rem, 0.9vw, 0.86rem);
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 10px 22px rgba(245, 139, 200, 0.42), inset 0 -2px 0 rgba(74, 37, 17, 0.12);
+  box-shadow: 0 8px 18px rgba(245, 139, 200, 0.38), inset 0 -2px 0 rgba(74, 37, 17, 0.12);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
 }
 
 .about-page .about-storybook .sb-page__cta-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 26px rgba(245, 139, 200, 0.54);
+  box-shadow: 0 12px 22px rgba(245, 139, 200, 0.5);
 }
 
 .about-page .about-storybook .sb-page__ornament {
-  margin-top: 0.35rem;
+  margin-top: 0.15rem;
   opacity: 0.85;
 }
 
 .about-page .about-storybook .sb-page__num {
   position: absolute;
-  bottom: 0.85rem;
+  bottom: 4%;
   z-index: 5;
-  font-size: 0.78rem;
+  font-size: clamp(0.66rem, 0.78vw, 0.76rem);
   font-weight: 700;
-  color: rgba(107, 68, 42, 0.72);
+  color: rgba(116, 74, 44, 0.68);
 }
 
 .about-page .about-storybook .sb-page__num--left {
-  left: 1.35rem;
+  left: 5.5%;
+  bottom: 5.5%;
   color: rgba(255, 250, 240, 0.92);
-  text-shadow: 0 1px 4px rgba(28, 16, 38, 0.55);
+  text-shadow: 0 1px 4px rgba(28, 16, 38, 0.6);
 }
 
 .about-page .about-storybook .sb-page__num--right {
-  right: 1.35rem;
+  right: 6.5%;
 }
 
 /* ---------- Interactive Page Corner Peel Cue ---------- */
@@ -801,7 +685,7 @@
 /* ---------- Responsive Breakpoints ---------- */
 @media (max-width: 64rem) {
   .about-page .about-storybook .sb-book {
-    width: min(820px, 94vw);
+    --sb-book-w: min(920px, 95vw);
   }
 
   .about-page .about-storybook .sb-deco {
@@ -871,6 +755,14 @@
     gap: 0.75rem;
   }
 
+  .about-page .about-storybook .sb-mobile__body .sb-page__title {
+    font-size: 1.65rem;
+  }
+
+  .about-page .about-storybook .sb-mobile__body .sb-page__body {
+    font-size: 0.96rem;
+  }
+
   .about-page .about-storybook .sb-nav {
     gap: 0.75rem;
   }
@@ -894,8 +786,7 @@
 @media (prefers-reduced-motion: reduce) {
 
   .about-page .about-storybook .sb-book,
-  .about-page .about-storybook .sb-sheet,
-  .about-page .about-storybook .sb-cover-sheet,
+  .about-page .about-storybook .sb-turning-sheet,
   .about-page .about-storybook .sb-corner {
     transition: none;
   }

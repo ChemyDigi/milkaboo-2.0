@@ -15,18 +15,27 @@ interface StorybookProps {
 }
 
 interface DragState {
-  sheetIndex: number; // 0..2 corresponds to sheet flipping between spread i and i+1
+  fromSpread: number;
+  toSpread: number;
   direction: "next" | "prev";
   startX: number;
   width: number;
   angle: number; // 0 to -180
 }
 
+interface FlipAnimState {
+  fromSpread: number;
+  toSpread: number;
+  direction: "next" | "prev";
+  angle: number;
+  durationMs: number;
+}
+
 /**
- * Interactive 3D hardcover storybook with:
- * - Closed-to-open hardcover animation on scroll or click
- * - Real double-sided 3D flipping paper sheets (rotateY 0deg -> -180deg)
- * - Clickable pages, hover-peel corners, pointer drag-to-flip scrubbing, and mobile swipe
+ * Interactive 3D hardcover storybook rendered onto the illustrated 3D open-book template:
+ * - Preserves the book's curved cream arches, golden heart-corner borders, stacked pages, green cover & purple ribbon
+ * - Places illustrations on the left page and story wordings on the right page in matching 3D perspective
+ * - Smooth double-sided 3D flipping paper sheet on click, pointer drag, or keyboard navigation
  */
 export default function Storybook({
   isOpen,
@@ -37,38 +46,110 @@ export default function Storybook({
 }: StorybookProps) {
   const bookRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
+  const [flipAnim, setFlipAnim] = useState<FlipAnimState | null>(null);
+  const flipTimerRef = useRef<number | null>(null);
+  const flipRafRef = useRef<number | null>(null);
+  const handledSpreadRef = useRef<number | null>(null);
+
   const touchStartXRef = useRef<number | null>(null);
   const [mobileFlipDir, setMobileFlipDir] = useState<"next" | "prev" | null>(null);
 
   const totalSpreads = STORYBOOK_SPREADS.length;
-  // Number of inner flippable double-sided sheets (3 sheets for 4 spreads)
-  const innerSheetCount = totalSpreads - 1;
 
-  // Trigger brief 3D flip animation class on mobile whenever spread changes
+  const clearFlipTimers = useCallback(() => {
+    if (flipTimerRef.current !== null) {
+      window.clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = null;
+    }
+    if (flipRafRef.current !== null) {
+      window.cancelAnimationFrame(flipRafRef.current);
+      flipRafRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearFlipTimers();
+  }, [clearFlipTimers]);
+
+  const startFlipAnimation = useCallback(
+    (
+      fromSpread: number,
+      toSpread: number,
+      direction: "next" | "prev",
+      startAngle: number,
+      targetAngle: number,
+      durationMs: number,
+    ) => {
+      clearFlipTimers();
+      setFlipAnim({
+        fromSpread,
+        toSpread,
+        direction,
+        angle: startAngle,
+        durationMs,
+      });
+
+      flipRafRef.current = window.requestAnimationFrame(() => {
+        flipRafRef.current = window.requestAnimationFrame(() => {
+          setFlipAnim((prev) => (prev ? { ...prev, angle: targetAngle } : null));
+        });
+      });
+
+      flipTimerRef.current = window.setTimeout(() => {
+        setFlipAnim(null);
+        flipTimerRef.current = null;
+      }, durationMs + 35);
+    },
+    [clearFlipTimers],
+  );
+
+  // Sync external spread changes (e.g. keyboard arrows) & mobile flip animation
   const prevSpreadRef = useRef(currentSpread);
   useEffect(() => {
     if (prevSpreadRef.current !== currentSpread) {
-      const dir = currentSpread > prevSpreadRef.current ? "next" : "prev";
+      const from = prevSpreadRef.current;
+      const dir = currentSpread > from ? "next" : "prev";
       prevSpreadRef.current = currentSpread;
-      const frame = window.requestAnimationFrame(() => setMobileFlipDir(dir));
+
+      const wasHandledByPointer = handledSpreadRef.current === currentSpread;
+      handledSpreadRef.current = null;
+
+      const frame = window.requestAnimationFrame(() => {
+        setMobileFlipDir(dir);
+        if (!wasHandledByPointer) {
+          startFlipAnimation(
+            from,
+            currentSpread,
+            dir,
+            dir === "next" ? 0 : -180,
+            dir === "next" ? -180 : 0,
+            760,
+          );
+        }
+      });
       const t = window.setTimeout(() => setMobileFlipDir(null), 460);
       return () => {
         window.cancelAnimationFrame(frame);
         window.clearTimeout(t);
       };
     }
-  }, [currentSpread]);
+  }, [currentSpread, startFlipAnimation]);
 
-  // Pointer drag-to-flip on desktop 3D book
+  // Pointer drag-to-flip & click-to-flip on desktop 3D book
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!isOpen) return;
-      // Ignore clicks on links or buttons so CTA & corner buttons work cleanly
+      if (!isOpen) {
+        onOpenBook();
+        return;
+      }
       const target = e.target as HTMLElement;
       if (target.closest("a, button")) return;
 
       const rect = bookRef.current?.getBoundingClientRect();
       if (!rect) return;
+
+      clearFlipTimers();
+      setFlipAnim(null);
 
       const relX = e.clientX - rect.left;
       const isRightHalf = relX >= rect.width / 2;
@@ -76,7 +157,8 @@ export default function Storybook({
       if (isRightHalf && currentSpread < totalSpreads - 1) {
         e.currentTarget.setPointerCapture(e.pointerId);
         setDrag({
-          sheetIndex: currentSpread,
+          fromSpread: currentSpread,
+          toSpread: currentSpread + 1,
           direction: "next",
           startX: e.clientX,
           width: rect.width / 2,
@@ -85,7 +167,8 @@ export default function Storybook({
       } else if (!isRightHalf && currentSpread > 0) {
         e.currentTarget.setPointerCapture(e.pointerId);
         setDrag({
-          sheetIndex: currentSpread - 1,
+          fromSpread: currentSpread,
+          toSpread: currentSpread - 1,
           direction: "prev",
           startX: e.clientX,
           width: rect.width / 2,
@@ -93,22 +176,20 @@ export default function Storybook({
         });
       }
     },
-    [isOpen, currentSpread, totalSpreads],
+    [isOpen, onOpenBook, clearFlipTimers, currentSpread, totalSpreads],
   );
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const dx = e.clientX - drag.startX;
-      const ratio = Math.max(-1, Math.min(1, dx / Math.max(140, drag.width * 0.85)));
+      const ratio = Math.max(-1, Math.min(1, dx / Math.max(140, drag.width * 0.82)));
 
       let nextAngle = drag.angle;
       if (drag.direction === "next") {
-        // Dragging left turns 0 -> -180
         const progress = Math.max(0, Math.min(1, -ratio));
         nextAngle = -progress * 180;
       } else {
-        // Dragging right turns -180 -> 0
         const progress = Math.max(0, Math.min(1, ratio));
         nextAngle = -180 + progress * 180;
       }
@@ -121,20 +202,60 @@ export default function Storybook({
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!drag) return;
       const moved = Math.abs(e.clientX - drag.startX);
+      const currentDrag = drag;
+      setDrag(null);
 
-      // Treat tiny movement as a click-to-flip, or complete drag if past 35%
-      if (drag.direction === "next") {
-        if (moved < 10 || drag.angle <= -55) {
+      if (currentDrag.direction === "next") {
+        if (moved < 12 || currentDrag.angle <= -52) {
+          handledSpreadRef.current = currentDrag.toSpread;
+          const remainingRatio = Math.abs(-180 - currentDrag.angle) / 180;
+          const duration = Math.max(300, Math.round(760 * remainingRatio));
+          startFlipAnimation(
+            currentDrag.fromSpread,
+            currentDrag.toSpread,
+            "next",
+            currentDrag.angle,
+            -180,
+            duration,
+          );
           onGoNext();
+        } else if (currentDrag.angle < -2) {
+          startFlipAnimation(
+            currentDrag.fromSpread,
+            currentDrag.toSpread,
+            "next",
+            currentDrag.angle,
+            0,
+            320,
+          );
         }
       } else {
-        if (moved < 10 || drag.angle >= -125) {
+        if (moved < 12 || currentDrag.angle >= -128) {
+          handledSpreadRef.current = currentDrag.toSpread;
+          const remainingRatio = Math.abs(currentDrag.angle) / 180;
+          const duration = Math.max(300, Math.round(760 * remainingRatio));
+          startFlipAnimation(
+            currentDrag.fromSpread,
+            currentDrag.toSpread,
+            "prev",
+            currentDrag.angle,
+            0,
+            duration,
+          );
           onGoPrev();
+        } else if (currentDrag.angle > -178) {
+          startFlipAnimation(
+            currentDrag.fromSpread,
+            currentDrag.toSpread,
+            "prev",
+            currentDrag.angle,
+            -180,
+            320,
+          );
         }
       }
-      setDrag(null);
     },
-    [drag, onGoNext, onGoPrev],
+    [drag, onGoNext, onGoPrev, startFlipAnimation],
   );
 
   // Mobile touch swipe handler
@@ -156,10 +277,35 @@ export default function Storybook({
   };
 
   const activeSpread = STORYBOOK_SPREADS[currentSpread];
+  const activeTurn = drag ?? flipAnim;
+
+  const leftSpread = activeTurn
+    ? STORYBOOK_SPREADS[
+        activeTurn.direction === "next" ? activeTurn.fromSpread : activeTurn.toSpread
+      ]
+    : activeSpread;
+
+  const rightSpread = activeTurn
+    ? STORYBOOK_SPREADS[
+        activeTurn.direction === "next" ? activeTurn.toSpread : activeTurn.fromSpread
+      ]
+    : activeSpread;
+
+  const turningFrontSpread = activeTurn
+    ? STORYBOOK_SPREADS[
+        activeTurn.direction === "next" ? activeTurn.fromSpread : activeTurn.toSpread
+      ]
+    : null;
+
+  const turningBackSpread = activeTurn
+    ? STORYBOOK_SPREADS[
+        activeTurn.direction === "next" ? activeTurn.toSpread : activeTurn.fromSpread
+      ]
+    : null;
 
   return (
     <div className="sb-stage">
-      {/* ================= DESKTOP & TABLET 3D OPEN BOOK ================= */}
+      {/* ================= DESKTOP & TABLET 3D OPEN BOOK TEMPLATE ================= */}
       <div
         ref={bookRef}
         className={`sb-book ${isOpen ? "is-open" : "is-closed"} ${drag ? "is-dragging" : ""}`}
@@ -170,105 +316,95 @@ export default function Storybook({
         role="region"
         aria-label="Interactive Milkaboo 3D Storybook"
       >
-        {/* Hardcover green back board + stacked paper edge depth */}
-        <div className="sb-board sb-board--left" aria-hidden="true" />
-        <div className="sb-board sb-board--right" aria-hidden="true" />
-        <div className="sb-stack sb-stack--left" aria-hidden="true" />
-        <div className="sb-stack sb-stack--right" aria-hidden="true" />
+        {/* High-res 3D Fairytale Open Book Template (green cover, stacked cream pages, heart borders, purple ribbon) */}
+        <Image
+          src="/images/about/open-book-template.png"
+          alt=""
+          fill
+          unoptimized
+          priority
+          draggable={false}
+          className="sb-book__template"
+          sizes="(max-width: 768px) 92vw, 880px"
+        />
 
-        {/* Center spine groove & purple satin ribbon bookmark */}
-        <div className="sb-spine" aria-hidden="true" />
-        <div className="sb-ribbon" aria-hidden="true" />
+        {/* Full-Book 3D Stage aligned 1:1 with open-book-template.png */}
+        <div className="sb-pages-stage">
+          {/* Static Left Page Surface */}
+          <div
+            className={`sb-plane-half sb-plane-half--left ${
+              currentSpread > 0 ? "is-clickable" : ""
+            }`}
+          >
+            <IllustrationPage spread={leftSpread} canGoPrev={false} />
+          </div>
 
-        {/* Static Right Base: Last Spread (Page 4) Text Page */}
-        <div className="sb-base-right">
-          <TextPage spread={STORYBOOK_SPREADS[totalSpreads - 1]} canGoNext={false} />
-        </div>
+          {/* Static Right Page Surface */}
+          <div
+            className={`sb-plane-half sb-plane-half--right ${
+              currentSpread < totalSpreads - 1 ? "is-clickable" : ""
+            }`}
+          >
+            <TextPage spread={rightSpread} canGoNext={false} />
+          </div>
 
-        {/* Flippable Inner Paper Sheets (3 double-sided sheets for 4 spreads) */}
-        {Array.from({ length: innerSheetCount }).map((_, idx) => {
-          const isFlipped = isOpen && currentSpread > idx;
-          const isDraggingThis = drag?.sheetIndex === idx;
-          const isActiveRightPage = isOpen && idx === currentSpread && !isDraggingThis;
-          const angle = isDraggingThis ? drag.angle : isFlipped ? -180 : isActiveRightPage ? -14 : 0;
-
-          // Z-index layering so flipping sheet always rides cleanly on top of both stacks
-          let zIndex = innerSheetCount - idx + 2;
-          if (isDraggingThis) {
-            zIndex = 30;
-          } else if (isFlipped) {
-            zIndex = idx + 3;
-          }
-
-          return (
+          {/* Soft ambient shadow cast onto the underlying book while a page turns */}
+          {activeTurn ? (
             <div
-              key={STORYBOOK_SPREADS[idx].id}
-              className={`sb-sheet ${isFlipped ? "is-flipped" : ""} ${isDraggingThis ? "is-dragging-sheet" : ""
-                }`}
+              className="sb-turn-book-shadow"
               style={{
-                zIndex,
-                transform: `rotateY(${angle}deg)`,
+                opacity: Math.sin((Math.abs(activeTurn.angle) / 180) * Math.PI) * 0.45,
+              }}
+              aria-hidden="true"
+            />
+          ) : null}
+
+          {/* Active 3D Turning Full Page (pixel-exact cutout of the entire curved cream page & heart border) */}
+          {activeTurn && turningFrontSpread && turningBackSpread ? (
+            <div
+              className={`sb-turning-sheet ${drag ? "is-dragging-sheet" : ""}`}
+              style={{
+                transform: `rotateY(${activeTurn.angle}deg)`,
+                transitionDuration: drag ? "0ms" : `${flipAnim?.durationMs ?? 760}ms`,
               }}
             >
-              {/* Front of sheet: Spread idx Right Text Page */}
-              <div className="sb-sheet__face sb-sheet__face--front">
-                <TextPage
-                  spread={STORYBOOK_SPREADS[idx]}
-                  canGoNext={isOpen && idx === currentSpread}
-                  onCornerClick={onGoNext}
+              <div className="sb-turning-face sb-turning-face--front">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/about/book-page-right.png"
+                  alt=""
+                  draggable={false}
+                  className="sb-turning-img"
                 />
-                <div className="sb-sheet__turn-shade" aria-hidden="true" />
+                <TextPage spread={turningFrontSpread} canGoNext={false} />
+                <div
+                  className="sb-sheet__turn-shade sb-sheet__turn-shade--front"
+                  style={{
+                    opacity: Math.sin((Math.abs(activeTurn.angle) / 180) * Math.PI) * 0.55,
+                  }}
+                  aria-hidden="true"
+                />
               </div>
 
-              {/* Back of sheet: Spread idx + 1 Left Illustration Page */}
-              <div className="sb-sheet__face sb-sheet__face--back">
-                <IllustrationPage
-                  spread={STORYBOOK_SPREADS[idx + 1]}
-                  canGoPrev={isOpen && idx + 1 === currentSpread}
-                  onCornerClick={onGoPrev}
+              <div className="sb-turning-face sb-turning-face--back">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/about/book-page-left.png"
+                  alt=""
+                  draggable={false}
+                  className="sb-turning-img"
                 />
-                <div className="sb-sheet__turn-shade" aria-hidden="true" />
+                <IllustrationPage spread={turningBackSpread} canGoPrev={false} />
+                <div
+                  className="sb-sheet__turn-shade sb-sheet__turn-shade--back"
+                  style={{
+                    opacity: Math.sin((Math.abs(activeTurn.angle) / 180) * Math.PI) * 0.55,
+                  }}
+                  aria-hidden="true"
+                />
               </div>
             </div>
-          );
-        })}
-
-        {/* Front Hardcover Sheet (swings open on scroll or click; back is Spread 1 Illustration) */}
-        <div
-          className={`sb-sheet sb-cover-sheet ${isOpen ? "is-flipped" : ""}`}
-          style={{
-            zIndex: isOpen ? 2 : 40,
-            transform: `rotateY(${isOpen ? -180 : 0}deg)`,
-          }}
-          onClick={!isOpen ? onOpenBook : undefined}
-        >
-          {/* Closed Hardcover Front */}
-          <div className="sb-sheet__face sb-sheet__face--front sb-cover-front">
-            <div className="sb-cover-front__frame">
-              <div className="sb-cover-front__badge">
-                <Image
-                  src="/images/about/card-cow.png"
-                  alt="Milkaboo mascot"
-                  width={92}
-                  height={92}
-                  unoptimized
-                  className="object-contain"
-                />
-              </div>
-              <p className="sb-cover-front__eyebrow">A Magical Storybook</p>
-              <h3 className="sb-cover-front__title">
-                The World of
-                <br />
-                Milkaboo
-              </h3>
-              <span className="sb-cover-front__cta">Open the Book ✨</span>
-            </div>
-          </div>
-
-          {/* Inside Front Cover: Spread 1 Left Illustration */}
-          <div className="sb-sheet__face sb-sheet__face--back">
-            <IllustrationPage spread={STORYBOOK_SPREADS[0]} canGoPrev={false} />
-          </div>
+          ) : null}
         </div>
       </div>
 
@@ -280,12 +416,13 @@ export default function Storybook({
       >
         <div
           key={activeSpread.id}
-          className={`sb-mobile__card ${mobileFlipDir === "next"
-            ? "sb-mobile__card--flip-next"
-            : mobileFlipDir === "prev"
-              ? "sb-mobile__card--flip-prev"
-              : ""
-            }`}
+          className={`sb-mobile__card ${
+            mobileFlipDir === "next"
+              ? "sb-mobile__card--flip-next"
+              : mobileFlipDir === "prev"
+                ? "sb-mobile__card--flip-prev"
+                : ""
+          }`}
         >
           <div className="sb-mobile__art">
             <Image

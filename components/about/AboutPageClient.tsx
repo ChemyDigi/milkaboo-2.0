@@ -9,7 +9,7 @@ export default function AboutPageClient({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const audio = new Audio("/audio/about-chime.wav");
-    audio.volume = 0.65;
+    audio.volume = 0.1;
 
     let played = false;
     const tryPlay = () => {
