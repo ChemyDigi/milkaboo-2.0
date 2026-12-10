@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CHRISTMAS CARD AR — scoped under .xmas (the experience) and .xmas-dot (the test marker)
+   CHRISTMAS CARD AR — scoped under .xmas
    ========================================================================== */
 
 .xmas {
@@ -58,6 +58,8 @@
 }
 .xmas__lead { max-width: 22rem; color: var(--muted); }
 .xmas__note { max-width: 18rem; font-size: var(--step-small); color: var(--muted); }
+.xmas__credits { max-width: 20rem; font-size: 0.6875rem; line-height: 1.4; color: var(--muted); opacity: 0.85; }
+.xmas__credits a { text-decoration: underline; text-underline-offset: 0.15em; }
 .xmas__panel .button { margin-top: 0.5rem; min-width: 12.5rem; }
 .xmas__panel .button:disabled { opacity: 0.7; cursor: default; }
 
@@ -131,35 +133,12 @@
   box-shadow: 0 8px 24px rgb(36 26 51 / 0.22);
 }
 .xmas__greeting { font-size: 1.35em; font-weight: 400; line-height: 1.2; }
+/* once the card is found the greeting bows out, so nothing sits between the reader and the card */
+.xmas__hint--greeting { animation: xmas-bow-out 600ms var(--ease-in-out) 3.2s forwards; }
+@keyframes xmas-bow-out {
+  to { opacity: 0; translate: -50% 1rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .xmas__snow, .xmas__snow::after, .xmas__reticle { animation: none; }
-}
-
-/* ==========================================================================
-   Test marker: a blank white sheet with one black dot
-   ========================================================================== */
-.xmas-dot {
-  position: fixed;
-  inset: 0;
-  z-index: 50;                 /* over the site header: the sheet has to be blank */
-  display: grid;
-  place-items: center;
-  background: #fff;
-}
-.xmas-dot__mark {
-  width: 20mm;
-  height: 20mm;
-  border-radius: 50%;
-  background: #000;
-  print-color-adjust: exact;
-  -webkit-print-color-adjust: exact;
-}
-.xmas-dot__caption {
-  position: absolute;
-  inset: auto 0 10mm;
-  padding-inline: 10mm;
-  text-align: center;
-  font-size: 9pt;
-  color: #8a8a8a;
 }

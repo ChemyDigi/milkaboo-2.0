@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".agents/**",
     ".claude/**",
     ".taste-skill/**",
+    // third-party library served as-is to the browser
+    "public/christmas/vendor/**",
   ]),
 ]);
 

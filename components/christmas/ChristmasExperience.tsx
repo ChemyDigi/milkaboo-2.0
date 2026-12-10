@@ -45,12 +45,14 @@ function explain(error: unknown): { title: string; detail: string } {
   return { title: "That did not work", detail: "Something went wrong while starting the camera. Please try again." };
 }
 
-/** The Christmas card experience: a greeting, then the camera with the scene standing on the card. */
+/** The Christmas card experience: a greeting, then the camera with the scene growing out of the card's edges. */
 export default function ChristmasExperience() {
   const phone = useSyncExternalStore(subscribePhone, isPhone, isPhoneOnServer);
   const [phase, setPhase] = useState<Phase>({ name: "intro" });
   const [tracking, setTracking] = useState<TrackingState>("searching");
   const [debug, setDebug] = useState(false);
+  /* how many times the card has been found since the camera opened: the greeting is for the first */
+  const [finds, setFinds] = useState(0);
 
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -76,6 +78,7 @@ export default function ChristmasExperience() {
     const wantDebug = new URLSearchParams(window.location.search).has("debug");
     setDebug(wantDebug);
     setTracking("searching");
+    setFinds(0);
     setPhase({ name: "starting" });
     try {
       /* the 3D code is fetched while the visitor answers the camera prompt */
@@ -84,7 +87,10 @@ export default function ChristmasExperience() {
       const made = await ArEngine.create({
         video: videoEl,
         canvas: canvasEl,
-        onTracking: setTracking,
+        onTracking: (state) => {
+          setTracking(state);
+          if (state === "tracking") setFinds((n) => n + 1);
+        },
         debug: wantDebug ? debugCanvas.current : null,
       });
       if (mine !== run.current) {
@@ -134,13 +140,15 @@ export default function ChristmasExperience() {
       {live && (
         <div className="xmas__hud">
           <div className="xmas__reticle" aria-hidden="true" />
-          <p className="xmas__hint" role="status">
-            {tracking === "tracking" ? (
-              <span className="xmas__greeting font-jamoa">Merry Christmas from Milka Boo</span>
-            ) : (
-              <>Point your camera at {AR.markerName}</>
-            )}
-          </p>
+          {tracking === "searching" ? (
+            <p className="xmas__hint" role="status">Point your camera at {AR.markerName}</p>
+          ) : (
+            finds === 1 && (
+              <p className="xmas__hint xmas__hint--greeting" role="status">
+                <span className="xmas__greeting font-jamoa">Merry Christmas from Milka Boo</span>
+              </p>
+            )
+          )}
         </div>
       )}
 
@@ -158,12 +166,22 @@ export default function ChristmasExperience() {
               <p className="xmas__eyebrow">Christmas at Milka Boo</p>
               <h1 className="xmas__title font-bherisi">Merry Christmas</h1>
               <p className="xmas__lead">
-                Your card is hiding a little surprise. Open the camera, point it at {AR.markerName}, and watch.
+                Your card is hiding a little surprise. Open the camera, point it at {AR.markerName}, and watch the edges.
               </p>
               <button type="button" className="button" onClick={start} disabled={phase.name === "starting"}>
                 {phase.name === "starting" ? "Opening the camera…" : "Open camera"}
               </button>
               <p className="xmas__note">The camera picture stays on your phone. Nothing is recorded or uploaded.</p>
+              <p className="xmas__credits">
+                3D models adapted from{" "}
+                {AR.credits.map((credit, i) => (
+                  <span key={credit.url}>
+                    {i > 0 && " and "}
+                    <a href={credit.url} target="_blank" rel="noreferrer">{credit.title}</a> by {credit.author}
+                  </span>
+                ))}
+                , <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+              </p>
             </>
           )}
         </div>
