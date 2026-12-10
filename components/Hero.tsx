@@ -205,8 +205,8 @@ export default function Hero() {
           smoothX <= 0.5
             ? Math.round((smoothX / 0.5) * CENTER_INDEX)
             : Math.round(
-                CENTER_INDEX + ((smoothX - 0.5) / 0.5) * (TOTAL_FRAMES - 1 - CENTER_INDEX)
-              );
+              CENTER_INDEX + ((smoothX - 0.5) / 0.5) * (TOTAL_FRAMES - 1 - CENTER_INDEX)
+            );
         currentFrameIdx = Math.max(0, Math.min(TOTAL_FRAMES - 1, mapped));
 
         const effectiveIdx = resolveLoadedIdx(currentFrameIdx);
@@ -266,9 +266,8 @@ export default function Hero() {
           maskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
           WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
         }}
-        className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-300 ${
-          isReady ? "opacity-0" : "opacity-100"
-        }`}
+        className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-300 ${isReady ? "opacity-0" : "opacity-100"
+          }`}
       />
 
       {/* 60fps Left-to-Right Canvas Gaze (Zero ghosting, Zero lag, Zero black flash) */}

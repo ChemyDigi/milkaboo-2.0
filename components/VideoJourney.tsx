@@ -148,7 +148,7 @@ export default function VideoJourney() {
         video
           .play()
           .then(() => video.pause())
-          .catch(() => {});
+          .catch(() => { });
       };
       const primeEvents = ["touchstart", "pointerdown", "wheel", "keydown"] as const;
       primeEvents.forEach((e) => window.addEventListener(e, prime, { once: true, passive: true }));
@@ -398,95 +398,95 @@ export default function VideoJourney() {
   );
 
   return (
-    <div className="relative -mt-[14svh] z-0">
+    <div className="relative">
       <section ref={root} className="hero" id="journey" aria-label="Milka Boo Journey">
-      <div className="hero__media">
-        <video
-          ref={videoRef}
-          className="hero__video"
-          src="/video/HeroVideo.mp4"
-          width={1920}
-          height={1080}
-          muted
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          tabIndex={-1}
-        />
-      </div>
+        <div className="hero__media">
+          <video
+            ref={videoRef}
+            className="hero__video"
+            src="/video/HeroVideo.mp4"
+            width={1920}
+            height={1080}
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            tabIndex={-1}
+          />
+        </div>
 
-      {STOPS.map((stop, i) => {
-        const Title = i === 0 ? "h2" : "h2";
-        return (
-          <div
-            key={stop.step}
-            className={"place" in stop ? `hero__copy hero__copy--${stop.place}` : "hero__copy"}
-          >
-            <div className="hero__cloud" aria-hidden="true" />
+        {STOPS.map((stop, i) => {
+          const Title = i === 0 ? "h2" : "h2";
+          return (
+            <div
+              key={stop.step}
+              className={"place" in stop ? `hero__copy hero__copy--${stop.place}` : "hero__copy"}
+            >
+              <div className="hero__cloud" aria-hidden="true" />
 
-            <p className="hero__kicker">
-              <span className="hero__eyebrow">The Milkaboo Journey</span>
-              <span className="hero__step">
-                Step {stop.step}
-                <svg className="hero__spark hero__spark--ticks" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 9 3 3M13 7l2-6M16 12l6-2" />
-                </svg>
-              </span>
-            </p>
-
-            <Title
-              className={`hero__title font-bherisi${"arc" in stop ? " hero__title--arc" : ""}`}
-              aria-label={stop.title.map((l) => l.text).join(" ")}>
-              <svg className="hero__spark hero__spark--star" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z" />
-              </svg>
-              {stop.title.map((line) => (
-                <span
-                  key={line.text}
-                  className={`hero__line${"small" in line ? " hero__line--small" : ""}`}
-                  style={{ "--fill-top": TONES[line.tone][0], "--fill-bottom": TONES[line.tone][1] } as CSSProperties}
-                  aria-hidden="true"
-                >
-                  {letters(line.text).map((word, w) => (
-                    <Fragment key={w}>
-                      {w > 0 && " "}
-                      <span className="hero__nowrap">
-                        {word.map(({ c, u }, j) => (
-                          <span key={j} className="hero__char" style={{ "--u": u } as CSSProperties}>
-                            <span className="hero__char-stroke">{c}</span>
-                            <span className="hero__char-fill">{c}</span>
-                          </span>
-                        ))}
-                      </span>
-                    </Fragment>
-                  ))}
+              <p className="hero__kicker">
+                <span className="hero__eyebrow">The Milkaboo Journey</span>
+                <span className="hero__step">
+                  Step {stop.step}
+                  <svg className="hero__spark hero__spark--ticks" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 9 3 3M13 7l2-6M16 12l6-2" />
+                  </svg>
                 </span>
-              ))}
-              <svg className="hero__spark hero__spark--splash" viewBox="0 0 32 32" aria-hidden="true">
-                <path d="M6 4 3 14M14 10l14-6M14 20l12 2" />
-              </svg>
-            </Title>
+              </p>
 
-            <p className="hero__body">
-              {stop.body.split(" ").map((word, j) => (
-                <Fragment key={j}>
-                  {j > 0 && " "}
-                  <span className="hero__word">{word}</span>
-                </Fragment>
-              ))}
-            </p>
-
-            <p className="hero__cue">
-              <span className="hero__cue-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="m7 10 5 5 5-5" />
+              <Title
+                className={`hero__title font-bherisi${"arc" in stop ? " hero__title--arc" : ""}`}
+                aria-label={stop.title.map((l) => l.text).join(" ")}>
+                <svg className="hero__spark hero__spark--star" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z" />
                 </svg>
-              </span>
-              Scroll to continue the journey
-            </p>
-          </div>
-        );
-      })}
+                {stop.title.map((line) => (
+                  <span
+                    key={line.text}
+                    className={`hero__line${"small" in line ? " hero__line--small" : ""}`}
+                    style={{ "--fill-top": TONES[line.tone][0], "--fill-bottom": TONES[line.tone][1] } as CSSProperties}
+                    aria-hidden="true"
+                  >
+                    {letters(line.text).map((word, w) => (
+                      <Fragment key={w}>
+                        {w > 0 && " "}
+                        <span className="hero__nowrap">
+                          {word.map(({ c, u }, j) => (
+                            <span key={j} className="hero__char" style={{ "--u": u } as CSSProperties}>
+                              <span className="hero__char-stroke">{c}</span>
+                              <span className="hero__char-fill">{c}</span>
+                            </span>
+                          ))}
+                        </span>
+                      </Fragment>
+                    ))}
+                  </span>
+                ))}
+                <svg className="hero__spark hero__spark--splash" viewBox="0 0 32 32" aria-hidden="true">
+                  <path d="M6 4 3 14M14 10l14-6M14 20l12 2" />
+                </svg>
+              </Title>
+
+              <p className="hero__body">
+                {stop.body.split(" ").map((word, j) => (
+                  <Fragment key={j}>
+                    {j > 0 && " "}
+                    <span className="hero__word">{word}</span>
+                  </Fragment>
+                ))}
+              </p>
+
+              <p className="hero__cue">
+                <span className="hero__cue-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="m7 10 5 5 5-5" />
+                  </svg>
+                </span>
+                Scroll to continue the journey
+              </p>
+            </div>
+          );
+        })}
       </section>
     </div>
   );
