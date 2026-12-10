@@ -281,26 +281,26 @@ export default function Storybook({
 
   const leftSpread = activeTurn
     ? STORYBOOK_SPREADS[
-        activeTurn.direction === "next" ? activeTurn.fromSpread : activeTurn.toSpread
-      ]
+    activeTurn.direction === "next" ? activeTurn.fromSpread : activeTurn.toSpread
+    ]
     : activeSpread;
 
   const rightSpread = activeTurn
     ? STORYBOOK_SPREADS[
-        activeTurn.direction === "next" ? activeTurn.toSpread : activeTurn.fromSpread
-      ]
+    activeTurn.direction === "next" ? activeTurn.toSpread : activeTurn.fromSpread
+    ]
     : activeSpread;
 
   const turningFrontSpread = activeTurn
     ? STORYBOOK_SPREADS[
-        activeTurn.direction === "next" ? activeTurn.fromSpread : activeTurn.toSpread
-      ]
+    activeTurn.direction === "next" ? activeTurn.fromSpread : activeTurn.toSpread
+    ]
     : null;
 
   const turningBackSpread = activeTurn
     ? STORYBOOK_SPREADS[
-        activeTurn.direction === "next" ? activeTurn.toSpread : activeTurn.fromSpread
-      ]
+    activeTurn.direction === "next" ? activeTurn.toSpread : activeTurn.fromSpread
+    ]
     : null;
 
   return (
@@ -332,18 +332,16 @@ export default function Storybook({
         <div className="sb-pages-stage">
           {/* Static Left Page Surface */}
           <div
-            className={`sb-plane-half sb-plane-half--left ${
-              currentSpread > 0 ? "is-clickable" : ""
-            }`}
+            className={`sb-plane-half sb-plane-half--left ${currentSpread > 0 ? "is-clickable" : ""
+              }`}
           >
             <IllustrationPage spread={leftSpread} canGoPrev={false} />
           </div>
 
           {/* Static Right Page Surface */}
           <div
-            className={`sb-plane-half sb-plane-half--right ${
-              currentSpread < totalSpreads - 1 ? "is-clickable" : ""
-            }`}
+            className={`sb-plane-half sb-plane-half--right ${currentSpread < totalSpreads - 1 ? "is-clickable" : ""
+              }`}
           >
             <TextPage spread={rightSpread} canGoNext={false} />
           </div>
@@ -416,13 +414,12 @@ export default function Storybook({
       >
         <div
           key={activeSpread.id}
-          className={`sb-mobile__card ${
-            mobileFlipDir === "next"
-              ? "sb-mobile__card--flip-next"
-              : mobileFlipDir === "prev"
-                ? "sb-mobile__card--flip-prev"
-                : ""
-          }`}
+          className={`sb-mobile__card ${mobileFlipDir === "next"
+            ? "sb-mobile__card--flip-next"
+            : mobileFlipDir === "prev"
+              ? "sb-mobile__card--flip-prev"
+              : ""
+            }`}
         >
           <div className="sb-mobile__art">
             <Image
@@ -435,7 +432,6 @@ export default function Storybook({
           </div>
 
           <div className="sb-mobile__body">
-            <span className="sb-page__chapter">{activeSpread.chapter}</span>
             <h3 className="sb-page__title">{activeSpread.title}</h3>
             <p className="sb-page__body">{activeSpread.text}</p>
 

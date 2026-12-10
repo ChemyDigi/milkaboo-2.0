@@ -61,35 +61,8 @@ export function TextPage({ spread, canGoNext = false, onCornerClick }: TextPageP
     <div className="sb-page sb-page--right">
       <div className="sb-page__safe sb-page__safe--right">
         <div className="sb-page__text-inner">
-        <div className="sb-page__chapter-row">
-          <span className="sb-page__chapter">{spread.chapter}</span>
-          {/* Hand-drawn brown heart doodle matching reference */}
-          <svg
-            className="sb-page__doodle"
-            width="34"
-            height="28"
-            viewBox="0 0 38 32"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M15 24C15 24 5 17.8 5 11.4C5 8.1 7.6 5.8 10.6 5.8C12.5 5.8 13.8 6.8 15 8.2C16.2 6.8 17.5 5.8 19.4 5.8C22.4 5.8 25 8.1 25 11.4C25 17.8 15 24 15 24Z"
-              stroke="#7b4628"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M29 7L34 4M30 14L36 14M28 20L33 23"
-              stroke="#b67d56"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-
-        <h3 className="sb-page__title">{spread.title}</h3>
-        <p className="sb-page__body">{spread.text}</p>
+          <h3 className="sb-page__title">{spread.title}</h3>
+          <p className="sb-page__body">{spread.text}</p>
 
         {spread.hasCta ? (
           <div className="sb-page__cta-wrap">
