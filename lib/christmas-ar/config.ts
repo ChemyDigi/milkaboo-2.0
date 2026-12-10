@@ -3,19 +3,23 @@ export const AR = {
   /** What the visitor is asked to point the camera at. */
   markerName: "your Christmas card",
 
-  /**
-   * The printed card, as the tracker knows it. `target` is compiled from the card artwork. If the
-   * artwork ever changes, compile the new image at https://hiukim.github.io/mind-ar-js-doc/tools/compile
-   * and replace the file, or the camera will stop recognising the card.
-   */
   card: {
-    target: "/christmas/postcard.mind",
-    /** height / width of the artwork (1086 / 1448) */
+    /**
+     * height / width of the card the scene's layout was drawn for. The real card's proportions are
+     * measured by the tracker, and the layout is stretched to fit, so this never needs to match the print.
+     */
     aspect: 0.75,
   },
 
-  /** The image-tracking library (MindAR, MIT), served as static files and loaded only once the camera opens. */
-  trackerScript: "/christmas/vendor/mindar/mindar-image.prod.js",
+  /**
+   * Field of view assumed along the long side of the camera picture, in degrees. Browsers do not
+   * report the real lens, and phone main cameras all sit close to this. A wrong guess only
+   * stretches the scene's depth slightly: it still sits exactly on the card's four corners.
+   */
+  cameraFov: 62,
+
+  /** Long side of the downscaled frame the card is searched in, in pixels. */
+  searchSize: 420,
 
   /**
    * The 3D models, slimmed down for phones from the Sketchfab originals credited below. Each file
@@ -33,5 +37,5 @@ export const AR = {
   followPosition: 0.05,
   followRotation: 0.09,
   /** How long the scene holds its place after the card is lost before it folds away, in seconds. */
-  holdAfterLoss: 0.3,
+  holdAfterLoss: 0.35,
 } as const;

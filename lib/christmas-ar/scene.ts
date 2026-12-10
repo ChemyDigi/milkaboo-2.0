@@ -14,14 +14,15 @@ import { AR } from "./config";
  *
  * Laid out in "table" coordinates: the card lies flat, x runs to its right, z runs towards its
  * bottom edge (the reader), y is up off the paper, and the card's width is 1. The card therefore
- * spans x = -0.5..0.5 and z = -HZ..HZ.
+ * spans x = -0.5..0.5 and z = -HZ..HZ. The layout is drawn for a card of AR.card.aspect; the real
+ * card's proportions come from the tracker, and the layout is stretched front-to-back to fit it.
  */
 export type ChristmasScene = {
   root: THREE.Group;
   /** how long the whole entrance takes; the engine runs `presence` from 0 to 1 over this */
   revealSeconds: number;
-  /** `presence` runs 0..1: 0 folded away, 1 fully grown. */
-  update(time: number, dt: number, presence: number): void;
+  /** `presence` runs 0..1: 0 folded away, 1 fully grown. `aspect` is the real card's height / width. */
+  update(time: number, dt: number, presence: number, aspect: number): void;
   dispose(): void;
 };
 
@@ -282,7 +283,11 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   let twinkleDebt = 0;
   let trailDebt = 0;
 
-  function update(time: number, dt: number, presence: number) {
+  /* how much deeper or shallower the real card is than the one the layout was drawn for */
+  let fit = 1;
+
+  function update(time: number, dt: number, presence: number, aspect: number) {
+    fit = aspect / AR.card.aspect;
     root.visible = presence > 0.001;
     if (!root.visible) {
       for (const s of standing) s.popped = false;
@@ -301,7 +306,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
       while (sparkDebt >= 1) {
         sparkDebt--;
         borderPoint(clamp01(t / SPARK_TRAVEL), Math.random() < 0.5 ? -1 : 1, head);
-        emit(head.x, 0.01, head.z, 0.1, 0.12, 0.7);
+        emit(head.x, 0.01, head.z * fit, 0.1, 0.12, 0.7);
       }
     }
 
@@ -314,7 +319,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
       /* and slides in from just outside the card */
       const out = 1 + (1 - Math.min(1, k)) * 0.22;
       s.pivot.position.x = s.item.x * out;
-      s.pivot.position.z = s.item.z * out;
+      s.pivot.position.z = s.item.z * fit * out;
       if (s.item.lively && grown >= 1) {
         /* a slow rock from foot to foot */
         s.pivot.rotation.z = Math.sin(time * 2.3 + s.phase) * 0.07;
@@ -323,10 +328,13 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
         s.pivot.rotation.z = 0;
         s.pivot.position.y = s.item.lift ?? 0;
       }
-      if (s.shadow) s.shadow.visible = grown > 0;
+      if (s.shadow) {
+        s.shadow.visible = grown > 0;
+        s.shadow.position.z = s.item.z * fit;
+      }
       if (grown > 0 && !s.popped) {
         s.popped = true;
-        for (let i = 0; i < 7; i++) emit(s.item.x, (s.item.lift ?? 0) + s.item.height * 0.3, s.item.z, 0.22, 0.2, 0.6);
+        for (let i = 0; i < 7; i++) emit(s.item.x, (s.item.lift ?? 0) + s.item.height * 0.3, s.item.z * fit, 0.22, 0.2, 0.6);
       }
       if (grown <= 0) s.popped = false;
     }
@@ -337,7 +345,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     const a = (time / LAP) * Math.PI * 2;
     const vx = Math.sin(a) * FLIGHT.x, vz = Math.cos(a) * FLIGHT.depth;
     const up = clamp01((t - SANTA_AT) / 0.7);
-    santa.position.set(-Math.cos(a) * FLIGHT.x, (FLIGHT.height + Math.sin(a * 2) * 0.025) * (0.55 + 0.45 * up), FLIGHT.z + Math.sin(a) * FLIGHT.depth);
+    santa.position.set(-Math.cos(a) * FLIGHT.x, (FLIGHT.height + Math.sin(a * 2) * 0.025) * (0.55 + 0.45 * up), FLIGHT.z * fit + Math.sin(a) * FLIGHT.depth);
     santa.rotation.set(-Math.cos(a * 2) * 0.12, Math.atan2(vx, vz), -Math.cos(a) * 0.3);
     santa.scale.setScalar(up <= 0 ? 0.0001 : easeOutBack(up));
     team.forEach((deer, i) => {
@@ -360,7 +368,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
       while (twinkleDebt >= 1) {
         twinkleDebt--;
         borderPoint(Math.random(), Math.random() < 0.5 ? -1 : 1, head);
-        emit(head.x + (Math.random() - 0.5) * 0.05, Math.random() * 0.08, head.z + (Math.random() - 0.5) * 0.05, 0.02, 0.05, 1.2);
+        emit(head.x + (Math.random() - 0.5) * 0.05, Math.random() * 0.08, head.z * fit + (Math.random() - 0.5) * 0.05, 0.02, 0.05, 1.2);
       }
     }
 
