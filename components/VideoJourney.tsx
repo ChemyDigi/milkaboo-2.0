@@ -398,7 +398,7 @@ export default function VideoJourney() {
   );
 
   return (
-    <div className="relative">
+    <div className="relative -mt-[14svh] z-0">
       <section ref={root} className="hero" id="journey" aria-label="Milka Boo Journey">
       <div className="hero__media">
         <video

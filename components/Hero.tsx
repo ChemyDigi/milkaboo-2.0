@@ -254,7 +254,7 @@ export default function Hero() {
       ref={sectionRef}
       id="top"
       aria-label="Milka Boo Hero"
-      className="relative w-full min-h-[100svh] overflow-hidden bg-[#241a33] select-none"
+      className="relative z-10 w-full min-h-[100svh] overflow-hidden bg-transparent select-none"
     >
       {/* Fallback / Instant Full-HD Poster Frame (zero flash of black) */}
       <img
@@ -262,6 +262,10 @@ export default function Hero() {
         alt="Milka Boo Cow Stall"
         fetchPriority="high"
         aria-hidden="true"
+        style={{
+          maskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
+        }}
         className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-300 ${
           isReady ? "opacity-0" : "opacity-100"
         }`}
@@ -271,6 +275,10 @@ export default function Hero() {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
+        style={{
+          maskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
+        }}
         className="absolute inset-0 w-full h-full pointer-events-none"
       />
 
