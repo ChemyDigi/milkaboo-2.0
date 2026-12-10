@@ -493,7 +493,12 @@
       #f7f1fd 80%,
       #ffffff 100%);
   overflow: hidden;
-  padding-block: clamp(4rem, 7.5vw, 6.5rem);
+  padding-block: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.about-page .about-philosophy .about-container {
+  max-width: 1320px;
+  padding-inline: clamp(1rem, 2.5vw, 2rem);
 }
 
 .about-page .about-philosophy__atmosphere {
@@ -604,7 +609,7 @@
   gap: 1rem;
   max-width: 38rem;
   margin-inline: auto;
-  margin-bottom: clamp(3rem, 5.5vw, 4.5rem);
+  margin-bottom: clamp(1.1rem, 2vw, 1.5rem);
 }
 
 .about-page .about-philosophy__title-wrap {
@@ -647,9 +652,9 @@
 .about-page .about-philosophy__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.5rem, 3vw, 2.25rem);
+  gap: clamp(1.25rem, 2.2vw, 1.85rem);
   align-items: stretch;
-  padding-top: 2.15rem;
+  padding-top: 2rem;
 }
 
 .about-page .about-card {
@@ -657,10 +662,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
   height: 100%;
-  padding: 3.6rem 1.75rem 2.25rem;
-  border-radius: 2.15rem;
+  min-height: 15.5rem;
+  padding: 4.35rem 2.25rem 2.85rem;
+  border-radius: 2.25rem;
   border: 2px solid rgba(255, 255, 255, 0.96);
   box-shadow: 0 12px 32px rgba(45, 32, 72, 0.06), 0 2px 6px rgba(45, 32, 72, 0.03);
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -682,7 +689,7 @@
 
 @media (min-width: 48.01rem) {
   .about-page .about-card--sky {
-    margin-top: 0.45rem;
+    margin-top: 0;
   }
 }
 
@@ -696,11 +703,11 @@
 
 .about-page .about-card__icon-ring {
   position: absolute;
-  top: -2.425rem;
+  top: -2.85rem;
   left: 50%;
   transform: translateX(-50%);
-  width: 4.85rem;
-  height: 4.85rem;
+  width: 5.7rem;
+  height: 5.7rem;
   border-radius: 999px;
   background: var(--about-white);
   box-shadow: 0 10px 24px rgba(37, 19, 47, 0.1);
@@ -715,14 +722,14 @@
 }
 
 .about-page .about-card__icon-inner {
-  width: 4.45rem;
-  height: 4.45rem;
+  width: 5.2rem;
+  height: 5.2rem;
   border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 0.3rem;
+  padding: 0.35rem;
 }
 
 .about-page .about-card__icon-inner--green {
@@ -741,17 +748,17 @@
 
 .about-page .about-card__title {
   font-family: var(--font-bherisi), var(--font-lato), sans-serif;
-  font-size: 1.55rem;
+  font-size: clamp(1.65rem, 2vw, 1.9rem);
   font-weight: 400;
   color: var(--about-black);
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.75rem;
 }
 
 .about-page .about-card__desc {
-  font-size: 0.98rem;
+  font-size: clamp(1.02rem, 1.15vw, 1.12rem);
   line-height: 1.55;
   color: var(--about-muted);
-  max-width: 24ch;
+  max-width: 26ch;
 }
 
 /* ---------- SECTION 05: Final CTA (Last Section, No Footer) ---------- */
@@ -759,7 +766,7 @@
   position: relative;
   z-index: 6;
   background: #ffffff;
-  padding-top: clamp(4.25rem, 6.5vw, 6rem);
+  padding-top: clamp(2.5rem, 4vw, 3.5rem);
   padding-bottom: 0;
   padding-inline: 0;
   overflow-x: clip;
