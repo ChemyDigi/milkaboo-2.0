@@ -65,22 +65,22 @@ export const FLAVOURS: Flavour[] = [
     shortSubtitle: "Crisp Orchard Apple & Velvet Milk",
     tagline: "Crisp, bright & orchard-fresh",
     story:
-      "Bright, crisp, and irresistibly velvety—just like biting into a dew-kissed orchard apple folded into chilled meadow milk!",
+      "Beyond the glowing cave lies our secret orchard, where crisp green apples are picked under twinkling stardust!",
     secondaryStory:
-      "Each sip opens with a lively, zesty snap before melting into a silky dairy finish—playful, refreshing, and balanced like an early autumn breeze.",
+      "Shaken with creamy meadow milk and magical boba pearls, every sip feels like a breezy adventure through enchanted trees.",
     ingredientsParts: [
-      { text: "Ingredients: " },
-      { text: "farm-fresh whole meadow milk", bold: true },
+      { text: "Made with: " },
+      { text: "fresh meadow milk", bold: true },
       {
-        text: ", cold-pressed Granny Smith green apple reduction, first-flush jasmine green tea infusion, hand-rolled brown sugar tapioca pearls, raw cane nectar, pinch of citrus zest.",
+        text: ", crisp green apple juice, light green tea, soft brown sugar boba pearls, and a touch of sweet cane sugar.",
       },
     ],
     allergenMain: "Contains: milk (dairy)",
     allergenTraces:
-      "Oat or almond milk available on request. Prepared in a studio that handles tree nuts, sesame, and soy.",
+      "Oat or almond milk available on request. Prepared in a kitchen that handles tree nuts and soy.",
     servingParagraph:
-      "Perfect as an afternoon refresher or paired with buttery shortbread, flaky croissants, or salted cream cheese foam. Best enjoyed ice-cold at 50% sweetness so the crisp orchard acidity shines. Give the cup three gentle swirls before piercing the seal to awaken the warm brown-sugar pearls resting at the base.",
-    freshnessNote: "Shaken to Order · Enjoy within 2 hours chilled",
+      "Best served ice-cold! Give your cup a gentle swirl before taking a sip so the sweet apple flavour and warm, chewy boba pearls mix together.",
+    freshnessNote: "Made fresh when you order",
     price: "$6.25",
     cupImage: "/images/hand apple milkaboo.png",
     menuBgImage: "/images/menu-bg-green-apple.jpg",
@@ -135,22 +135,22 @@ export const FLAVOURS: Flavour[] = [
     shortSubtitle: "Damask Rose Petals & Velvet Milk",
     tagline: "Floral, velvety & enchanting",
     story:
-      "Rich in floral notes and creamy warmth, like a blooming dawn garden: fragrant, silky, and unforgettable!",
+      "Deeper in the hidden world below, our roses bloom all year round in soft pink moonlight.",
     secondaryStory:
-      "Delicate yet unmistakably rich, Sinfonia Rosa lingers on the palate with soft botanical notes—our most beloved meadow classic.",
+      "Their fragrant petals are gathered by our Milkaboo friends and swirled into dreamy, velvety milk tea magic.",
     ingredientsParts: [
-      { text: "Ingredients: " },
-      { text: "farm-fresh whole meadow milk", bold: true },
+      { text: "Made with: " },
+      { text: "fresh meadow milk", bold: true },
       {
-        text: ", slow-steeped damask rose petal infusion, Ceylon velvet black tea, honey-glazed dark tapioca pearls, natural beetroot blossom blush, organic cane sugar.",
+        text: ", fragrant rose petal tea, creamy milk tea base, honey-sweet boba pearls, and natural cane sugar.",
       },
     ],
     allergenMain: "Contains: milk (dairy)",
     allergenTraces:
-      "Oat milk substitution available on request. Prepared in a studio that handles tree nuts, sesame, and soy.",
+      "Oat milk substitution available on request. Prepared in a kitchen that handles tree nuts and soy.",
     servingParagraph:
-      "Best enjoyed chilled with regular ice to lift the fragrant damask rose bouquet. Pairs wonderfully with pistachio biscotti, vanilla madeleines, or delicate almond macarons. Try it with an extra spoonful of warm honey boba for a silky dessert cup, and swirl gently before your first sip.",
-    freshnessNote: "Steeped Daily · Enjoy within 2 hours chilled",
+      "Best enjoyed chilled with regular ice to bring out the soft rose scent. Pairs great with sweet cookies or pastries, and tastes extra magical with warm honey boba.",
+    freshnessNote: "Steeped fresh every morning",
     price: "$6.50",
     cupImage: "/images/hand.png",
     menuBgImage: "/images/menu-bg-rose.jpg",
@@ -205,24 +205,25 @@ export const FLAVOURS: Flavour[] = [
     shortSubtitle: "Silky Vanilla Custard & Burnt Caramel",
     tagline: "Velvety, caramelized & indulgent",
     story:
-      "Silky as wobbly golden crème caramel, whisked with split Madagascar vanilla and warm burnt-sugar pearls!",
+      "Through Custard Cove, golden rivers flow past wobbly caramel puddings in our underground factory!",
     secondaryStory:
-      "Rich as a patisserie dessert yet light enough to sip effortlessly—Golden Hearth wraps every pearl in toasted sugar and Madagascar vanilla.",
+      "Whisked into silky, sunlit milk with warm magic pearls, it tastes like a cozy daydream in a cup.",
     ingredientsParts: [
-      { text: "Ingredients: " },
-      { text: "farm-fresh whole meadow milk", bold: true },
-      { text: ", house-whisked Madagascar vanilla bean custard (" },
+      { text: "Made with: " },
+      { text: "fresh meadow milk", bold: true },
+      {
+        text: ", creamy vanilla custard (" },
       { text: "contains egg", bold: true },
       {
-        text: "), burnt amber caramel drizzle, Assam roasted black tea, slow-cooked brown sugar tapioca pearls, pinch of flaky sea salt.",
+        text: "), sweet caramel drizzle, classic black tea, and warm brown sugar boba pearls.",
       },
     ],
     allergenMain: "Contains: milk (dairy) and egg",
     allergenTraces:
-      "Prepared in a studio that handles tree nuts, gluten, sesame, and soy.",
+      "Prepared in a kitchen that handles tree nuts and soy.",
     servingParagraph:
-      "Delicious either ice-cold or lightly chilled with less ice for a richer, dessert-like custard texture. Pairs wonderfully with espresso sablés, warm cinnamon brioche, or toasted hazelnut wafers. Sip straight from the bottom first to catch the warm caramel-glazed tapioca pearls.",
-    freshnessNote: "Whisked Every Morning · Enjoy fresh chilled",
+      "Yummy ice-cold or with less ice for an extra creamy texture. Sip from the bottom first to catch the sweet caramel-coated boba pearls!",
+    freshnessNote: "Whisked fresh every day",
     price: "$6.50",
     cupImage: "/images/custard.png",
     menuBgImage: "/images/menu-bg-custard.jpg",
@@ -277,22 +278,22 @@ export const FLAVOURS: Flavour[] = [
     shortSubtitle: "Crushed Wild Blackcurrants & Cream",
     tagline: "Bold, jammy & vibrant",
     story:
-      "Bold, jewel-toned, and lush with wild hedgerow berries: sweet-tart, velvety, and deeply refreshing!",
+      "Deep in the twilight meadow, plump purple berries ripen on our magical blackcurrant bushes.",
     secondaryStory:
-      "Deep, fruity, and velvety all at once—Wild Twilight captures the lush hedgerow brightness of ripe blackcurrant berries in every sip.",
+      "Plucked fresh by the basketful and dropped into creamy milk with bouncy boba pearls for a sparkling berry spell.",
     ingredientsParts: [
-      { text: "Ingredients: " },
-      { text: "farm-fresh whole meadow milk", bold: true },
+      { text: "Made with: " },
+      { text: "fresh meadow milk", bold: true },
       {
-        text: ", small-batch crushed wild blackcurrant reduction, roasted oolong tea base, double-boiled dark tapioca pearls, raw wildflower honey, touch of lemon juice.",
+        text: ", crushed blackcurrant berry syrup, smooth oolong tea, chewy dark boba pearls, and a touch of sweet honey.",
       },
     ],
     allergenMain: "Contains: milk (dairy)",
     allergenTraces:
-      "Available with oat milk on request. Produced in a studio that handles tree nuts, sesame, and soy.",
+      "Available with oat milk on request. Prepared in a kitchen that handles tree nuts and soy.",
     servingParagraph:
-      "Exquisite at 75% sweetness with light ice for maximum jammy berry depth. Pairs effortlessly with dark chocolate tartlets, warm lemon scones, or vanilla cheesecake. Swirl the cup well before sipping to marble the deep violet blackcurrant compote through the chilled meadow milk.",
-    freshnessNote: "Small-Batch Kettle Compote · Enjoy chilled",
+      "Best served chilled with light ice for full berry flavour. Give the cup a good swirl to mix the purple blackcurrant swirl into the creamy milk.",
+    freshnessNote: "Made fresh in small batches",
     price: "$6.75",
     cupImage: "/images/black current.png",
     menuBgImage: "/images/menu-bg.jpg",

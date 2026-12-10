@@ -20,9 +20,8 @@ export default function FlavourDetail({ flavour }: Props) {
   const titleWrapRef = useRef<HTMLDivElement>(null);
   const cupStageRef = useRef<HTMLDivElement>(null);
   const cupMotionRef = useRef<HTMLDivElement>(null);
-  const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
-
-  const selectedSize = flavour.sizes[selectedSizeIdx];
+  const storySectionRef = useRef<HTMLElement>(null);
+  const [selectedSize, setSelectedSize] = useState<"300ml" | "400ml">("300ml");
 
   useEffect(() => {
     lenis?.start();
@@ -53,13 +52,13 @@ export default function FlavourDetail({ flavour }: Props) {
       }
 
       if (reduce) {
-          gsap.set(".detail-title-line", {
-            autoAlpha: 1,
-            y: 0,
-          });
-          gsap.set(cupMotion, { yPercent: 0, scale: 0.92, rotate: 12 });
-          return;
-        }
+        gsap.set(".detail-title-line", {
+          autoAlpha: 1,
+          y: 0,
+        });
+        gsap.set(cupMotion, { yPercent: 0, scale: 0.92, rotate: 12 });
+        return;
+      }
 
       // -----------------------------------------------------------------------
       // 1. INITIAL STATE = IMAGE 1 (Agrumea landing frame)
@@ -67,63 +66,83 @@ export default function FlavourDetail({ flavour }: Props) {
       //    - Giant upright Milka Boo cup rising from bottom-center right beneath title
       // -----------------------------------------------------------------------
       gsap.set(cupMotion, {
-          yPercent: 18,
-          scale: 1.32,
-          rotate: -7, // counteracts cup PNG's slight natural right lean -> stands dead-straight upright!
-          transformOrigin: "50% 50%",
-          force3D: true,
-        });
+        yPercent: 18,
+        scale: 1.32,
+        rotate: -7, // counteracts cup PNG's slight natural right lean -> stands dead-straight upright!
+        transformOrigin: "50% 50%",
+        force3D: true,
+      });
 
-        // Animate the title cleanly while the shared cup lands
-        const introTl = gsap.timeline({ defaults: { ease: "power3.out", force3D: true } });
-        introTl.fromTo(
-          ".detail-title-line",
-          { y: 24, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.08 },
-          0.1,
+      // Animate the title cleanly while the shared cup lands
+      const introTl = gsap.timeline({ defaults: { ease: "power3.out", force3D: true } });
+      introTl.fromTo(
+        ".detail-title-line",
+        { y: 24, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.08 },
+        0.1,
+      );
+
+      // -----------------------------------------------------------------------
+      // 2. PINNED SCROLL CHOREOGRAPHY: IMAGE 1  --->  IMAGE 2
+      // -----------------------------------------------------------------------
+      const scrollTl = gsap.timeline({
+        defaults: { ease: "none", force3D: true },
+      });
+
+      scrollTl
+        .to(
+          cupMotion,
+          {
+            yPercent: 0,
+            scale: 0.95,
+            rotate: 14, // tilted clockwise across the 2-line title, matching Agrumea Image 2
+            duration: 1,
+          },
+          0,
+        )
+        .to(
+          titleWrap,
+          {
+            y: "15svh",
+            duration: 1,
+          },
+          0,
         );
 
-        // -----------------------------------------------------------------------
-        // 2. PINNED SCROLL CHOREOGRAPHY: IMAGE 1  --->  IMAGE 2
-        // -----------------------------------------------------------------------
-        const scrollTl = gsap.timeline({
-          defaults: { ease: "none", force3D: true },
-        });
+      ScrollTrigger.create({
+        animation: scrollTl,
+        trigger: heroPin,
+        start: "top top",
+        end: "+=115%",
+        pin: true,
+        // Lenis already smooths scroll globally — scrub: true eliminates double-smoothing lag!
+        scrub: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      });
 
-        scrollTl
-          .to(
-            cupMotion,
-            {
-              yPercent: 0,
-              scale: 0.95,
-              rotate: 14, // tilted clockwise across the 2-line title, matching Agrumea Image 2
-              duration: 1,
+      // Word-by-word scroll highlight for the story & ingredients section
+      if (storySectionRef.current) {
+        gsap.fromTo(
+          ".story-word",
+          { opacity: 0.22 },
+          {
+            opacity: 1,
+            ease: "none",
+            stagger: 0.04,
+            scrollTrigger: {
+              trigger: storySectionRef.current,
+              start: "top 82%",
+              end: "bottom 55%",
+              scrub: true,
             },
-            0,
-          )
-          .to(
-            titleWrap,
-            {
-              y: "15svh",
-              duration: 1,
-            },
-            0,
-          );
+          },
+        );
+      }
 
-        ScrollTrigger.create({
-          animation: scrollTl,
-          trigger: heroPin,
-          start: "top top",
-          end: "+=115%",
-          pin: true,
-          // Lenis already smooths scroll globally — scrub: true eliminates double-smoothing lag!
-          scrub: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        });
-        ScrollTrigger.refresh();
-      },
-      { scope: rootRef, dependencies: [flavour.slug] },
+      ScrollTrigger.refresh();
+    },
+    { scope: rootRef, dependencies: [flavour.slug] },
   );
 
   return (
@@ -227,7 +246,10 @@ export default function FlavourDetail({ flavour }: Props) {
       {/* =====================================================================
           CENTERED STORY, INGREDIENTS & ALLERGENS (EXACT AGRUMEA EDITORIAL BLOCK)
           ===================================================================== */}
-      <section className="relative z-10 max-w-3xl mx-auto px-6 sm:px-10 pt-10 sm:pt-14 pb-12 sm:pb-16 text-center">
+      <section
+        ref={storySectionRef}
+        className="relative z-10 max-w-4xl mx-auto px-6 sm:px-10 pt-10 sm:pt-14 pb-12 sm:pb-16 text-center"
+      >
         {/* Centered Diamond Divider */}
         <div className="flex justify-center mb-8 sm:mb-10" aria-hidden="true">
           <span
@@ -236,26 +258,24 @@ export default function FlavourDetail({ flavour }: Props) {
           />
         </div>
 
-        {/* Poetic Intro + Running Ingredients Paragraph with Bold Allergens */}
-        <div className="text-[17px] sm:text-xl md:text-[22px] leading-[1.65] font-normal text-[#4E2F2A] space-y-1">
-          <p>{flavour.story}</p>
+        {/* Whimsical Fantasy Description with Word-by-Word Scroll Highlight */}
+        <div className="text-[20px] sm:text-[24px] md:text-[28px] leading-[1.6] font-normal text-[#4E2F2A] space-y-3">
           <p>
-            {flavour.ingredientsParts.map((part, idx) =>
-              part.bold ? (
-                <strong key={idx} className="font-bold text-[#3A1E1A]">
-                  {part.text}
-                </strong>
-              ) : (
-                <React.Fragment key={idx}>{part.text}</React.Fragment>
-              ),
-            )}
+            {flavour.story.split(" ").map((word, wIdx) => (
+              <React.Fragment key={wIdx}>
+                {wIdx > 0 && " "}
+                <span className="story-word inline-block">{word}</span>
+              </React.Fragment>
+            ))}
           </p>
-        </div>
-
-        {/* Smaller Centered Allergen Micro-Copy */}
-        <div className="mt-8 space-y-1 text-xs sm:text-[13px] leading-relaxed text-[#6E4F49]">
-          <p>{flavour.allergenMain}</p>
-          <p>{flavour.allergenTraces}</p>
+          <p>
+            {flavour.secondaryStory.split(" ").map((word, wIdx) => (
+              <React.Fragment key={wIdx}>
+                {wIdx > 0 && " "}
+                <span className="story-word inline-block">{word}</span>
+              </React.Fragment>
+            ))}
+          </p>
         </div>
 
         {/* Second Centered Diamond Divider */}
@@ -268,75 +288,133 @@ export default function FlavourDetail({ flavour }: Props) {
       </section>
 
       {/* =====================================================================
-          3-COLUMN HAIRLINE SPEC GRID (SERVING NOTES | AVAILABLE SIZES | FRESHNESS)
+          OPEN EDITORIAL BOBA CUP SIZE SHOWCASE (300ml & 400ml — NO BOX, NO PRICES)
           ===================================================================== */}
-      <section className="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 pb-40 sm:pb-52">
-        <div className="border-t border-[#4E2F2A]/18 pt-8 grid grid-cols-1 md:grid-cols-12 gap-y-10 md:gap-y-0 md:divide-x md:divide-[#4E2F2A]/14">
-          {/* Column 1: Serving Notes (echoing "CONSIGLI UTILI") */}
-          <div className="md:col-span-6 md:pr-10">
-            <h2
-              className="text-[11px] font-bold uppercase tracking-[0.2em] mb-3.5"
-              style={{ color: flavour.accentColor }}
-            >
-              Serving Notes
-            </h2>
-            <p className="text-sm sm:text-[15px] leading-[1.7] text-[#4E2F2A]">
-              {flavour.servingParagraph}
-            </p>
-          </div>
-
-          {/* Column 2: Available Sizes with Circular Badges (echoing "PESI DISPONIBILI") */}
-          <div className="md:col-span-3 md:px-8">
-            <h2
-              className="text-[11px] font-bold uppercase tracking-[0.2em] mb-4"
-              style={{ color: flavour.accentColor }}
-            >
-              Available Sizes
-            </h2>
-            <div className="flex items-center gap-3 flex-wrap">
-              {flavour.sizes.map((size, idx) => {
-                const active = idx === selectedSizeIdx;
-                return (
-                  <button
-                    key={size.label}
-                    type="button"
-                    onClick={() => setSelectedSizeIdx(idx)}
-                    aria-pressed={active}
-                    className={`w-13 h-13 rounded-full border text-[12px] font-semibold transition-all duration-300 cursor-pointer flex items-center justify-center ${active
-                      ? "text-[#FAF4EC] shadow-sm scale-105"
-                      : "border-[#4E2F2A]/22 text-[#4E2F2A] hover:border-[#4E2F2A]/55"
-                      }`}
-                    style={
-                      active
-                        ? { backgroundColor: flavour.domeColor, borderColor: flavour.domeColor }
-                        : undefined
-                    }
-                  >
-                    {size.shortLabel}
-                  </button>
-                );
-              })}
+          <section className="relative z-10 w-full px-6 sm:px-10 pb-40 sm:pb-52 flex flex-col items-center text-center">
+            {/* Hairline flanked section label */}
+            <div className="flex items-center justify-center gap-4 mb-10">
+              <span
+                className="block w-10 sm:w-16 h-px opacity-30"
+                style={{ backgroundColor: flavour.domeColor }}
+              />
+              <h2
+                className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.28em]"
+                style={{ color: flavour.accentColor }}
+              >
+                Available Sizes
+              </h2>
+              <span
+                className="block w-10 sm:w-16 h-px opacity-30"
+                style={{ backgroundColor: flavour.domeColor }}
+              />
             </div>
-            <p className="mt-4 text-xs text-[#6E4F49]">
-              <strong className="font-bold text-[#3A1E1A]">{selectedSize.price}</strong> ·{" "}
-              {selectedSize.note}
-            </p>
-          </div>
 
-          {/* Column 3: Freshness (echoing "CONSERVAZIONE") */}
-          <div className="md:col-span-3 md:pl-8">
-            <h2
-              className="text-[11px] font-bold uppercase tracking-[0.2em] mb-3.5"
-              style={{ color: flavour.accentColor }}
-            >
-              Freshness
-            </h2>
-            <p className="text-sm sm:text-[15px] leading-[1.65] text-[#4E2F2A]">
-              {flavour.freshnessNote}
-            </p>
-          </div>
+        {/* Proportional side-by-side boba cups resting on a shared baseline */}
+        <div className="flex items-end justify-center gap-12 sm:gap-20">
+          {(
+            [
+              { value: "300ml", label: "Mini Boo", svgH: "h-16 sm:h-20", scaleCup: "w-12 sm:w-14" },
+              { value: "400ml", label: "Classic Boo", svgH: "h-22 sm:h-27", scaleCup: "w-15 sm:w-18" },
+            ] as const
+          ).map((size) => {
+            const active = selectedSize === size.value;
+            return (
+              <button
+                key={size.value}
+                type="button"
+                onClick={() => setSelectedSize(size.value)}
+                aria-pressed={active}
+                className="group flex flex-col items-center cursor-pointer focus:outline-none"
+              >
+                {/* Proportional Boba Cup Line-Art Illustration */}
+                <div
+                  className={`relative ${size.scaleCup} ${size.svgH} flex items-end justify-center transition-transform duration-400 ease-out ${
+                    active ? "-translate-y-1.5 scale-105" : "opacity-75 group-hover:opacity-100 group-hover:-translate-y-1"
+                  }`}
+                >
+                  <svg
+                    viewBox="0 0 80 120"
+                    fill="none"
+                    className="w-full h-full overflow-visible"
+                    aria-hidden="true"
+                  >
+                    {/* Angled wide boba straw */ }
+                <path
+                  d="M46 6 L53 2 L43 44 L36 44 Z"
+                  fill={active ? flavour.domeColor : "transparent"}
+                  stroke={flavour.domeColor}
+                  strokeWidth="2.6"
+                  strokeLinejoin="round"
+                />
+                {/* Drink liquid fill inside cup */ }
+                <path
+                  d="M17 47 H63 L57 109 C56.6 112.5 53.8 115 50.2 115 H29.8 C26.2 115 23.4 112.5 23 109 L17 47 Z"
+                  fill={flavour.drinkColor}
+                  fillOpacity={active ? 0.88 : 0.28}
+                  className="transition-all duration-400"
+                />
+                {/* Dome lid */ }
+                <path
+                  d="M16 36 C16 23 64 23 64 36"
+                  stroke={flavour.domeColor}
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                />
+                {/* Rim lip */ }
+                <rect
+                  x="11"
+                  y="36"
+                  width="58"
+                  height="7"
+                  rx="3.5"
+                  fill={active ? flavour.domeColor : "rgba(255,255,255,0.5)"}
+                  stroke={flavour.domeColor}
+                  strokeWidth="2.6"
+                />
+                {/* Tapered cup body */ }
+                <path
+                  d="M15 43 L22 109 C22.5 113 25.8 116 29.8 116 H50.2 C54.2 116 57.5 113 58 109 L65 43"
+                  stroke={flavour.domeColor}
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Cute boba pearls at the bottom */ }
+                    <circle cx="30" cy="107" r="4" fill={flavour.domeColor} />
+                    <circle cx="40" cy="109" r="4.2" fill={flavour.domeColor} />
+                    <circle cx="50" cy="107" r="4" fill={flavour.domeColor} />
+                    <circle cx="35" cy="99" r="3.6" fill={flavour.domeColor} opacity="0.85" />
+                    <circle cx="46" cy="99" r="3.6" fill={flavour.domeColor} opacity="0.85" />
+                  </svg>
         </div>
-      </section>
+
+        {/* Pedestal dot + hairline */}
+        <span
+          className={`mt-3 h-[2.5px] rounded-full transition-all duration-300 ${active ? "w-14 opacity-100" : "w-7 opacity-30 group-hover:w-10 group-hover:opacity-60"
+            }`}
+          style={{ backgroundColor: flavour.domeColor }}
+        />
+
+        {/* Volume in Bherisi */}
+        <span
+          style={{
+            fontFamily: "var(--font-bherisi), sans-serif",
+            color: active ? flavour.domeColor : "#4E2F2A",
+          }}
+          className="font-bherisi text-2xl sm:text-3xl leading-none mt-3 tracking-wide transition-colors"
+        >
+          {size.value}
+        </span>
+
+        {/* Size nickname */}
+        <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-semibold text-[#6E4F49] mt-1.5">
+          {size.label}
+        </span>
+      </button>
+      );
+          })}
     </div>
+      </section >
+    </div >
   );
 }
