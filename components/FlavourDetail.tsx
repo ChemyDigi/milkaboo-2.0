@@ -53,14 +53,13 @@ export default function FlavourDetail({ flavour }: Props) {
       }
 
       if (reduce) {
-        gsap.set([".detail-title-line", ".detail-flank-left", ".detail-flank-right"], {
-          autoAlpha: 1,
-          y: 0,
-          x: 0,
-        });
-        gsap.set(cupMotion, { yPercent: 0, scale: 0.92, rotate: 12 });
-        return;
-      }
+          gsap.set(".detail-title-line", {
+            autoAlpha: 1,
+            y: 0,
+          });
+          gsap.set(cupMotion, { yPercent: 0, scale: 0.92, rotate: 12 });
+          return;
+        }
 
       // -----------------------------------------------------------------------
       // 1. INITIAL STATE = IMAGE 1 (Agrumea landing frame)
@@ -68,76 +67,63 @@ export default function FlavourDetail({ flavour }: Props) {
       //    - Giant upright Milka Boo cup rising from bottom-center right beneath title
       // -----------------------------------------------------------------------
       gsap.set(cupMotion, {
-        yPercent: 18,
-        scale: 1.32,
-        rotate: -7, // counteracts cup PNG's slight natural right lean -> stands dead-straight upright!
-        transformOrigin: "50% 50%",
-        force3D: true,
-      });
+          yPercent: 18,
+          scale: 1.32,
+          rotate: -7, // counteracts cup PNG's slight natural right lean -> stands dead-straight upright!
+          transformOrigin: "50% 50%",
+          force3D: true,
+        });
 
-      // Animate the title & flanking labels cleanly while the shared cup lands
-      const introTl = gsap.timeline({ defaults: { ease: "power3.out", force3D: true } });
-      introTl
-        .fromTo(
+        // Animate the title cleanly while the shared cup lands
+        const introTl = gsap.timeline({ defaults: { ease: "power3.out", force3D: true } });
+        introTl.fromTo(
           ".detail-title-line",
           { y: 24, autoAlpha: 0 },
           { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.08 },
           0.1,
-        )
-        .fromTo(
-          ".detail-flank-left",
-          { x: 20, autoAlpha: 0 },
-          { x: 0, autoAlpha: 1, duration: 0.6 },
-          0.18,
-        )
-        .fromTo(
-          ".detail-flank-right",
-          { x: -20, autoAlpha: 0 },
-          { x: 0, autoAlpha: 1, duration: 0.6 },
-          0.18,
         );
 
-      // -----------------------------------------------------------------------
-      // 2. PINNED SCROLL CHOREOGRAPHY: IMAGE 1  --->  IMAGE 2
-      // -----------------------------------------------------------------------
-      const scrollTl = gsap.timeline({
-        defaults: { ease: "none", force3D: true },
-      });
+        // -----------------------------------------------------------------------
+        // 2. PINNED SCROLL CHOREOGRAPHY: IMAGE 1  --->  IMAGE 2
+        // -----------------------------------------------------------------------
+        const scrollTl = gsap.timeline({
+          defaults: { ease: "none", force3D: true },
+        });
 
-      scrollTl
-        .to(
-          cupMotion,
-          {
-            yPercent: 0,
-            scale: 0.95,
-            rotate: 14, // tilted clockwise across the 2-line title, matching Agrumea Image 2
-            duration: 1,
-          },
-          0,
-        )
-        .to(
-          titleWrap,
-          {
-            y: "15svh",
-            duration: 1,
-          },
-          0,
-        );
+        scrollTl
+          .to(
+            cupMotion,
+            {
+              yPercent: 0,
+              scale: 0.95,
+              rotate: 14, // tilted clockwise across the 2-line title, matching Agrumea Image 2
+              duration: 1,
+            },
+            0,
+          )
+          .to(
+            titleWrap,
+            {
+              y: "15svh",
+              duration: 1,
+            },
+            0,
+          );
 
-      ScrollTrigger.create({
-        animation: scrollTl,
-        trigger: heroPin,
-        start: "top top",
-        end: "+=115%",
-        pin: true,
-        // Lenis already smooths scroll globally — scrub: true eliminates double-smoothing lag!
-        scrub: true,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-      });
-      ScrollTrigger.refresh();
-    },
-    { scope: rootRef, dependencies: [flavour.slug] },
+        ScrollTrigger.create({
+          animation: scrollTl,
+          trigger: heroPin,
+          start: "top top",
+          end: "+=115%",
+          pin: true,
+          // Lenis already smooths scroll globally — scrub: true eliminates double-smoothing lag!
+          scrub: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        });
+        ScrollTrigger.refresh();
+      },
+      { scope: rootRef, dependencies: [flavour.slug] },
   );
 
   return (
@@ -209,21 +195,6 @@ export default function FlavourDetail({ flavour }: Props) {
           </h1>
         </div>
 
-        {/* Left Flanking Category Label (anchored cleanly like "Savoury") */}
-        <div className="detail-flank-left pointer-events-none hidden md:block absolute left-10 lg:left-16 bottom-[18svh] z-20 text-left">
-          <p className="text-base lg:text-lg font-normal text-[#5A3934] tracking-[0.01em]">
-            {flavour.category}
-          </p>
-        </div>
-
-        {/* Right Flanking Origin Label (anchored cleanly like "Made in Sicily - Italy") */}
-        <div className="detail-flank-right pointer-events-none hidden md:block absolute right-10 lg:right-16 bottom-[17svh] z-20 text-right">
-          <p className="text-base lg:text-lg font-normal text-[#5A3934] leading-snug tracking-[0.01em]">
-            <span className="block">{flavour.originPlace[0]}</span>
-            <span className="block">{flavour.originPlace[1]}</span>
-          </p>
-        </div>
-
         {/* Centered Cup Container with Shared-Element ViewTransition (z-30 sits IN FRONT of 2-line title!) */}
         <div
           ref={cupStageRef}
@@ -257,14 +228,6 @@ export default function FlavourDetail({ flavour }: Props) {
           CENTERED STORY, INGREDIENTS & ALLERGENS (EXACT AGRUMEA EDITORIAL BLOCK)
           ===================================================================== */}
       <section className="relative z-10 max-w-3xl mx-auto px-6 sm:px-10 pt-10 sm:pt-14 pb-12 sm:pb-16 text-center">
-        {/* Mobile Flanking Meta Row */}
-        <div className="flex md:hidden items-center justify-between w-full max-w-sm mx-auto mb-8 text-xs text-[#6B4A44] tracking-wide">
-          <span>{flavour.category}</span>
-          <span>
-            {flavour.originPlace[0]} · {flavour.originPlace[1]}
-          </span>
-        </div>
-
         {/* Centered Diamond Divider */}
         <div className="flex justify-center mb-8 sm:mb-10" aria-hidden="true">
           <span
