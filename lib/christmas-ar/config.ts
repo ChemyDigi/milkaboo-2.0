@@ -5,10 +5,11 @@ export const AR = {
 
   card: {
     /**
-     * height / width of the card the scene's layout was drawn for. The real card's proportions are
-     * measured by the tracker, and the layout is stretched to fit, so this never needs to match the print.
+     * height / width of the bottom half of the folded card (768×512 = 2:3 landscape). The real
+     * surface's proportions are measured by the tracker and the layout stretches to fit, so any
+     * white card or sheet of paper works for testing.
      */
-    aspect: 0.75,
+    aspect: 0.67,
   },
 
   /**
@@ -22,10 +23,14 @@ export const AR = {
   searchSize: 480,
 
   /**
-   * The 3D models, slimmed down for phones from the Sketchfab originals credited below. Each file
-   * holds several named pieces; lib/christmas-ar/scene.ts says which piece stands where.
+   * The 3D models, slimmed down for phones. Each file holds named pieces; lib/christmas-ar/scene.ts
+   * places them across the snowy diorama floor.
    */
-  models: ["/christmas/models/christmas-pack.glb", "/christmas/models/boba-cups.glb"],
+  models: [
+    "/christmas/models/christmas-pack.glb",
+    "/christmas/models/boba-cups.glb",
+    "/christmas/models/milkaboo-cow.glb",
+  ],
 
   /**
    * Santa and the elf again, each with a small skeleton and a looping "Wave" clip. Same mesh, size

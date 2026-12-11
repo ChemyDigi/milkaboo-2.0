@@ -22,6 +22,9 @@ const subscribePhone = (onChange: () => void) => {
 const isPhone = () => window.matchMedia(PHONE_QUERY).matches;
 /* unknown on the server: render neither version until the browser can say */
 const isPhoneOnServer = () => null;
+const subscribeNoop = () => () => {};
+const isPreview = () => new URLSearchParams(window.location.search).has("preview");
+const isPreviewOnServer = () => false;
 
 function explain(error: unknown): { title: string; detail: string } {
   const name = error instanceof DOMException || error instanceof Error ? error.name : "";
@@ -48,6 +51,7 @@ function explain(error: unknown): { title: string; detail: string } {
 /** The Christmas card experience: a greeting, then the camera with the scene growing out of the card's edges. */
 export default function ChristmasExperience() {
   const phone = useSyncExternalStore(subscribePhone, isPhone, isPhoneOnServer);
+  const preview = useSyncExternalStore(subscribeNoop, isPreview, isPreviewOnServer);
   const [phase, setPhase] = useState<Phase>({ name: "intro" });
   const [tracking, setTracking] = useState<TrackingState>("searching");
   const [debug, setDebug] = useState(false);
@@ -56,10 +60,30 @@ export default function ChristmasExperience() {
 
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const previewCanvas = useRef<HTMLCanvasElement>(null);
   const debugCanvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<ArEngine | null>(null);
   /* bumps on every start and stop, so a start that finishes late can tell it has been overtaken */
   const run = useRef(0);
+
+  useEffect(() => {
+    if (!preview || !previewCanvas.current) return;
+    const canvasEl = previewCanvas.current;
+    let cancelled = false;
+    let handle: { dispose(): void } | null = null;
+    import("@/lib/christmas-ar/preview")
+      .then(({ mountChristmasPreview }) => (cancelled ? null : mountChristmasPreview(canvasEl)))
+      .then((mounted) => {
+        if (!mounted) return;
+        if (cancelled) mounted.dispose();
+        else handle = mounted;
+      })
+      .catch((err) => console.error("Christmas preview failed:", err));
+    return () => {
+      cancelled = true;
+      handle?.dispose();
+    };
+  }, [preview]);
 
   const stop = useCallback(() => {
     run.current++;
@@ -113,6 +137,19 @@ export default function ChristmasExperience() {
   }, [stop]);
 
   useEffect(() => stop, [stop]);
+
+  if (preview) {
+    return (
+      <div className="xmas" data-phase="live">
+        <canvas ref={previewCanvas} className="xmas__canvas" aria-label="3D Christmas card preview" />
+        <div className="xmas__hud">
+          <p className="xmas__hint" role="status">
+            3D Scene Preview · Drag to rotate · Scroll to zoom
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (phone === null) return <div className="xmas" />;
 
