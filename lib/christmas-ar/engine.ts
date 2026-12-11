@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { AR } from "./config";
-import { CardDetector, type CardCorners, type CardLightSample } from "./cardTracker";
+import { CardDetector, type CardAnchors, type CardCorners, type CardLightSample } from "./cardTracker";
 import { createChristmasScene, type ChristmasScene } from "./scene";
 
 export type TrackingState = "searching" | "tracking";
@@ -64,8 +64,9 @@ export class ArEngine {
   private aspect = 0.71;
   private aspectSamples = 0;
   private lastCorners: CardCorners | null = null;
+  private lastAnchors: CardAnchors | null = null;
   private lastSeen = -Infinity;
-  private lastMode: "tracked" | "detected" | "none" = "none";
+  private lastMode: "tracked" | "detected" | "imagined" | "none" = "none";
   private lastReproj = 0;
   private placed = false;
   private presence = 0;
@@ -395,6 +396,7 @@ export class ArEngine {
 
     const { pose, light } = found;
     this.lastCorners = found.corners;
+    this.lastAnchors = found.anchors;
     this.lastSeen = now;
     this.lastMode = found.mode;
     this.lastReproj = pose.reprojError;
@@ -463,21 +465,41 @@ export class ArEngine {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const corners = this.lastCorners;
+    const anchors = this.lastAnchors;
     if (corners && seen) {
       const s = this.coverScale(), { k } = this.searchSize();
-      const color = this.lastMode === "tracked" ? "#39ff88" : "#ffe066";
+      const strokeColor =
+        this.lastMode === "tracked" ? "#39ff88" : this.lastMode === "imagined" ? "#47e6ff" : "#ffe066";
       ctx.beginPath();
-      corners.forEach((c, i) => {
-        const x = ((c.x + 0.5) / k - video.videoWidth / 2) * s + w / 2;
-        const y = ((c.y + 0.5) / k - video.videoHeight / 2) * s + h / 2;
-        ctx.lineTo(x, y);
-        ctx.fillStyle = color;
-        ctx.fillText(["TL", "TR", "BR", "BL"][i], x + 6, y - 6);
+      const screenPts = corners.map((c) => ({
+        x: ((c.x + 0.5) / k - video.videoWidth / 2) * s + w / 2,
+        y: ((c.y + 0.5) / k - video.videoHeight / 2) * s + h / 2,
+      }));
+      screenPts.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
       });
       ctx.closePath();
-      ctx.strokeStyle = color;
+      ctx.strokeStyle = strokeColor;
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      /* draw all 4 explicit corner anchor points (green = locked, cyan = imagined card space) */
+      screenPts.forEach((p, i) => {
+        const a = anchors?.[i];
+        const aColor = a?.status === "imagined" ? "#47e6ff" : "#39ff88";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+        ctx.strokeStyle = aColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = aColor;
+        ctx.fill();
+        ctx.fillStyle = aColor;
+        ctx.fillText(`${["TL", "TR", "BR", "BL"][i]}${a?.status === "imagined" ? "*" : ""}`, p.x + 9, p.y - 6);
+      });
     }
     const lines = [
       seen ? `TRACKING (${this.lastMode})` : "searching",

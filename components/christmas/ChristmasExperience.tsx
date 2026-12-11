@@ -139,9 +139,14 @@ export default function ChristmasExperience() {
 
       {live && (
         <div className="xmas__hud">
-          <div className="xmas__reticle" aria-hidden="true" />
+          <div className="xmas__reticle" aria-hidden="true">
+            <span className="xmas__anchor xmas__anchor--tl" />
+            <span className="xmas__anchor xmas__anchor--tr" />
+            <span className="xmas__anchor xmas__anchor--br" />
+            <span className="xmas__anchor xmas__anchor--bl" />
+          </div>
           {tracking === "searching" ? (
-            <p className="xmas__hint" role="status">Point your camera at {AR.markerName}</p>
+            <p className="xmas__hint" role="status">Align all 4 corners of {AR.markerName}</p>
           ) : (
             finds === 1 && (
               <p className="xmas__hint xmas__hint--greeting" role="status">

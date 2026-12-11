@@ -340,6 +340,11 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     };
   });
 
+  /* ---------- 4 corner anchor markers (shimmer briefly on lock-in to reveal the imagined card space) ---------- */
+  const cornerAnchors = createCornerAnchorMarkers();
+  table.add(cornerAnchors.group);
+  disposables.push(cornerAnchors);
+
   /* ---------- glowing 3D multi-coloured fairy-light halos & tree star glints ---------- */
   const fairyLights = createFairyLights();
   table.add(fairyLights.points);
@@ -528,6 +533,9 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     bulbGlow.emissiveIntensity = t < SPARK_TRAVEL ? 0.6 : 1.55 + 0.65 * Math.sin(time * 3.4);
     starGlow.emissiveIntensity = 0.75 + 0.35 * Math.sin(time * 4.2);
 
+    /* 4 corner anchor brackets shimmer crisply on lock-in, then fade seamlessly into the diorama */
+    cornerAnchors.update(time, t, fit);
+
     /* update glowing multi-coloured 3D fairy-light halos */
     fairyLights.update(time, t, fit, worldScale.x);
 
@@ -605,6 +613,99 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     update,
     dispose() {
       for (const d of new Set(disposables)) d.dispose();
+    },
+  };
+}
+
+/* ---------- 4 corner anchor markers (locks visually onto the 4 card corners & imagined card plane) ---------- */
+
+type CornerAnchorMarkers = {
+  group: THREE.Group;
+  update(time: number, revealTime: number, fit: number): void;
+  dispose(): void;
+};
+
+function createCornerAnchorMarkers(): CornerAnchorMarkers {
+  const group = new THREE.Group();
+  const arm = 0.085;
+  const thick = 0.011;
+  const cornerSigns: [number, number][] = [
+    [-1, -1], /* TL */
+    [1, -1],  /* TR */
+    [1, 1],   /* BR */
+    [-1, 1],  /* BL */
+  ];
+
+  const barGeo = new THREE.PlaneGeometry(1, 1);
+  const dotGeo = new THREE.CircleGeometry(0.014, 16);
+  const bracketMat = new THREE.MeshBasicMaterial({
+    color: "#ffe27a",
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const dotMat = new THREE.MeshBasicMaterial({
+    color: "#ff85c8",
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+
+  const corners = cornerSigns.map(([sx, sz]) => {
+    const c = new THREE.Group();
+    /* horizontal arm running inward from corner */
+    const hBar = new THREE.Mesh(barGeo, bracketMat);
+    hBar.rotation.x = -Math.PI / 2;
+    hBar.scale.set(arm, thick, 1);
+    hBar.position.set(-sx * (arm * 0.5), 0.004, 0);
+    c.add(hBar);
+
+    /* vertical arm running inward from corner */
+    const vBar = new THREE.Mesh(barGeo, bracketMat);
+    vBar.rotation.x = -Math.PI / 2;
+    vBar.scale.set(thick, arm, 1);
+    vBar.position.set(0, 0.004, -sz * (arm * 0.5));
+    c.add(vBar);
+
+    /* anchor point node right at the corner intersection */
+    const node = new THREE.Mesh(dotGeo, dotMat);
+    node.rotation.x = -Math.PI / 2;
+    node.position.set(0, 0.0045, 0);
+    c.add(node);
+
+    c.renderOrder = 2;
+    group.add(c);
+    return { c, sx, sz };
+  });
+
+  return {
+    group,
+    update(time, revealTime, fit) {
+      /* bright crisp lock-in flash during the first ~1.3s, fading smoothly as border models pop up */
+      const fadeIn = clamp01(revealTime / 0.22);
+      const fadeOut = 1 - clamp01((revealTime - 0.75) / 0.85);
+      const vis = fadeIn * fadeOut;
+      group.visible = vis > 0.005;
+      if (!group.visible) return;
+
+      const pulse = 0.85 + 0.15 * Math.sin(time * 9);
+      const snap = 1 + (1 - fadeIn) * 0.08;
+      bracketMat.opacity = vis * 0.9 * pulse;
+      dotMat.opacity = vis * 0.95;
+
+      for (const { c, sx, sz } of corners) {
+        c.position.set(sx * HX * snap, 0, sz * HZ * fit * snap);
+      }
+    },
+    dispose() {
+      barGeo.dispose();
+      dotGeo.dispose();
+      bracketMat.dispose();
+      dotMat.dispose();
     },
   };
 }

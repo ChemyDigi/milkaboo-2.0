@@ -97,24 +97,47 @@
 /* ---------- on top of the camera ---------- */
 .xmas__hud { position: absolute; inset: 0; pointer-events: none; }
 
-/* a ring to aim with while searching; it steps aside once the scene is standing */
+/* 4-corner card framing reticle while searching; steps aside once the 4 anchors lock onto the card */
 .xmas__reticle {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 34vmin;
-  height: 34vmin;
+  width: min(74vw, 21rem);
+  aspect-ratio: 4 / 3;
   translate: -50% -50%;
-  border: 3px solid rgb(255 255 255 / 0.9);
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(36 26 51 / 0.25), inset 0 0 0 1px rgb(36 26 51 / 0.25);
-  animation: xmas-pulse 1.6s var(--ease-in-out) infinite alternate;
-  transition: opacity var(--t-ui) ease;
+  animation: xmas-pulse 1.8s var(--ease-in-out) infinite alternate;
+  transition: opacity var(--t-ui) ease, transform var(--t-ui) ease;
 }
-.xmas[data-tracking="tracking"] .xmas__reticle { opacity: 0; }
+.xmas__anchor {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-color: rgb(255 255 255 / 0.92);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 2px 6px rgb(36 26 51 / 0.45));
+}
+.xmas__anchor::after {
+  content: "";
+  position: absolute;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgb(255 124 190 / 0.85);
+}
+.xmas__anchor--tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 0.55rem; }
+.xmas__anchor--tl::after { top: -0.24rem; left: -0.24rem; }
+.xmas__anchor--tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 0.55rem; }
+.xmas__anchor--tr::after { top: -0.24rem; right: -0.24rem; }
+.xmas__anchor--br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 0.55rem; }
+.xmas__anchor--br::after { bottom: -0.24rem; right: -0.24rem; }
+.xmas__anchor--bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 0.55rem; }
+.xmas__anchor--bl::after { bottom: -0.24rem; left: -0.24rem; }
+.xmas[data-tracking="tracking"] .xmas__reticle { opacity: 0; transform: scale(1.06); }
 @keyframes xmas-pulse {
-  from { scale: 0.92; }
-  to { scale: 1.06; }
+  from { scale: 0.96; }
+  to { scale: 1.03; }
 }
 
 .xmas__hint {
