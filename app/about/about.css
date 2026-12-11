@@ -488,19 +488,19 @@
   position: relative;
   background: linear-gradient(180deg,
       #ffffff 0%,
-      #f7f1fd 20%,
-      #f3ebfc 52%,
-      #efe5fa 80%,
-      #ede3f8 100%);
+      #f1f8ff 22%,
+      #e8f3ff 54%,
+      #e2efff 82%,
+      #dfeeff 100%);
   overflow: hidden;
   padding-top: clamp(1.75rem, 3vw, 2.5rem);
-  padding-bottom: 0.75rem;
+  padding-bottom: clamp(2rem, 3.5vw, 3rem);
 }
 
 .about-page .about-footer-wrap {
   position: relative;
   padding-top: 0;
-  background-color: #ede3f8;
+  background-color: #dfeeff;
   background-image: url("/images/about/footer-bg.jpg");
   background-size: cover;
   background-position: center 45%;
@@ -512,11 +512,12 @@
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: 24%;
+  height: 46%;
   background: linear-gradient(
     180deg,
-    #ede3f8 0%,
-    rgba(237, 227, 248, 0.5) 38%,
+    #dfeeff 0%,
+    rgba(223, 238, 255, 0.85) 28%,
+    rgba(223, 238, 255, 0.35) 62%,
     transparent 100%
   );
   pointer-events: none;
