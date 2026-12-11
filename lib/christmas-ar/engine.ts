@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { AR } from "./config";
-import { CardDetector, type CardCorners } from "./cardTracker";
+import { CardDetector, type CardCorners, type CardLightSample } from "./cardTracker";
 import { createChristmasScene, type ChristmasScene } from "./scene";
 
 export type TrackingState = "searching" | "tracking";
@@ -8,7 +8,7 @@ export type TrackingState = "searching" | "tracking";
 export type ArEngineOptions = {
   /** already playing the camera stream */
   video: HTMLVideoElement;
-  /** transparent canvas laid exactly over the video */
+  /** full-viewport WebGL canvas laid over the video */
   canvas: HTMLCanvasElement;
   onTracking: (state: TrackingState) => void;
   /** optional canvas, same box as the video, to outline what the tracker sees */
@@ -16,29 +16,62 @@ export type ArEngineOptions = {
 };
 
 /**
- * Runs the experience: reads camera frames, finds the card's edges, and draws the scene around it.
- * Create it once the camera is playing; call dispose() when leaving.
+ * Runs the AR experience:
+ * - Tracks the printed card via temporal sub-pixel edge tracking + 6-DoF PnP refinement
+ * - Stabilizes pose with an adaptive One-Euro filter (zero jitter when still, tight lock in motion)
+ * - Renders the live camera feed with a GPU 2-pass shallow depth-of-field blur outside the tracked
+ *   card so focus stays tightly on the card with a seamless feathered transition
+ * - Composites the lit, shadow-casting 3D Christmas scene & foreground snowfall cleanly on top
  */
 export class ArEngine {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly stage = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(50, 1, 0.02, 100);
-  /** the card: origin at its centre, x to its right, y towards its top edge, z out of its face, 1 unit = its width */
+  /** card local frame: origin at centre, x right, y towards top edge, z out of face, 1 unit = width */
   private readonly anchor = new THREE.Group();
+
+  /* camera-feed background blur & card-focus compositing pipeline */
+  private readonly videoTexture: THREE.VideoTexture;
+  private readonly quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private readonly quadGeo = new THREE.PlaneGeometry(2, 2);
+  private readonly blurSceneH = new THREE.Scene();
+  private readonly blurSceneV = new THREE.Scene();
+  private readonly bgScene = new THREE.Scene();
+  private readonly blurMatH: THREE.ShaderMaterial;
+  private readonly blurMatV: THREE.ShaderMaterial;
+  private readonly bgMat: THREE.ShaderMaterial;
+  private blurTargetA: THREE.WebGLRenderTarget;
+  private blurTargetB: THREE.WebGLRenderTarget;
+  private envMap: THREE.Texture;
+
+  /* ambient foreground screen-space snow (bridges the blurred room and the 3D card diorama) */
+  private readonly fgSnow: ForegroundSnow;
 
   private readonly detector = new CardDetector();
   private readonly searchCanvas = document.createElement("canvas");
   private readonly searchCtx: CanvasRenderingContext2D;
 
+  /* pose filtering state (One-Euro filter) */
   private readonly targetPosition = new THREE.Vector3();
   private readonly targetRotation = new THREE.Quaternion();
-  /** the card's height / width, settled from many frames */
-  private aspect = 0.7;
+  private readonly prevRawPos = new THREE.Vector3();
+  private readonly prevRawRot = new THREE.Quaternion();
+  private readonly posVel = new THREE.Vector3();
+  private rotSpeed = 0;
+  private hasFilterPrev = false;
+
+  /** card height / width, settled across frames */
+  private aspect = 0.71;
+  private aspectSamples = 0;
   private lastCorners: CardCorners | null = null;
   private lastSeen = -Infinity;
+  private lastMode: "tracked" | "detected" | "none" = "none";
+  private lastReproj = 0;
   private placed = false;
   private presence = 0;
+  private focusBlur = 0;
   private state: TrackingState = "searching";
+  private readonly ambientLight: CardLightSample = { r: 0.85, g: 0.84, b: 0.82, luma: 0.84 };
 
   private raf = 0;
   private clock = 0;
@@ -49,12 +82,88 @@ export class ArEngine {
   private disposed = false;
 
   private constructor(private readonly options: ArEngineOptions, private readonly content: ChristmasScene) {
-    this.renderer = new THREE.WebGLRenderer({ canvas: options.canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: options.canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
     this.renderer.setClearColor(0x000000, 0);
+    this.renderer.autoClear = false;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    /* procedural warm festive studio environment map for glossy, vibrant PBR reflections */
+    this.envMap = createFestiveEnvMap(this.renderer);
+    this.stage.environment = this.envMap;
+
     this.searchCtx = this.searchCanvas.getContext("2d", { willReadFrequently: true })!;
     this.anchor.add(content.root);
     this.anchor.visible = false;
     this.stage.add(this.anchor);
+
+    /* video texture: raw sRGB passthrough (no tone-mapping distortion on real camera feed) */
+    this.videoTexture = new THREE.VideoTexture(options.video);
+    this.videoTexture.minFilter = THREE.LinearFilter;
+    this.videoTexture.magFilter = THREE.LinearFilter;
+    this.videoTexture.generateMipmaps = false;
+    this.videoTexture.colorSpace = THREE.NoColorSpace;
+
+    this.blurTargetA = createBlurTarget(256, 256);
+    this.blurTargetB = createBlurTarget(256, 256);
+
+    /* Pass 1: horizontal Gaussian blur (maps screen UV to object-fit: cover video UV) */
+    this.blurMatH = new THREE.ShaderMaterial({
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        uTex: { value: this.videoTexture },
+        uCoverScale: { value: new THREE.Vector2(1, 1) },
+        uStep: { value: new THREE.Vector2(1 / 256, 0) },
+      },
+      vertexShader: QUAD_VERT,
+      fragmentShader: BLUR_H_FRAG,
+    });
+    this.blurSceneH.add(new THREE.Mesh(this.quadGeo, this.blurMatH));
+
+    /* Pass 2: vertical Gaussian blur */
+    this.blurMatV = new THREE.ShaderMaterial({
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        uTex: { value: this.blurTargetA.texture },
+        uStep: { value: new THREE.Vector2(0, 1 / 256) },
+      },
+      vertexShader: QUAD_VERT,
+      fragmentShader: BLUR_V_FRAG,
+    });
+    this.blurSceneV.add(new THREE.Mesh(this.quadGeo, this.blurMatV));
+
+    /* Pass 3: focus-masked camera composite (sharp card + softly blurred, slightly dimmed room) */
+    this.bgMat = new THREE.ShaderMaterial({
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        uSharp: { value: this.videoTexture },
+        uBlurred: { value: this.blurTargetB.texture },
+        uCoverScale: { value: new THREE.Vector2(1, 1) },
+        uAspect: { value: 1 },
+        uFocus: { value: 0 },
+        uTime: { value: 0 },
+        uC0: { value: new THREE.Vector2(0.25, 0.75) },
+        uC1: { value: new THREE.Vector2(0.75, 0.75) },
+        uC2: { value: new THREE.Vector2(0.75, 0.25) },
+        uC3: { value: new THREE.Vector2(0.25, 0.25) },
+      },
+      vertexShader: QUAD_VERT,
+      fragmentShader: BG_COMPOSITE_FRAG,
+    });
+    this.bgScene.add(new THREE.Mesh(this.quadGeo, this.bgMat));
+
+    this.fgSnow = createForegroundSnow();
   }
 
   static async create(options: ArEngineOptions): Promise<ArEngine> {
@@ -69,39 +178,64 @@ export class ArEngine {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.content.dispose();
+    this.fgSnow.dispose();
+    this.videoTexture.dispose();
+    this.quadGeo.dispose();
+    this.blurMatH.dispose();
+    this.blurMatV.dispose();
+    this.bgMat.dispose();
+    this.blurTargetA.dispose();
+    this.blurTargetB.dispose();
+    this.envMap.dispose();
     this.renderer.dispose();
   }
 
   private tick = (now: number) => {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.tick);
-    const dt = Math.min(0.1, (now - this.lastTick) / 1000);
+    const dt = Math.min(0.1, Math.max(0.001, (now - this.lastTick) / 1000));
     this.lastTick = now;
     this.clock += dt;
-    if (dt > 0) this.fps += (1 / dt - this.fps) * 0.05;
+    this.fps += (1 / dt - this.fps) * 0.05;
 
     const { video } = this.options;
     const ready = video.readyState >= 2 && video.videoWidth > 0;
     if (ready) this.fitToVideo();
 
-    /* look for the card only when the camera has delivered a new picture */
+    /* run tracker only when a fresh camera frame arrives */
     if (ready && video.currentTime !== this.lastVideoTime) {
       this.lastVideoTime = video.currentTime;
+      this.videoTexture.needsUpdate = true;
       const t0 = performance.now();
-      this.track(now);
+      this.track(now, dt);
       this.trackMs += (performance.now() - t0 - this.trackMs) * 0.1;
     }
 
-    const seen = now - this.lastSeen < AR.holdAfterLoss * 1000;
+    const sinceSeen = now - this.lastSeen;
+    const seen = sinceSeen < AR.holdAfterLoss * 1000;
+
     if (seen && this.placed) {
-      /* ease towards the newest measurement: frame-rate independent, and it hides sensor jitter */
-      this.anchor.position.lerp(this.targetPosition, 1 - Math.exp(-dt / AR.followPosition));
-      this.anchor.quaternion.slerp(this.targetRotation, 1 - Math.exp(-dt / AR.followRotation));
+      /* adaptive One-Euro smoothing: rock-solid when still, crisp & tight while moving */
+      const posCutoff = AR.filter.posMinCutoff + AR.filter.posBeta * this.posVel.length();
+      const rotCutoff = AR.filter.rotMinCutoff + AR.filter.rotBeta * this.rotSpeed;
+      const alphaPos = oneEuroAlpha(posCutoff, dt);
+      const alphaRot = oneEuroAlpha(rotCutoff, dt);
+      this.anchor.position.lerp(this.targetPosition, alphaPos);
+      this.anchor.quaternion.slerp(this.targetRotation, alphaRot);
     }
+
     this.presence = seen
       ? Math.min(1, this.presence + dt / this.content.revealSeconds)
-      : Math.max(0, this.presence - dt / 0.35);
-    if (this.presence === 0) this.placed = false;
+      : Math.max(0, this.presence - dt / 0.45);
+
+    /* smooth cinematic rack-focus blur ramp */
+    const focusTarget = seen ? Math.min(1, this.presence * 2.4) : 0;
+    this.focusBlur += (focusTarget - this.focusBlur) * (1 - Math.exp(-dt * 6.5));
+
+    if (this.presence === 0 && sinceSeen > 1200) {
+      this.placed = false;
+      this.hasFilterPrev = false;
+    }
     this.anchor.visible = this.presence > 0;
 
     const state: TrackingState = seen ? "tracking" : "searching";
@@ -110,10 +244,85 @@ export class ArEngine {
       this.options.onTracking(state);
     }
 
-    this.content.update(this.clock, dt, this.presence, this.aspect);
-    this.renderer.render(this.stage, this.camera);
+    this.content.update(this.clock, dt, this.presence, this.aspect, this.ambientLight);
+    this.anchor.updateMatrixWorld(true);
+
+    if (ready) {
+      this.renderFrame(dt);
+    } else {
+      this.renderer.setRenderTarget(null);
+      this.renderer.clear();
+    }
+
     if (this.options.debug) this.drawDebug(this.options.debug, seen);
   };
+
+  /** Renders background blur + focus composite, then 3D Christmas scene, then foreground snowfall. */
+  private renderFrame(dt: number) {
+    const { video, canvas } = this.options;
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (cw === 0 || ch === 0) return;
+
+    /* compute UV cover scale matching CSS object-fit: cover */
+    const videoAspect = video.videoWidth / video.videoHeight;
+    const canvasAspect = cw / ch;
+    let coverX = 1, coverY = 1;
+    if (videoAspect > canvasAspect) coverX = canvasAspect / videoAspect;
+    else coverY = videoAspect / canvasAspect;
+
+    this.blurMatH.uniforms.uCoverScale.value.set(coverX, coverY);
+    this.bgMat.uniforms.uCoverScale.value.set(coverX, coverY);
+    this.bgMat.uniforms.uAspect.value = canvasAspect;
+    this.bgMat.uniforms.uFocus.value = this.focusBlur;
+    this.bgMat.uniforms.uTime.value = this.clock;
+
+    /* project the smoothed 3D card corners to screen UV (0..1) so blur mask moves in exact lockstep with 3D */
+    if (this.placed) {
+      const halfH = this.aspect * 0.5;
+      projectCorner(this.anchor, this.camera, -0.5, halfH, this.bgMat.uniforms.uC0.value);
+      projectCorner(this.anchor, this.camera, 0.5, halfH, this.bgMat.uniforms.uC1.value);
+      projectCorner(this.anchor, this.camera, 0.5, -halfH, this.bgMat.uniforms.uC2.value);
+      projectCorner(this.anchor, this.camera, -0.5, -halfH, this.bgMat.uniforms.uC3.value);
+    }
+
+    /* run lightweight quarter-res 2-pass blur only when blur is actually visible */
+    if (this.focusBlur > 0.002) {
+      const bw = this.blurTargetA.width;
+      const bh = this.blurTargetA.height;
+      this.blurMatH.uniforms.uStep.value.set(1.15 / bw, 0);
+      this.blurMatV.uniforms.uStep.value.set(0, 1.15 / bh);
+
+      this.renderer.setRenderTarget(this.blurTargetA);
+      this.renderer.render(this.blurSceneH, this.quadCamera);
+
+      this.renderer.setRenderTarget(this.blurTargetB);
+      this.renderer.render(this.blurSceneV, this.quadCamera);
+    }
+
+    /* composite focused camera background directly to screen */
+    this.renderer.setRenderTarget(null);
+    this.renderer.clear(true, true, false);
+    this.renderer.render(this.bgScene, this.quadCamera);
+
+    /* render 3D AR Christmas scene on top of the live camera feed */
+    this.renderer.clearDepth();
+    this.renderer.render(this.stage, this.camera);
+
+    /* gentle ambient foreground snowfall tying background & card into one cohesive snow globe */
+    if (this.focusBlur > 0.01) {
+      this.fgSnow.update(
+        this.clock,
+        dt,
+        this.focusBlur,
+        canvasAspect,
+        this.bgMat.uniforms.uC0.value,
+        this.bgMat.uniforms.uC1.value,
+        this.bgMat.uniforms.uC2.value,
+        this.bgMat.uniforms.uC3.value,
+      );
+      this.renderer.render(this.fgSnow.scene, this.quadCamera);
+    }
+  }
 
   /** Scale that makes the camera picture cover the canvas, as CSS object-fit: cover does. */
   private coverScale(): number {
@@ -127,14 +336,14 @@ export class ArEngine {
     return Math.max(video.videoWidth, video.videoHeight) / 2 / Math.tan(THREE.MathUtils.degToRad(AR.cameraFov / 2));
   }
 
-  /** Size of the small copy of the picture the card is searched in, and its scale against the full picture. */
+  /** Size of the downscaled copy of the picture the card is searched in, and its scale factor. */
   private searchSize(): { w: number; h: number; k: number } {
     const { video } = this.options;
     const k = AR.searchSize / Math.max(video.videoWidth, video.videoHeight);
     return { w: Math.round(video.videoWidth * k), h: Math.round(video.videoHeight * k), k };
   }
 
-  /** Keeps the drawing surface and the virtual lens matched to the picture underneath. */
+  /** Keeps the drawing surface, blur targets, and virtual lens matched to the camera picture. */
   private fitToVideo() {
     const { canvas } = this.options;
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -143,8 +352,15 @@ export class ArEngine {
     if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
       this.renderer.setPixelRatio(ratio);
       this.renderer.setSize(w, h, false);
+
+      /* resize quarter-resolution blur render targets to match viewport aspect */
+      const bw = Math.max(120, Math.min(320, Math.round(w * 0.32)));
+      const bh = Math.max(120, Math.min(320, Math.round(h * 0.32)));
+      if (this.blurTargetA.width !== bw || this.blurTargetA.height !== bh) {
+        this.blurTargetA.setSize(bw, bh);
+        this.blurTargetB.setSize(bw, bh);
+      }
     }
-    /* the picture is centred and scaled to cover, so the lens is centred with its focal length scaled to match */
     const fov = THREE.MathUtils.radToDeg(2 * Math.atan(h / 2 / (this.focal() * this.coverScale())));
     if (Math.abs(fov - this.camera.fov) > 1e-4 || Math.abs(w / h - this.camera.aspect) > 1e-6) {
       this.camera.fov = fov;
@@ -154,7 +370,7 @@ export class ArEngine {
   }
 
   /** One pass of the tracker over the current camera picture. */
-  private track(now: number) {
+  private track(now: number, dt: number) {
     const { video } = this.options;
     const { w, h, k } = this.searchSize();
     if (this.searchCanvas.width !== w || this.searchCanvas.height !== h) {
@@ -162,14 +378,34 @@ export class ArEngine {
       this.searchCanvas.height = h;
     }
     this.searchCtx.drawImage(video, 0, 0, w, h);
-    const recent = now - this.lastSeen < 600 ? this.lastCorners : null;
-    const found = this.detector.detect(this.searchCtx.getImageData(0, 0, w, h).data, w, h, this.focal() * k, recent);
-    if (!found) return;
-    const { pose } = found;
+    const recent = now - this.lastSeen < 850 ? this.lastCorners : null;
+    const lockedAspect = this.aspectSamples >= 6 ? this.aspect : null;
+    const found = this.detector.detect(
+      this.searchCtx.getImageData(0, 0, w, h).data,
+      w,
+      h,
+      this.focal() * k,
+      recent,
+      lockedAspect,
+    );
+    if (!found) {
+      this.lastMode = "none";
+      return;
+    }
+
+    const { pose, light } = found;
     this.lastCorners = found.corners;
     this.lastSeen = now;
+    this.lastMode = found.mode;
+    this.lastReproj = pose.reprojError;
 
-    /* camera space in the tracker is x right, y down, z forward; three.js looks down -z with y up */
+    /* gently smooth ambient paper light sample for scene colour matching */
+    this.ambientLight.r += (light.r - this.ambientLight.r) * 0.12;
+    this.ambientLight.g += (light.g - this.ambientLight.g) * 0.12;
+    this.ambientLight.b += (light.b - this.ambientLight.b) * 0.12;
+    this.ambientLight.luma += (light.luma - this.ambientLight.luma) * 0.12;
+
+    /* tracker space: x right, y down, z forward; three.js: x right, y up, z towards viewer */
     this.targetPosition.set(pose.position[0], -pose.position[1], -pose.position[2]);
     this.targetRotation.setFromRotationMatrix(
       basis.makeBasis(
@@ -178,18 +414,43 @@ export class ArEngine {
         axisZ.set(pose.normal[0], -pose.normal[1], -pose.normal[2]),
       ),
     );
+
+    /* update One-Euro derivative estimators */
+    if (this.hasFilterPrev) {
+      const invDt = 1 / Math.max(0.008, dt);
+      deltaPos.subVectors(this.targetPosition, this.prevRawPos).multiplyScalar(invDt);
+      const dAlpha = oneEuroAlpha(1.5, dt);
+      this.posVel.lerp(deltaPos, dAlpha);
+
+      const dot = Math.min(1, Math.abs(this.targetRotation.dot(this.prevRawRot)));
+      const angVel = 2 * Math.acos(dot) * invDt;
+      this.rotSpeed += (angVel - this.rotSpeed) * dAlpha;
+    } else {
+      this.posVel.set(0, 0, 0);
+      this.rotSpeed = 0;
+      this.hasFilterPrev = true;
+    }
+    this.prevRawPos.copy(this.targetPosition);
+    this.prevRawRot.copy(this.targetRotation);
+
     if (!this.placed) {
-      /* first sight: appear in place rather than sliding in from wherever it was last */
       this.anchor.position.copy(this.targetPosition);
       this.anchor.quaternion.copy(this.targetRotation);
       this.aspect = pose.aspect;
+      this.aspectSamples = 1;
       this.placed = true;
+    } else {
+      /* adapt aspect quickly while settling, then slowly (only on clean, non-grazing views) */
+      const facing = Math.abs(pose.normal[2]);
+      if (facing > 0.42 || pose.reprojError > 2.5) {
+        const rate = this.aspectSamples < 12 ? 0.22 : 0.035;
+        this.aspect += (pose.aspect - this.aspect) * rate;
+        this.aspectSamples++;
+      }
     }
-    /* the card's proportions do not change, so let them settle slowly instead of breathing with every frame */
-    this.aspect += (pose.aspect - this.aspect) * 0.08;
   }
 
-  /** Outlines the card as the tracker sees it, with a few numbers. Shown with ?debug in the address. */
+  /** Outlines the card as the tracker sees it, with diagnostics. Shown with ?debug in the address. */
   private drawDebug(canvas: HTMLCanvasElement, seen: boolean) {
     const { video } = this.options;
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -204,30 +465,33 @@ export class ArEngine {
     const corners = this.lastCorners;
     if (corners && seen) {
       const s = this.coverScale(), { k } = this.searchSize();
+      const color = this.lastMode === "tracked" ? "#39ff88" : "#ffe066";
       ctx.beginPath();
       corners.forEach((c, i) => {
-        const x = ((c.x + 0.5) / k - video.videoWidth / 2) * s + w / 2, y = ((c.y + 0.5) / k - video.videoHeight / 2) * s + h / 2;
+        const x = ((c.x + 0.5) / k - video.videoWidth / 2) * s + w / 2;
+        const y = ((c.y + 0.5) / k - video.videoHeight / 2) * s + h / 2;
         ctx.lineTo(x, y);
-        ctx.fillStyle = "#39ff88";
+        ctx.fillStyle = color;
         ctx.fillText(["TL", "TR", "BR", "BL"][i], x + 6, y - 6);
       });
       ctx.closePath();
-      ctx.strokeStyle = "#39ff88";
+      ctx.strokeStyle = color;
       ctx.lineWidth = 2;
       ctx.stroke();
     }
     const lines = [
-      seen ? "TRACKING" : "searching",
+      seen ? `TRACKING (${this.lastMode})` : "searching",
       `camera ${video.videoWidth}×${video.videoHeight}`,
       `${Math.round(this.fps)} fps, tracker ${this.trackMs.toFixed(1)} ms`,
-      seen ? `card ${(1 / this.aspect).toFixed(2)} : 1, ${this.targetPosition.length().toFixed(1)} widths away` : "",
+      seen ? `card ${(1 / this.aspect).toFixed(2)}:1, err ${this.lastReproj.toFixed(2)}px` : "",
     ];
     ctx.font = "12px ui-monospace, monospace";
     ctx.textAlign = "right";
     lines.forEach((line, i) => {
       if (!line) return;
       ctx.fillStyle = "rgb(0 0 0 / 0.55)";
-      ctx.fillRect(w - 12 - ctx.measureText(line).width - 6, 14 + i * 18, ctx.measureText(line).width + 12, 18);
+      const tw = ctx.measureText(line).width;
+      ctx.fillRect(w - 12 - tw - 6, 14 + i * 18, tw + 12, 18);
       ctx.fillStyle = "#39ff88";
       ctx.fillText(line, w - 12, 27 + i * 18);
     });
@@ -235,8 +499,328 @@ export class ArEngine {
   }
 }
 
+/* ---------- helpers ---------- */
+
+function oneEuroAlpha(cutoffHz: number, dt: number): number {
+  const tau = 1 / (2 * Math.PI * Math.max(0.1, cutoffHz));
+  return 1 / (1 + tau / dt);
+}
+
+function createBlurTarget(w: number, h: number): THREE.WebGLRenderTarget {
+  return new THREE.WebGLRenderTarget(w, h, {
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: false,
+    stencilBuffer: false,
+  });
+}
+
+function projectCorner(anchor: THREE.Group, camera: THREE.Camera, x: number, y: number, out: THREE.Vector2) {
+  cornerScratch.set(x, y, 0).applyMatrix4(anchor.matrixWorld).project(camera);
+  out.set(cornerScratch.x * 0.5 + 0.5, cornerScratch.y * 0.5 + 0.5);
+}
+
+/**
+ * Generates a warm, colourful festive studio environment map procedurally so PBR models
+ * get lively specular sheen and soft coloured reflections with zero extra asset fetches.
+ */
+function createFestiveEnvMap(renderer: THREE.WebGLRenderer): THREE.Texture {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const env = new THREE.Scene();
+  env.background = new THREE.Color("#2a1e3d");
+
+  const panel = (color: string, pos: [number, number, number], scale: [number, number, number]) => {
+    const geo = new THREE.PlaneGeometry(1, 1);
+    const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(...pos);
+    m.scale.set(...scale);
+    m.lookAt(0, 0, 0);
+    env.add(m);
+    return { geo, mat };
+  };
+
+  const parts = [
+    panel("#fff4dc", [0, 5, 2], [9, 9, 1]),       /* warm golden ceiling key */
+    panel("#ff82c4", [-5, 2, 1], [6, 5, 1]),      /* Milka Boo festive pink rim */
+    panel("#ffe082", [5, 2.5, 1], [6, 5, 1]),     /* warm amber fairy-light rim */
+    panel("#7ef5d4", [2, 1, -5], [5, 4, 1]),      /* subtle mint/winter back highlight */
+    panel("#ffb3d9", [0, -4, 2], [8, 8, 1]),      /* warm paper bounce from below */
+    panel("#ffffff", [0, 2, 6], [7, 4, 1]),       /* crisp front fill */
+  ];
+
+  const rt = pmrem.fromScene(env, 0.045);
+  for (const p of parts) {
+    p.geo.dispose();
+    p.mat.dispose();
+  }
+  pmrem.dispose();
+  return rt.texture;
+}
+
+/* ---------- foreground screen-space atmospheric snow ---------- */
+
+type ForegroundSnow = {
+  scene: THREE.Scene;
+  update(
+    time: number,
+    dt: number,
+    opacity: number,
+    aspect: number,
+    c0: THREE.Vector2,
+    c1: THREE.Vector2,
+    c2: THREE.Vector2,
+    c3: THREE.Vector2,
+  ): void;
+  dispose(): void;
+};
+
+function createForegroundSnow(): ForegroundSnow {
+  const COUNT = 85;
+  const pos = new Float32Array(COUNT * 3);
+  const seed = new Float32Array(COUNT * 4); /* [size, speed, driftPhase, depth] */
+
+  for (let i = 0; i < COUNT; i++) {
+    pos[i * 3] = Math.random() * 2 - 1;
+    pos[i * 3 + 1] = Math.random() * 2 - 1;
+    pos[i * 3 + 2] = 0;
+    const depth = Math.random(); /* 0 = far/small, 1 = near/soft bokeh */
+    seed[i * 4] = 0.45 + depth * 1.45;
+    seed[i * 4 + 1] = 0.07 + depth * 0.14;
+    seed[i * 4 + 2] = Math.random() * Math.PI * 2;
+    seed[i * 4 + 3] = depth;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 4));
+
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+    uniforms: {
+      uOpacity: { value: 0 },
+      uTime: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      uAspect: { value: 1 },
+      uC0: { value: new THREE.Vector2() },
+      uC1: { value: new THREE.Vector2() },
+      uC2: { value: new THREE.Vector2() },
+      uC3: { value: new THREE.Vector2() },
+    },
+    vertexShader: `
+      attribute vec4 aSeed;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      varying float vDepth;
+      varying float vTwinkle;
+      varying vec2 vScreenUv;
+      void main() {
+        vDepth = aSeed.w;
+        vTwinkle = 0.72 + 0.28 * sin(uTime * 2.4 + aSeed.z * 3.0);
+        vScreenUv = position.xy * 0.5 + 0.5;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+        gl_PointSize = (5.0 + aSeed.x * 9.5) * uPixelRatio;
+      }
+    `,
+    fragmentShader: `
+      uniform float uOpacity;
+      uniform float uAspect;
+      uniform vec2 uC0, uC1, uC2, uC3;
+      varying float vDepth;
+      varying float vTwinkle;
+      varying vec2 vScreenUv;
+
+      ${QUAD_SDF_GLSL}
+
+      void main() {
+        vec2 d = gl_PointCoord - 0.5;
+        float r = length(d) * 2.0;
+        if (r > 1.0) discard;
+        /* soft fluffy snow bokeh: near flakes softer, distant flakes crisper */
+        float softness = mix(0.25, 0.05, vDepth);
+        float alpha = smoothstep(1.0, softness, r);
+        alpha = pow(alpha, mix(1.3, 1.9, vDepth));
+
+        /* gently thin snow right over the middle of the card so the written wish stays crisp */
+        float sdf = quadSdf(vScreenUv, uC0, uC1, uC2, uC3, uAspect);
+        float centerEase = mix(0.28, 1.0, smoothstep(-0.14, 0.03, sdf));
+
+        /* whisper of icy-blue & warm-white shimmer */
+        vec3 col = mix(vec3(0.95, 0.97, 1.0), vec3(1.0, 0.98, 0.96), vDepth);
+        gl_FragColor = vec4(col, alpha * uOpacity * vTwinkle * centerEase * mix(0.45, 0.78, vDepth));
+      }
+    `,
+  });
+
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  const scene = new THREE.Scene();
+  scene.add(points);
+
+  return {
+    scene,
+    update(time, dt, opacity, aspect, c0, c1, c2, c3) {
+      mat.uniforms.uOpacity.value = opacity;
+      mat.uniforms.uTime.value = time;
+      mat.uniforms.uAspect.value = aspect;
+      mat.uniforms.uC0.value.copy(c0);
+      mat.uniforms.uC1.value.copy(c1);
+      mat.uniforms.uC2.value.copy(c2);
+      mat.uniforms.uC3.value.copy(c3);
+
+      for (let i = 0; i < COUNT; i++) {
+        const speed = seed[i * 4 + 1];
+        const phase = seed[i * 4 + 2];
+        pos[i * 3 + 1] -= speed * dt;
+        pos[i * 3] += Math.sin(time * 0.9 + phase) * 0.045 * dt;
+        if (pos[i * 3 + 1] < -1.08) {
+          pos[i * 3 + 1] = 1.08;
+          pos[i * 3] = Math.random() * 2 - 1;
+        }
+        if (pos[i * 3] > 1.08) pos[i * 3] = -1.08;
+        if (pos[i * 3] < -1.08) pos[i * 3] = 1.08;
+      }
+      geo.attributes.position.needsUpdate = true;
+    },
+    dispose() {
+      geo.dispose();
+      mat.dispose();
+    },
+  };
+}
+
+/* ---------- GLSL shaders for GPU background blur & card focus ---------- */
+
+const QUAD_VERT = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+const BLUR_H_FRAG = `
+  uniform sampler2D uTex;
+  uniform vec2 uCoverScale;
+  uniform vec2 uStep;
+  varying vec2 vUv;
+
+  vec2 toVideoUv(vec2 uv) {
+    return (uv - 0.5) * uCoverScale + 0.5;
+  }
+
+  void main() {
+    vec2 stepV = uStep * uCoverScale;
+    vec2 uv = toVideoUv(vUv);
+    vec3 c = texture2D(uTex, uv).rgb * 0.227027;
+    c += texture2D(uTex, clamp(uv + stepV * 1.384615, 0.0, 1.0)).rgb * 0.316216;
+    c += texture2D(uTex, clamp(uv - stepV * 1.384615, 0.0, 1.0)).rgb * 0.316216;
+    c += texture2D(uTex, clamp(uv + stepV * 3.230769, 0.0, 1.0)).rgb * 0.070270;
+    c += texture2D(uTex, clamp(uv - stepV * 3.230769, 0.0, 1.0)).rgb * 0.070270;
+    gl_FragColor = vec4(c, 1.0);
+  }
+`;
+
+const BLUR_V_FRAG = `
+  uniform sampler2D uTex;
+  uniform vec2 uStep;
+  varying vec2 vUv;
+
+  void main() {
+    vec3 c = texture2D(uTex, vUv).rgb * 0.227027;
+    c += texture2D(uTex, clamp(vUv + uStep * 1.384615, 0.0, 1.0)).rgb * 0.316216;
+    c += texture2D(uTex, clamp(vUv - uStep * 1.384615, 0.0, 1.0)).rgb * 0.316216;
+    c += texture2D(uTex, clamp(vUv + uStep * 3.230769, 0.0, 1.0)).rgb * 0.070270;
+    c += texture2D(uTex, clamp(vUv - uStep * 3.230769, 0.0, 1.0)).rgb * 0.070270;
+    gl_FragColor = vec4(c, 1.0);
+  }
+`;
+
+/** Exact signed distance to a convex 2D quad in aspect-corrected screen space (negative inside, positive outside). */
+const QUAD_SDF_GLSL = `
+  float segDist(vec2 p, vec2 a, vec2 b) {
+    vec2 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+    return length(pa - ba * h);
+  }
+
+  float quadSdf(vec2 uv, vec2 c0, vec2 c1, vec2 c2, vec2 c3, float aspect) {
+    vec2 sc = vec2(aspect, 1.0);
+    vec2 p = uv * sc;
+    vec2 p0 = c0 * sc, p1 = c1 * sc, p2 = c2 * sc, p3 = c3 * sc;
+
+    /* winding sign so outward normals always point away from the quad */
+    float area2 = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x)
+                + (p2.x - p0.x) * (p3.y - p0.y) - (p2.y - p0.y) * (p3.x - p0.x);
+    float sgn = area2 >= 0.0 ? 1.0 : -1.0;
+
+    vec2 e0 = p1 - p0, e1 = p2 - p1, e2 = p3 - p2, e3 = p0 - p3;
+    vec2 n0 = normalize(vec2(e0.y, -e0.x) * sgn + vec2(1e-6));
+    vec2 n1 = normalize(vec2(e1.y, -e1.x) * sgn + vec2(1e-6));
+    vec2 n2 = normalize(vec2(e2.y, -e2.x) * sgn + vec2(1e-6));
+    vec2 n3 = normalize(vec2(e3.y, -e3.x) * sgn + vec2(1e-6));
+
+    float d0 = dot(p - p0, n0);
+    float d1 = dot(p - p1, n1);
+    float d2 = dot(p - p2, n2);
+    float d3 = dot(p - p3, n3);
+    float maxPlane = max(max(d0, d1), max(d2, d3));
+    if (maxPlane <= 0.0) return maxPlane;
+    return min(min(segDist(p, p0, p1), segDist(p, p1, p2)), min(segDist(p, p2, p3), segDist(p, p3, p0)));
+  }
+`;
+
+const BG_COMPOSITE_FRAG = `
+  uniform sampler2D uSharp;
+  uniform sampler2D uBlurred;
+  uniform vec2 uCoverScale;
+  uniform float uAspect;
+  uniform float uFocus;
+  uniform float uTime;
+  uniform vec2 uC0, uC1, uC2, uC3;
+  varying vec2 vUv;
+
+  ${QUAD_SDF_GLSL}
+
+  void main() {
+    vec2 vidUv = (vUv - 0.5) * uCoverScale + 0.5;
+    vec3 sharp = texture2D(uSharp, vidUv).rgb;
+    vec3 blurred = texture2D(uBlurred, vUv).rgb;
+
+    float sdf = quadSdf(vUv, uC0, uC1, uC2, uC3, uAspect);
+
+    /* smooth optical depth-of-field transition: card stays 100% sharp, background softly blurs */
+    float outside = smoothstep(0.004, 0.075, sdf);
+    float blurAmt = outside * uFocus;
+
+    /* subtly dim and cool the out-of-focus background so the warm card & colourful lights pop */
+    float bgLuma = dot(blurred, vec3(0.299, 0.587, 0.114));
+    vec3 gradedBg = mix(blurred, vec3(bgLuma), 0.16);
+    gradedBg *= vec3(0.84, 0.82, 0.90);
+
+    vec3 col = mix(sharp, gradedBg, blurAmt);
+
+    /* gentle vignette at screen edges while tracking */
+    float vig = smoothstep(0.45, 1.15, length((vUv - 0.5) * vec2(1.1, 1.0)));
+    col *= mix(1.0, 0.86, vig * uFocus * outside);
+
+    /* whisper-soft warm festive rim glow hugging the card border to blend lights into the real paper */
+    float rim = exp(-abs(sdf) * 30.0) * uFocus;
+    float pulse = 0.85 + 0.15 * sin(uTime * 2.6);
+    col += vec3(0.08, 0.055, 0.03) * rim * pulse;
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
 /* scratch objects, reused every frame */
 const basis = new THREE.Matrix4();
 const axisX = new THREE.Vector3();
 const axisY = new THREE.Vector3();
 const axisZ = new THREE.Vector3();
+const deltaPos = new THREE.Vector3();
+const cornerScratch = new THREE.Vector3();

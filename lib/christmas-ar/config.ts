@@ -13,13 +13,13 @@ export const AR = {
 
   /**
    * Field of view assumed along the long side of the camera picture, in degrees. Browsers do not
-   * report the real lens, and phone main cameras all sit close to this. A wrong guess only
-   * stretches the scene's depth slightly: it still sits exactly on the card's four corners.
+   * report the real lens, and modern phone main cameras sit right around 65–68°. Combined with
+   * PnP corner refinement, the scene locks tightly onto all four corners of the card.
    */
-  cameraFov: 62,
+  cameraFov: 66,
 
   /** Long side of the downscaled frame the card is searched in, in pixels. */
-  searchSize: 420,
+  searchSize: 480,
 
   /**
    * The 3D models, slimmed down for phones from the Sketchfab originals credited below. Each file
@@ -33,9 +33,14 @@ export const AR = {
     { title: "Boba Milk Tea Set", author: "qanitaarif0207", url: "https://sketchfab.com/3d-models/8af92804de1a4cf0bbad13d9d7a83cc9" },
   ],
 
-  /** How quickly the scene follows the card, in seconds. Lower is snappier, higher is calmer. */
-  followPosition: 0.05,
-  followRotation: 0.09,
+  /** One-Euro filter tuning: steady when still, snappy when moving. */
+  filter: {
+    posMinCutoff: 2.2,
+    posBeta: 4.5,
+    rotMinCutoff: 1.8,
+    rotBeta: 3.8,
+  },
+
   /** How long the scene holds its place after the card is lost before it folds away, in seconds. */
-  holdAfterLoss: 0.35,
+  holdAfterLoss: 0.55,
 } as const;

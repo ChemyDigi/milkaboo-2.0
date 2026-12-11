@@ -6,7 +6,12 @@ export async function openCamera(video: HTMLVideoElement): Promise<MediaStream> 
   }
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    video: {
+      facingMode: { ideal: "environment" },
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 60, min: 24 },
+    },
   });
   video.srcObject = stream;
   try {
