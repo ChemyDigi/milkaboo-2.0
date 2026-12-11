@@ -27,6 +27,16 @@ export const AR = {
    */
   models: ["/christmas/models/christmas-pack.glb", "/christmas/models/boba-cups.glb"],
 
+  /**
+   * Santa and the elf again, each with a small skeleton and a looping "Wave" clip. Same mesh, size
+   * and footing as the still pieces in the pack, so they stand exactly where those did. Any GLB with
+   * one skinned mesh and one animation clip can replace either file.
+   */
+  animated: {
+    santa: "/christmas/models/santa-waving.glb",
+    elf: "/christmas/models/elf-waving.glb",
+  },
+
   /** Shown on the opening screen. The models are free to use commercially on condition their makers are credited. */
   credits: [
     { title: "Stylized Christmas Pack", author: "willowboxart", url: "https://sketchfab.com/3d-models/ea57b1cc9a1644229d2b1aef1901ca3a" },

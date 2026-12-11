@@ -54,7 +54,7 @@ const ITEMS: Item[] = [
   /* left edge */
   { piece: "candyCane", x: -0.485, z: -0.15, height: 0.17, turn: 0.5, lean: 0.14, spillColor: "#ff5c8a", spillSize: 0.18 },
   { piece: "gingerbread", x: -0.475, z: 0, height: 0.14, turn: 0.75, lively: true, spillColor: "#ffaa44", spillSize: 0.16 },
-  { piece: "elf", x: -0.47, z: 0.15, height: 0.145, turn: 0.6, lively: true, spillColor: "#42eb9f", spillSize: 0.18 },
+  { piece: "elf", x: -0.47, z: 0.15, height: 0.145, turn: 0.6, spillColor: "#42eb9f", spillSize: 0.18 },
   /* right edge */
   { piece: "tree", x: 0.48, z: -0.12, height: 0.26, turn: 4, spillColor: "#ffd257", spillSize: 0.26 },
   { piece: "snowman", x: 0.47, z: 0.09, height: 0.165, turn: -0.65, lively: true, spillColor: "#78e0ff", spillSize: 0.2 },
@@ -111,7 +111,11 @@ function borderPoint(s: number, side: number, out: THREE.Vector3) {
 
 export async function createChristmasScene(): Promise<ChristmasScene> {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const files = await Promise.all(AR.models.map((url) => loader.loadAsync(url)));
+  const [files, santaFile, elfFile] = await Promise.all([
+    Promise.all(AR.models.map((url) => loader.loadAsync(url))),
+    loader.loadAsync(AR.animated.santa),
+    loader.loadAsync(AR.animated.elf),
+  ]);
   const disposables: { dispose(): void }[] = [];
 
   /* boost colour saturation, contrast, and PBR sheen on every loaded GLB material */
@@ -151,6 +155,39 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     const found = pieces.get(name);
     if (!found) throw new Error(`Christmas scene: no piece called "${name}" in the model files`);
     return found;
+  };
+
+  /* ---------- Santa and the elf, waving: they stand still, only their skeletons move ---------- */
+  const mixers: THREE.AnimationMixer[] = [];
+  const actor = (file: { scene: THREE.Group; animations: THREE.AnimationClip[] }, startAt: number) => {
+    /* wear the same paint as every other piece of the pack, so they match the rest of the scene */
+    const paint = piece("tree").mesh.material as THREE.Material;
+    file.scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const own = o.material as THREE.MeshStandardMaterial;
+      own.map?.dispose();
+      own.dispose();
+      o.material = paint;
+      o.castShadow = true;
+      o.receiveShadow = true;
+      /* a waving arm reaches outside the box the still pose was measured in */
+      o.frustumCulled = false;
+      disposables.push(o.geometry);
+    });
+    const clip = file.animations[0];
+    if (clip) {
+      const mixer = new THREE.AnimationMixer(file.scene);
+      const action = mixer.clipAction(clip);
+      action.play();
+      /* start part-way through, so the two of them are not waving in step */
+      action.time = startAt * clip.duration;
+      mixers.push(mixer);
+    }
+    return file.scene;
+  };
+  const actors: Record<string, THREE.Object3D> = {
+    santa: actor(santaFile, 0),
+    elf: actor(elfFile, 0.37),
   };
 
   const root = new THREE.Group();
@@ -270,12 +307,17 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     turned.rotation.set(0, item.turn ?? 0, item.lean ?? 0);
     turned.scale.setScalar(k);
 
-    const body = mesh.clone();
-    body.castShadow = !item.lift;
-    body.receiveShadow = true;
-    if (item.piece === "lightString") body.material = bulbGlow;
-    if (item.piece === "star") body.material = starGlow;
-    turned.add(body);
+    if (actors[item.piece]) {
+      /* the animated version stands in for the still one, at the same size */
+      turned.add(actors[item.piece]);
+    } else {
+      const body = mesh.clone();
+      body.castShadow = !item.lift;
+      body.receiveShadow = true;
+      if (item.piece === "lightString") body.material = bulbGlow;
+      if (item.piece === "star") body.material = starGlow;
+      turned.add(body);
+    }
 
     if (item.piece === "tree") {
       const lights = piece("treeLights").mesh.clone();
@@ -356,7 +398,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   const crew = new THREE.Group();
   crew.scale.setScalar(0.078);
   const aboard = (name: string, x: number, y: number, z: number, scale = 1) => {
-    const mesh = piece(name).mesh.clone();
+    const mesh = actors[name] ?? piece(name).mesh.clone();
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     const seat = new THREE.Group();
@@ -443,6 +485,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
 
     const t = presence * REVEAL;
     shadowCatcher.scale.set(1, fit, 1);
+    for (const mixer of mixers) mixer.update(dt);
 
     /* gently adapt scene lighting balance to real room brightness & warmth (always keeping colours vibrant) */
     if (ambientLight) {
@@ -612,6 +655,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     revealSeconds: REVEAL,
     update,
     dispose() {
+      for (const mixer of mixers) mixer.stopAllAction();
       for (const d of new Set(disposables)) d.dispose();
     },
   };
