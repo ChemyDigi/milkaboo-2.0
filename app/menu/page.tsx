@@ -4,7 +4,7 @@ import ProductsPage from "@/components/ProductsPage";
 export const metadata: Metadata = {
   title: "Menu | Milka Boo",
   description:
-    "Discover Milka Boo's four signature handcrafted milk tea flavours: Green Apple, Rose, Custard, and Blackcurrant.",
+    "Discover Milka Boo's four signature flavours: Apple Milkaboo, Rose Milkaboo, Custard Milkaboo, and Blackcurrant Milkaboo.",
 };
 
 export default function MenuPage() {

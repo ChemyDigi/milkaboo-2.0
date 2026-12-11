@@ -290,32 +290,28 @@ export default function ProductsPage() {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       aria-label="Milka Boo Flavour Menu Showcase"
-      className={`relative w-full h-[100svh] overflow-hidden bg-[#ebe2f4] text-[#2B1D1B] select-none ${
-        isDragging ? "cursor-grabbing" : "cursor-grab"
-      }`}
+      className={`relative w-full h-[100svh] overflow-hidden bg-[#ebe2f4] text-[#2B1D1B] select-none ${isDragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
     >
-      {/* Meadow Illustrated Background */}
-      <Image
-        src="/images/menu-bg.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        aria-hidden="true"
-        draggable={false}
-        className="object-cover object-center pointer-events-none select-none z-0"
-      />
-
-      {/* Subtle Flavour-Tinted Atmospheric Wash */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1]"
-        style={{
-          backgroundColor: activeFlavour.softBg,
-          opacity: 0.16,
-          transition: "background-color 600ms cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
-      />
+      {/* Flavour-Matched Meadow Sky Backgrounds (smooth GPU opacity crossfade per product) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        {FLAVOURS.map((flavour, idx) => (
+          <Image
+            key={flavour.slug}
+            src={flavour.menuBgImage}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            draggable={false}
+            style={{
+              opacity: idx === activeIndex ? 1 : 0,
+              transition: "opacity 650ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+            className="object-cover object-center select-none will-change-[opacity]"
+          />
+        ))}
+      </div>
 
       {/* Subtle top accent hairline */}
       <div
@@ -445,15 +441,14 @@ export default function ProductsPage() {
           const cupVisual = (
             <ViewTransition name={`flavour-cup-${flavour.slug}`} share="cup-morph" default="none">
               <div
-                className={`relative w-[370px] h-[500px] sm:w-[480px] sm:h-[640px] md:w-[560px] md:h-[750px] lg:w-[630px] lg:h-[840px] xl:w-[700px] xl:h-[90svh] max-h-[960px] transition-transform duration-400 ease-out ${
-                  isCenter
-                    ? "group-hover:-translate-y-3 group-hover:scale-[1.03]"
-                    : "group-hover:-translate-y-2 group-hover:scale-[1.04]"
-                }`}
+                className={`relative w-[370px] h-[500px] sm:w-[480px] sm:h-[640px] md:w-[560px] md:h-[750px] lg:w-[630px] lg:h-[840px] xl:w-[700px] xl:h-[90svh] max-h-[960px] transition-transform duration-400 ease-out ${isCenter
+                  ? "group-hover:-translate-y-3 group-hover:scale-[1.03]"
+                  : "group-hover:-translate-y-2 group-hover:scale-[1.04]"
+                  }`}
               >
                 <Image
                   src={flavour.cupImage}
-                  alt={`${flavour.name} Milka Boo`}
+                  alt={flavour.name}
                   fill
                   priority
                   sizes="(max-width: 640px) 400px, (max-width: 1024px) 600px, 760px"
@@ -491,7 +486,7 @@ export default function ProductsPage() {
                     }
                     rememberedIndex = idx;
                   }}
-                  aria-label={`Explore ${flavour.name} Milka Boo`}
+                  aria-label={`Explore ${flavour.name}`}
                   className="group relative block focus:outline-none cursor-pointer"
                 >
                   {cupVisual}
@@ -513,7 +508,7 @@ export default function ProductsPage() {
                     const t = wrapDiff(idx, currentPosRef.current);
                     stepTo(t >= 0 ? 1 : -1);
                   }}
-                  aria-label={`Select ${flavour.name} Milka Boo`}
+                  aria-label={`Select ${flavour.name}`}
                   className="group relative block focus:outline-none cursor-pointer"
                 >
                   {cupVisual}
@@ -531,9 +526,8 @@ export default function ProductsPage() {
           AGRUMEA-STYLE SLIDE-OVER FLAVOUR INDEX DRAWER
           ===================================================================== */}
       <div
-        className={`fixed inset-0 z-40 transition-opacity duration-400 ${
-          drawerOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
-        }`}
+        className={`fixed inset-0 z-40 transition-opacity duration-400 ${drawerOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+          }`}
       >
         <div
           onClick={() => setDrawerOpen(false)}
@@ -547,9 +541,8 @@ export default function ProductsPage() {
             transition:
               "transform 460ms cubic-bezier(0.22, 1, 0.36, 1), background-color 600ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
-          className={`absolute top-0 right-0 h-full w-full max-w-md border-l border-[#2B1D1B]/10 shadow-2xl p-8 pt-24 flex flex-col justify-between ${
-            drawerOpen ? "translate-x-0" : "translate-x-full"
-          }`}
+          className={`absolute top-0 right-0 h-full w-full max-w-md border-l border-[#2B1D1B]/10 shadow-2xl p-8 pt-24 flex flex-col justify-between ${drawerOpen ? "translate-x-0" : "translate-x-full"
+            }`}
         >
           <div>
             <p className="text-[11px] uppercase tracking-[0.24em] text-[#7A5D55] font-semibold">
@@ -599,7 +592,7 @@ export default function ProductsPage() {
                         </span>
                       </div>
                       <p className="text-xs text-[#6A5049] mt-0.5 truncate">
-                        <span className="italic">{flavour.poeticName}</span> — {flavour.shortSubtitle}
+                        {flavour.tagline}
                       </p>
                     </div>
                     <span
