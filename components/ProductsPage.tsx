@@ -448,7 +448,7 @@ export default function ProductsPage() {
               >
                 <Image
                   src={flavour.cupImage}
-                  alt={`${flavour.name} Milka Boo`}
+                  alt={flavour.name}
                   fill
                   priority
                   sizes="(max-width: 640px) 400px, (max-width: 1024px) 600px, 760px"
@@ -486,7 +486,7 @@ export default function ProductsPage() {
                     }
                     rememberedIndex = idx;
                   }}
-                  aria-label={`Explore ${flavour.name} Milka Boo`}
+                  aria-label={`Explore ${flavour.name}`}
                   className="group relative block focus:outline-none cursor-pointer"
                 >
                   {cupVisual}
@@ -508,7 +508,7 @@ export default function ProductsPage() {
                     const t = wrapDiff(idx, currentPosRef.current);
                     stepTo(t >= 0 ? 1 : -1);
                   }}
-                  aria-label={`Select ${flavour.name} Milka Boo`}
+                  aria-label={`Select ${flavour.name}`}
                   className="group relative block focus:outline-none cursor-pointer"
                 >
                   {cupVisual}
@@ -592,7 +592,7 @@ export default function ProductsPage() {
                         </span>
                       </div>
                       <p className="text-xs text-[#6A5049] mt-0.5 truncate">
-                        <span className="italic">{flavour.poeticName}</span> — {flavour.shortSubtitle}
+                        {flavour.tagline}
                       </p>
                     </div>
                     <span

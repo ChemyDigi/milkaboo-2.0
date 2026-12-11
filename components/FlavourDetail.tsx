@@ -231,7 +231,7 @@ export default function FlavourDetail({ flavour }: Props) {
             >
               <Image
                 src={flavour.cupImage}
-                alt={`${flavour.name} Milka Boo`}
+                alt={flavour.name}
                 fill
                 priority
                 sizes="(max-width: 640px) 460px, (max-width: 1024px) 680px, 820px"
@@ -290,24 +290,24 @@ export default function FlavourDetail({ flavour }: Props) {
       {/* =====================================================================
           OPEN EDITORIAL BOBA CUP SIZE SHOWCASE (300ml & 400ml — NO BOX, NO PRICES)
           ===================================================================== */}
-          <section className="relative z-10 w-full px-6 sm:px-10 pb-40 sm:pb-52 flex flex-col items-center text-center">
-            {/* Hairline flanked section label */}
-            <div className="flex items-center justify-center gap-4 mb-10">
-              <span
-                className="block w-10 sm:w-16 h-px opacity-30"
-                style={{ backgroundColor: flavour.domeColor }}
-              />
-              <h2
-                className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.28em]"
-                style={{ color: flavour.accentColor }}
-              >
-                Available Sizes
-              </h2>
-              <span
-                className="block w-10 sm:w-16 h-px opacity-30"
-                style={{ backgroundColor: flavour.domeColor }}
-              />
-            </div>
+      <section className="relative z-10 w-full px-6 sm:px-10 pb-40 sm:pb-52 flex flex-col items-center text-center">
+        {/* Hairline flanked section label */}
+        <div className="flex items-center justify-center gap-4 mb-10">
+          <span
+            className="block w-10 sm:w-16 h-px opacity-30"
+            style={{ backgroundColor: flavour.domeColor }}
+          />
+          <h2
+            className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.28em]"
+            style={{ color: flavour.accentColor }}
+          >
+            Available Sizes
+          </h2>
+          <span
+            className="block w-10 sm:w-16 h-px opacity-30"
+            style={{ backgroundColor: flavour.domeColor }}
+          />
+        </div>
 
         {/* Proportional side-by-side boba cups resting on a shared baseline */}
         <div className="flex items-end justify-center gap-12 sm:gap-20">
@@ -328,9 +328,8 @@ export default function FlavourDetail({ flavour }: Props) {
               >
                 {/* Proportional Boba Cup Line-Art Illustration */}
                 <div
-                  className={`relative ${size.scaleCup} ${size.svgH} flex items-end justify-center transition-transform duration-400 ease-out ${
-                    active ? "-translate-y-1.5 scale-105" : "opacity-75 group-hover:opacity-100 group-hover:-translate-y-1"
-                  }`}
+                  className={`relative ${size.scaleCup} ${size.svgH} flex items-end justify-center transition-transform duration-400 ease-out ${active ? "-translate-y-1.5 scale-105" : "opacity-75 group-hover:opacity-100 group-hover:-translate-y-1"
+                    }`}
                 >
                   <svg
                     viewBox="0 0 80 120"
@@ -338,82 +337,82 @@ export default function FlavourDetail({ flavour }: Props) {
                     className="w-full h-full overflow-visible"
                     aria-hidden="true"
                   >
-                    {/* Angled wide boba straw */ }
-                <path
-                  d="M46 6 L53 2 L43 44 L36 44 Z"
-                  fill={active ? flavour.domeColor : "transparent"}
-                  stroke={flavour.domeColor}
-                  strokeWidth="2.6"
-                  strokeLinejoin="round"
-                />
-                {/* Drink liquid fill inside cup */ }
-                <path
-                  d="M17 47 H63 L57 109 C56.6 112.5 53.8 115 50.2 115 H29.8 C26.2 115 23.4 112.5 23 109 L17 47 Z"
-                  fill={flavour.drinkColor}
-                  fillOpacity={active ? 0.88 : 0.28}
-                  className="transition-all duration-400"
-                />
-                {/* Dome lid */ }
-                <path
-                  d="M16 36 C16 23 64 23 64 36"
-                  stroke={flavour.domeColor}
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                />
-                {/* Rim lip */ }
-                <rect
-                  x="11"
-                  y="36"
-                  width="58"
-                  height="7"
-                  rx="3.5"
-                  fill={active ? flavour.domeColor : "rgba(255,255,255,0.5)"}
-                  stroke={flavour.domeColor}
-                  strokeWidth="2.6"
-                />
-                {/* Tapered cup body */ }
-                <path
-                  d="M15 43 L22 109 C22.5 113 25.8 116 29.8 116 H50.2 C54.2 116 57.5 113 58 109 L65 43"
-                  stroke={flavour.domeColor}
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {/* Cute boba pearls at the bottom */ }
+                    {/* Angled wide boba straw */}
+                    <path
+                      d="M46 6 L53 2 L43 44 L36 44 Z"
+                      fill={active ? flavour.domeColor : "transparent"}
+                      stroke={flavour.domeColor}
+                      strokeWidth="2.6"
+                      strokeLinejoin="round"
+                    />
+                    {/* Drink liquid fill inside cup */}
+                    <path
+                      d="M17 47 H63 L57 109 C56.6 112.5 53.8 115 50.2 115 H29.8 C26.2 115 23.4 112.5 23 109 L17 47 Z"
+                      fill={flavour.drinkColor}
+                      fillOpacity={active ? 0.88 : 0.28}
+                      className="transition-all duration-400"
+                    />
+                    {/* Dome lid */}
+                    <path
+                      d="M16 36 C16 23 64 23 64 36"
+                      stroke={flavour.domeColor}
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                    />
+                    {/* Rim lip */}
+                    <rect
+                      x="11"
+                      y="36"
+                      width="58"
+                      height="7"
+                      rx="3.5"
+                      fill={active ? flavour.domeColor : "rgba(255,255,255,0.5)"}
+                      stroke={flavour.domeColor}
+                      strokeWidth="2.6"
+                    />
+                    {/* Tapered cup body */}
+                    <path
+                      d="M15 43 L22 109 C22.5 113 25.8 116 29.8 116 H50.2 C54.2 116 57.5 113 58 109 L65 43"
+                      stroke={flavour.domeColor}
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {/* Cute boba pearls at the bottom */}
                     <circle cx="30" cy="107" r="4" fill={flavour.domeColor} />
                     <circle cx="40" cy="109" r="4.2" fill={flavour.domeColor} />
                     <circle cx="50" cy="107" r="4" fill={flavour.domeColor} />
                     <circle cx="35" cy="99" r="3.6" fill={flavour.domeColor} opacity="0.85" />
                     <circle cx="46" cy="99" r="3.6" fill={flavour.domeColor} opacity="0.85" />
                   </svg>
-        </div>
+                </div>
 
-        {/* Pedestal dot + hairline */}
-        <span
-          className={`mt-3 h-[2.5px] rounded-full transition-all duration-300 ${active ? "w-14 opacity-100" : "w-7 opacity-30 group-hover:w-10 group-hover:opacity-60"
-            }`}
-          style={{ backgroundColor: flavour.domeColor }}
-        />
+                {/* Pedestal dot + hairline */}
+                <span
+                  className={`mt-3 h-[2.5px] rounded-full transition-all duration-300 ${active ? "w-14 opacity-100" : "w-7 opacity-30 group-hover:w-10 group-hover:opacity-60"
+                    }`}
+                  style={{ backgroundColor: flavour.domeColor }}
+                />
 
-        {/* Volume in Bherisi */}
-        <span
-          style={{
-            fontFamily: "var(--font-bherisi), sans-serif",
-            color: active ? flavour.domeColor : "#4E2F2A",
-          }}
-          className="font-bherisi text-2xl sm:text-3xl leading-none mt-3 tracking-wide transition-colors"
-        >
-          {size.value}
-        </span>
+                {/* Volume in Bherisi */}
+                <span
+                  style={{
+                    fontFamily: "var(--font-bherisi), sans-serif",
+                    color: active ? flavour.domeColor : "#4E2F2A",
+                  }}
+                  className="font-bherisi text-2xl sm:text-3xl leading-none mt-3 tracking-wide transition-colors"
+                >
+                  {size.value}
+                </span>
 
-        {/* Size nickname */}
-        <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-semibold text-[#6E4F49] mt-1.5">
-          {size.label}
-        </span>
-      </button>
-      );
+                {/* Size nickname */}
+                <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-semibold text-[#6E4F49] mt-1.5">
+                  {size.label}
+                </span>
+              </button>
+            );
           })}
-    </div>
+        </div>
       </section >
     </div >
   );

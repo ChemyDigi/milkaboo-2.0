@@ -51,7 +51,7 @@ const STOPS = [
       { text: "Fresh-picked", tone: "cream", small: true },
       { text: "Green Apple Bliss", tone: "apple" },
     ],
-    body: "Beyond the glowing cave lies our secret orchard, where crisp green apples are picked at their juiciest for our zesty Apple Milk Tea.",
+    body: "Beyond the glowing cave lies our secret orchard, where crisp green apples are picked at their juiciest for our zesty Apple Milkaboo.",
   },
   {
     at: 30,
@@ -61,7 +61,7 @@ const STOPS = [
       { text: "Petal-soft", tone: "cream", small: true },
       { text: "Rose Garden", tone: "rose" },
     ],
-    body: "Deeper in the cave, our roses bloom all year round. Their fragrant petals are gathered by hand to steep a delicate, floral Rose Milk Tea.",
+    body: "Deeper in the cave, our roses bloom all year round. Their fragrant petals are gathered by hand to steep a delicate, floral Rose Milkaboo.",
   },
   {
     at: 38.4,
@@ -71,7 +71,7 @@ const STOPS = [
       { text: "Silky-smooth", tone: "cream", small: true },
       { text: "Custard Cove", tone: "custard" },
     ],
-    body: "Golden custard flows past wobbly caramel puddings, whisked into a rich, velvety Custard Milk Tea with a hint of burnt caramel.",
+    body: "Golden custard flows past wobbly caramel puddings, whisked into a rich, velvety Custard Milkaboo with a hint of burnt caramel.",
   },
   {
     at: 51.4,
@@ -81,7 +81,7 @@ const STOPS = [
       { text: "Plucked from the", tone: "cream", small: true },
       { text: "Blackcurrant Bushes", tone: "currant" },
     ],
-    body: "Plump, juicy berries ripen on our magical blackcurrant bushes, plucked fresh by the basketful to steep a vibrant, tangy Blackcurrant Tea.",
+    body: "Plump, juicy berries ripen on our magical blackcurrant bushes, plucked fresh by the basketful to steep a vibrant, tangy Blackcurrant Milkaboo.",
   },
 ] as const;
 
