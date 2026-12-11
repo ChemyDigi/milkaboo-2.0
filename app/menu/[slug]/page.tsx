@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FLAVOURS, getFlavourBySlug } from "@/lib/flavours";
 import FlavourDetail from "@/components/FlavourDetail";
-import Footer from "@/components/Footer";
 
 export function generateStaticParams() {
   return FLAVOURS.map((flavour) => ({
@@ -39,9 +38,8 @@ export default async function FlavourPage({
   }
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#eae0f8]">
+    <main className="min-h-screen flex flex-col">
       <FlavourDetail flavour={flavour} />
-      <Footer />
     </main>
   );
 }

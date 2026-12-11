@@ -4,7 +4,7 @@ import AboutPageClient from "@/components/about/AboutPageClient";
 import AboutHero from "@/components/about/AboutHero";
 import StorybookSection from "@/components/about/storybook/StorybookSection";
 import AboutPhilosophy from "@/components/about/AboutPhilosophy";
-import AboutCTA from "@/components/about/AboutCTA";
+import Footer from "@/components/Footer";
 import "./about.css";
 import "./storybook.css";
 
@@ -22,7 +22,9 @@ export default function AboutPage() {
           <AboutHero />
           <StorybookSection />
           <AboutPhilosophy />
-          <AboutCTA />
+          <div className="about-footer-wrap">
+            <Footer />
+          </div>
         </AboutPageClient>
       </main>
     </PageTransition>

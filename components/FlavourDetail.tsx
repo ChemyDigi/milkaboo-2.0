@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { type Flavour } from "@/lib/flavours";
 import { useLenis } from "@/components/SmoothScroll";
+import Footer from "@/components/Footer";
 
 interface Props {
   flavour: Flavour;
@@ -290,7 +291,7 @@ export default function FlavourDetail({ flavour }: Props) {
       {/* =====================================================================
           OPEN EDITORIAL BOBA CUP SIZE SHOWCASE (300ml & 400ml — NO BOX, NO PRICES)
           ===================================================================== */}
-      <section className="relative z-10 w-full px-6 sm:px-10 pb-40 sm:pb-52 flex flex-col items-center text-center">
+      <section className="relative z-10 w-full px-6 sm:px-10 pb-6 sm:pb-10 flex flex-col items-center text-center">
         {/* Hairline flanked section label */}
         <div className="flex items-center justify-center gap-4 mb-10">
           <span
@@ -413,7 +414,9 @@ export default function FlavourDetail({ flavour }: Props) {
             );
           })}
         </div>
-      </section >
-    </div >
+      </section>
+
+      <Footer />
+    </div>
   );
 }

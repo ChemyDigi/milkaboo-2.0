@@ -489,11 +489,43 @@
   background: linear-gradient(180deg,
       #ffffff 0%,
       #f7f1fd 20%,
-      #f3ebfc 50%,
-      #f7f1fd 80%,
-      #ffffff 100%);
+      #f3ebfc 52%,
+      #efe5fa 80%,
+      #ede3f8 100%);
   overflow: hidden;
-  padding-block: clamp(1.75rem, 3vw, 2.5rem);
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  padding-bottom: 0.75rem;
+}
+
+.about-page .about-footer-wrap {
+  position: relative;
+  padding-top: 0;
+  background-color: #ede3f8;
+  background-image: url("/images/about/footer-bg.jpg");
+  background-size: cover;
+  background-position: center 45%;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+.about-page .about-footer-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 24%;
+  background: linear-gradient(
+    180deg,
+    #ede3f8 0%,
+    rgba(237, 227, 248, 0.5) 38%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.about-page .about-footer-wrap footer>div {
+  padding-top: 0.5rem;
+  padding-bottom: 1.5rem;
 }
 
 .about-page .about-philosophy .about-container {

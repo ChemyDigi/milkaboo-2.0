@@ -186,7 +186,7 @@ export default function Footer() {
   return (
     <footer className="relative z-10 w-full overflow-hidden select-none bg-transparent">
       {/* Main Content Wrapper */}
-      <div className="relative z-10 mx-auto max-w-[1260px] px-3 pt-8 pb-8 sm:px-6 md:pt-10 md:pb-10">
+      <div className="relative z-10 mx-auto max-w-[1480px] px-2 pt-2 pb-16 sm:px-4 md:pt-4 md:pb-24">
         {/* ============================================================
             DESKTOP / TABLET: Illustrated Signboard with cqw-scaled content
            ============================================================ */}
