@@ -125,37 +125,88 @@ const easeOutBack = (t: number) => {
   return 1 + (c + 1) * u * u * u + c * u * u;
 };
 
-/** Smooth rounded-rectangle mask (0 at outer snow rim, 1 inside the drift blanket). */
+/** Organic scalloped radius modulation around the snowdrift perimeter (stays safely inside card border). */
+function snowPerimeterScale(angle: number): number {
+  return (
+    0.945 +
+    0.028 * Math.sin(angle * 3 + 0.6) +
+    0.018 * Math.cos(angle * 5 - 1.1) +
+    0.011 * Math.sin(angle * 9 + 2.2)
+  );
+}
+
+/** Smooth organic rounded mask (0 at outer snow rim, 1 inside the thick pillowy drift blanket). */
 function snowEdgeFactor(x: number, z: number): number {
-  const wave =
-    Math.sin(x * 17 + z * 11) * 0.007 +
-    Math.cos(x * 26 - z * 18) * 0.0035;
-  const r = 0.042;
-  const bx = SNOW_HX - r;
-  const bz = SNOW_HZ - r;
+  const ang = Math.atan2(z / SNOW_HZ, x / SNOW_HX);
+  const scale = snowPerimeterScale(ang);
+  const hx = SNOW_HX * scale;
+  const hz = SNOW_HZ * scale;
+  const r = 0.045;
+  const bx = hx - r;
+  const bz = hz - r;
   const qx = Math.abs(x) - bx;
   const qz = Math.abs(z) - bz;
   const d =
     Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) +
     Math.min(Math.max(qx, qz), 0) -
-    r +
-    wave;
-  return smoothstep(0, 0.068, -d);
+    r;
+  /* steep pillowy snow-lip rise so the outer edge shows real 3D snowbank thickness */
+  const t = smoothstep(0, 0.052, -d);
+  return Math.pow(t, 0.58);
 }
 
-/** Deterministic sculpted snowdrift height at canonical card coordinates (x, z). */
+/** Deterministic sculpted 3D snowdrift height at canonical card coordinates (x, z). */
 function snowSurfaceY(x: number, z: number): number {
   const edge = snowEdgeFactor(x, z);
   if (edge <= 0) return 0;
-  const backSlope = clamp01((-z / SNOW_HZ + 0.5) * 0.52) * 0.014;
+
+  /* rising snowbank toward the back behind the evergreen grove for strong diorama depth */
+  const backT = clamp01((-z / SNOW_HZ + 0.48) * 0.68);
+  const backBank = backT * backT * 0.052;
+
+  /* sculpted rolling wind-swept snowdrifts & ridges */
   const drifts =
-    0.0055 * Math.sin(x * 8.5 + 0.4) * Math.cos(z * 10.0 - 0.3) +
-    0.0036 * Math.sin(x * 15.0 - z * 12.0 + 1.1) +
-    0.0028 * Math.cos(x * 6.0 + z * 7.5);
-  const centerMound = Math.exp(-((x * x) / 0.045 + ((z + 0.09) * (z + 0.09)) / 0.032)) * 0.011;
-  const leftMound = Math.exp(-(((x + 0.24) * (x + 0.24)) / 0.038 + ((z + 0.05) * (z + 0.05)) / 0.03)) * 0.008;
-  const rightMound = Math.exp(-(((x - 0.28) * (x - 0.28)) / 0.042 + ((z + 0.04) * (z + 0.04)) / 0.03)) * 0.007;
-  return edge * Math.max(0.005, 0.016 + backSlope + drifts + centerMound + leftMound + rightMound);
+    0.0135 * Math.sin(x * 8.2 + z * 3.5 + 0.5) * Math.cos(z * 10.5 - 0.4) +
+    0.0085 * Math.sin(x * 14.5 - z * 12.5 + 1.2) +
+    0.0065 * Math.cos(x * 5.8 + z * 7.8 - 0.6) +
+    0.0038 * Math.sin(x * 23.0 + z * 19.0);
+
+  /* distinct pillowy mounds under the tree groves, hero tree & front corners */
+  const centerMound = Math.exp(-((x * x) / 0.036 + ((z + 0.095) * (z + 0.095)) / 0.024)) * 0.026;
+  const leftBackMound = Math.exp(-(((x + 0.31) * (x + 0.31)) / 0.032 + ((z + 0.14) * (z + 0.14)) / 0.024)) * 0.032;
+  const rightBackMound = Math.exp(-(((x - 0.32) * (x - 0.32)) / 0.034 + ((z + 0.14) * (z + 0.14)) / 0.024)) * 0.028;
+  const frontLeftPillow = Math.exp(-(((x + 0.25) * (x + 0.25)) / 0.026 + ((z - 0.11) * (z - 0.11)) / 0.018)) * 0.014;
+  const frontRightPillow = Math.exp(-(((x - 0.24) * (x - 0.24)) / 0.028 + ((z - 0.10) * (z - 0.10)) / 0.018)) * 0.012;
+
+  /* gentle winding sunken snow path curving through the foreground so hills & valleys read clearly */
+  const pathCenter = Math.sin(z * 10.5 + 0.35) * 0.065 - 0.02;
+  const pathDist = x - pathCenter;
+  const pathBand = smoothstep(-0.08, 0.06, z);
+  const pathValley = -Math.exp(-(pathDist * pathDist) / 0.0085) * 0.016 * pathBand;
+
+  const raw =
+    0.024 +
+    backBank +
+    drifts +
+    centerMound +
+    leftBackMound +
+    rightBackMound +
+    frontLeftPillow +
+    frontRightPillow +
+    pathValley;
+  return edge * Math.max(0.007, raw);
+}
+
+const CIRCLE_NORMAL = new THREE.Vector3(0, 0, 1);
+
+/** Finite-difference surface normal of the sculpted snowdrift at (x, z). */
+function snowSurfaceNormal(x: number, z: number, out = new THREE.Vector3()): THREE.Vector3 {
+  const e = 0.008;
+  const hL = snowSurfaceY(x - e, z);
+  const hR = snowSurfaceY(x + e, z);
+  const hD = snowSurfaceY(x, z - e);
+  const hU = snowSurfaceY(x, z + e);
+  return out.set(hL - hR, 2 * e, hD - hU).normalize();
 }
 
 /** Catenary Y height for the draped warm fairy-light string along the top of the upright writing half. */
@@ -258,12 +309,12 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   table.rotation.x = Math.PI / 2;
   root.add(table);
 
-  /* ---------- soft, natural festive lighting balanced for real camera feeds ---------- */
-  const hemi = new THREE.HemisphereLight("#f4f6fa", "#c8ccd6", 1.05);
+  /* ---------- soft, natural festive lighting with raking winter sun for 3D snow relief ---------- */
+  const hemi = new THREE.HemisphereLight("#f4f7fc", "#aeb9cc", 0.92);
   table.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight("#fff7eb", 1.45);
-  keyLight.position.set(-0.42, 1.35, 0.82);
+  const keyLight = new THREE.DirectionalLight("#fff7eb", 1.42);
+  keyLight.position.set(-0.72, 0.88, 0.65);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.camera.near = 0.1;
@@ -272,8 +323,8 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   keyLight.shadow.camera.right = 0.62;
   keyLight.shadow.camera.top = 0.62;
   keyLight.shadow.camera.bottom = -0.62;
-  keyLight.shadow.bias = -0.0006;
-  keyLight.shadow.normalBias = 0.012;
+  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.normalBias = 0.016;
   keyLight.shadow.radius = 3.0;
   table.add(keyLight);
 
@@ -336,10 +387,17 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   table.add(snowLayer.group);
   disposables.push(snowLayer);
 
-  /* soft contact AO & additive warm light-spill discs resting on top of the snow */
-  const aoTexture = radialTexture((r) => 0.44 * Math.pow(1 - r, 2.2), [32, 46, 82]);
+  /* soft contact AO & warm light-spill discs hugging the sculpted snowdrifts */
+  const aoTexture = radialTexture((r) => 0.48 * Math.pow(1 - r, 2.2), [32, 46, 82]);
   const aoGeometry = new THREE.CircleGeometry(1, 24);
-  const aoMaterial = new THREE.MeshBasicMaterial({ map: aoTexture, transparent: true, depthWrite: false });
+  const aoMaterial = new THREE.MeshBasicMaterial({
+    map: aoTexture,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
   disposables.push(aoTexture, aoGeometry, aoMaterial);
 
   const spillTexture = radialTexture((r) => 0.30 * Math.pow(1 - r, 2.3), [255, 255, 255]);
@@ -404,13 +462,15 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     pivot.add(turned);
     table.add(pivot);
 
+    const slopeNormal = snowSurfaceNormal(item.x, item.z);
+
     let shadow: THREE.Mesh | null = null;
     if (!item.lift) {
       const size = new THREE.Box3().setFromObject(turned).getSize(new THREE.Vector3());
       const radius = Math.max(size.x, size.z) * 0.64;
       shadow = new THREE.Mesh(aoGeometry, aoMaterial);
-      shadow.rotation.x = -Math.PI / 2;
-      shadow.position.set(item.x, baseY + 0.0045, item.z);
+      shadow.quaternion.setFromUnitVectors(CIRCLE_NORMAL, slopeNormal);
+      shadow.position.set(item.x, baseY + 0.0055, item.z);
       shadow.scale.setScalar(radius);
       shadow.renderOrder = 1;
       table.add(shadow);
@@ -426,11 +486,14 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
         opacity: 0,
         depthWrite: false,
         blending: THREE.NormalBlending,
+        polygonOffset: true,
+        polygonOffsetFactor: -3,
+        polygonOffsetUnits: -3,
       });
       disposables.push(spillMat);
       spill = new THREE.Mesh(spillGeometry, spillMat);
-      spill.rotation.x = -Math.PI / 2;
-      spill.position.set(item.x, baseY + 0.0055, item.z);
+      spill.quaternion.setFromUnitVectors(CIRCLE_NORMAL, slopeNormal);
+      spill.position.set(item.x, baseY + 0.0065, item.z);
       spill.scale.setScalar(item.spillSize);
       spill.renderOrder = 2;
       table.add(spill);
@@ -508,10 +571,13 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     opacity: 0,
     depthWrite: false,
     blending: THREE.NormalBlending,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3,
   });
   const sleighSpill = new THREE.Mesh(spillGeometry, sleighSpillMat);
-  sleighSpill.rotation.x = -Math.PI / 2;
-  sleighSpill.position.set(SLEIGH_POS.x, sleighBaseY + 0.0055, SLEIGH_POS.z);
+  sleighSpill.quaternion.setFromUnitVectors(CIRCLE_NORMAL, snowSurfaceNormal(SLEIGH_POS.x, SLEIGH_POS.z));
+  sleighSpill.position.set(SLEIGH_POS.x, sleighBaseY + 0.0065, SLEIGH_POS.z);
   sleighSpill.scale.setScalar(0.28);
   sleighSpill.renderOrder = 2;
   table.add(sleighSpill);
@@ -649,8 +715,8 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
         0.72 * 0.92 + 0.28 * (ambientLight.b / maxC),
       );
       keyLight.color.copy(tintColor);
-      keyLight.intensity = 1.45 * lumaScale;
-      hemi.intensity = 1.02 * lumaScale;
+      keyLight.intensity = 1.42 * lumaScale;
+      hemi.intensity = 0.90 * lumaScale;
     }
 
     /* warm cosy point lights breathing softly like real candlelight & lanterns */
@@ -822,17 +888,18 @@ type SnowLayer = {
 };
 
 function createSnowLayer(): SnowLayer {
-  const segX = 56;
-  const segZ = 40;
+  const segX = 84;
+  const segZ = 60;
   const cols = segX + 1;
   const rows = segZ + 1;
   const vertCount = cols * rows;
 
   const positions = new Float32Array(vertCount * 3);
+  const heights = new Float32Array(vertCount);
   const colors = new Float32Array(vertCount * 3);
   const uvs = new Float32Array(vertCount * 2);
 
-  /* superellipse mapping maps [-1, 1]^2 smoothly onto a rounded-corner card inset with zero jagged apron */
+  /* organic scalloped squircle perimeter matching snowEdgeFactor so the snow lip sits flush on the card */
   const P = 7;
   for (let iz = 0; iz < rows; iz++) {
     const v = (iz / segZ) * 2 - 1;
@@ -842,25 +909,21 @@ function createSnowLayer(): SnowLayer {
       const rP = Math.pow(Math.pow(Math.abs(u), P) + Math.pow(Math.abs(v), P), 1 / P);
       const squircle = rP > 1e-6 ? rInf / rP : 1;
 
-      const x = u * squircle * SNOW_HX;
-      const z = v * squircle * SNOW_HZ;
+      const ang = Math.atan2(v, u);
+      const rimScale = snowPerimeterScale(ang);
+      const x = u * squircle * SNOW_HX * rimScale;
+      const z = v * squircle * SNOW_HZ * rimScale;
       const isBorder = ix === 0 || ix === segX || iz === 0 || iz === segZ;
-      const y = isBorder ? 0.0004 : snowSurfaceY(x, z);
+      const y = isBorder ? 0.0005 : snowSurfaceY(x, z);
 
       const idx = iz * cols + ix;
       positions[idx * 3] = x;
       positions[idx * 3 + 1] = y;
       positions[idx * 3 + 2] = z;
+      heights[idx] = y;
 
-      uvs[idx * 2] = (x / SNOW_HX) * 2.5;
-      uvs[idx * 2 + 1] = (z / SNOW_HZ) * 2.0;
-
-      /* subtle cool-white shading in lower snow valleys & crisp white snow crests */
-      const crest = clamp01(y / 0.036);
-      const warmCenter = Math.exp(-((x * x) / 0.14 + (z * z) / 0.10)) * 0.02;
-      colors[idx * 3] = 0.93 + 0.07 * crest + warmCenter;
-      colors[idx * 3 + 1] = 0.95 + 0.05 * crest + warmCenter * 0.5;
-      colors[idx * 3 + 2] = 0.98 + 0.02 * crest;
+      uvs[idx * 2] = (x / SNOW_HX) * 3.0;
+      uvs[idx * 2 + 1] = (z / SNOW_HZ) * 2.4;
     }
   }
 
@@ -877,29 +940,169 @@ function createSnowLayer(): SnowLayer {
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
 
-  const sparkleTex = createSnowSparkleTexture();
-  const mat = new THREE.MeshStandardMaterial({
-    color: "#ffffff",
+  /* compute true valley concavity (Laplacian AO) + slope shading + rim lip depth so drifts never look flat */
+  const normAttr = geo.attributes.normal as THREE.BufferAttribute;
+  const keyDirX = -0.58;
+  const keyDirY = 0.70;
+  const keyDirZ = 0.42;
+  for (let iz = 0; iz < rows; iz++) {
+    for (let ix = 0; ix < cols; ix++) {
+      const idx = iz * cols + ix;
+      const y = heights[idx];
+      const ixL = Math.max(0, ix - 2);
+      const ixR = Math.min(segX, ix + 2);
+      const izD = Math.max(0, iz - 2);
+      const izU = Math.min(segZ, iz + 2);
+      const avgNbr =
+        (heights[iz * cols + ixL] +
+          heights[iz * cols + ixR] +
+          heights[izD * cols + ix] +
+          heights[izU * cols + ix]) *
+        0.25;
+      /* positive when vertex sits in a valley / path dip / crevice */
+      const cavity = clamp01((avgNbr - y) * 95);
+      const nx = normAttr.getX(idx);
+      const ny = normAttr.getY(idx);
+      const nz = normAttr.getZ(idx);
+      /* cool-shadow tint on slopes turned away from the winter key sun & along the rolled snowbank lip */
+      const sunDot = clamp01(nx * keyDirX + ny * keyDirY + nz * keyDirZ);
+      const awaySlope = clamp01((0.76 - sunDot) * 2.0);
+      const edgeLip = 1 - smoothstep(0.001, 0.020, y);
+      const crest = clamp01((y - 0.012) / 0.062);
+
+      const shade = clamp01(cavity * 0.62 + awaySlope * 0.46 + edgeLip * 0.58);
+      /* bright powdery snow white on crests, natural cool winter blue-grey depth in hollows & rim */
+      const r = 0.94 + 0.05 * crest - shade * 0.25;
+      const g = 0.96 + 0.035 * crest - shade * 0.19;
+      const b = 0.99 + 0.01 * crest - shade * 0.10;
+      colors[idx * 3] = clamp01(r);
+      colors[idx * 3 + 1] = clamp01(g);
+      colors[idx * 3 + 2] = clamp01(b);
+    }
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+  const { normalMap, roughnessMap } = createSnowSurfaceTextures();
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: "#e9eff7",
     vertexColors: true,
-    roughness: 0.72,
-    roughnessMap: sparkleTex,
-    bumpMap: sparkleTex,
-    bumpScale: 0.004,
-    metalness: 0.03,
-    envMapIntensity: 0.85,
+    roughness: 0.92,
+    roughnessMap,
+    normalMap,
+    normalScale: new THREE.Vector2(0.95, 0.95),
+    metalness: 0.0,
+    sheen: 0.35,
+    sheenRoughness: 0.62,
+    sheenColor: new THREE.Color("#f0f7ff"),
+    envMapIntensity: 0.65,
   });
 
   const snowMesh = new THREE.Mesh(geo, mat);
   snowMesh.receiveShadow = true;
-  snowMesh.castShadow = false;
+  snowMesh.castShadow = true;
 
+  /* soft grounded contact-shadow skirt tucked directly beneath the scalloped snowbank rim */
+  const rimSegs = 96;
+  const rimPos = new Float32Array((rimSegs + 1) * 2 * 3);
+  const rimCol = new Float32Array((rimSegs + 1) * 2 * 4);
+  const rimIdx: number[] = [];
+  for (let i = 0; i <= rimSegs; i++) {
+    const t = (i / rimSegs) * Math.PI * 2;
+    const cu = Math.cos(t);
+    const sv = Math.sin(t);
+    const rInf = Math.max(Math.abs(cu), Math.abs(sv));
+    const rP = Math.pow(Math.pow(Math.abs(cu), P) + Math.pow(Math.abs(sv), P), 1 / P);
+    const sq = rP > 1e-6 ? rInf / rP : 1;
+    const ux = cu * sq;
+    const vz = sv * sq;
+    const rimScale = snowPerimeterScale(Math.atan2(vz, ux));
+    const bx = ux * SNOW_HX * rimScale;
+    const bz = vz * SNOW_HZ * rimScale;
+    const inner = i * 2;
+    const outer = inner + 1;
+    rimPos[inner * 3] = bx * 0.985;
+    rimPos[inner * 3 + 1] = 0.0012;
+    rimPos[inner * 3 + 2] = bz * 0.985;
+    rimPos[outer * 3] = bx * 1.055;
+    rimPos[outer * 3 + 1] = 0.0012;
+    rimPos[outer * 3 + 2] = bz * 1.055;
+
+    /* cool soft winter shadow right at the rim edge fading cleanly to transparent on the paper */
+    rimCol.set([0.20, 0.26, 0.38, 0.30], inner * 4);
+    rimCol.set([0.20, 0.26, 0.38, 0.0], outer * 4);
+    if (i < rimSegs) {
+      rimIdx.push(inner, outer, inner + 2, outer, outer + 2, inner + 2);
+    }
+  }
+  const rimGeo = new THREE.BufferGeometry();
+  rimGeo.setAttribute("position", new THREE.BufferAttribute(rimPos, 3));
+  rimGeo.setAttribute("color", new THREE.BufferAttribute(rimCol, 4));
+  rimGeo.setIndex(rimIdx);
+  const rimMat = new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+  const rimShadow = new THREE.Mesh(rimGeo, rimMat);
+  rimShadow.renderOrder = -2;
+
+  /* layered 3D snowbank pillows tucked behind the groves & along open perimeter edges for extra volume */
+  const moundGeos: THREE.BufferGeometry[] = [];
+  const moundSpecs: [number, number, number, number, number][] = [
+    [-0.28, -0.19, 0.13, 0.032, 0.068],
+    [0.29, -0.19, 0.13, 0.030, 0.068],
+    [0.02, -0.20, 0.15, 0.034, 0.065],
+    [-0.38, -0.01, 0.065, 0.018, 0.052],
+    [0.38, -0.02, 0.065, 0.018, 0.052],
+    [0.06, 0.205, 0.062, 0.013, 0.036],
+  ];
   const group = new THREE.Group();
+  group.add(rimShadow);
   group.add(snowMesh);
+
+  for (const [mx, mz, rx, ry, rz] of moundSpecs) {
+    const mGeo = new THREE.SphereGeometry(1, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56);
+    const mPos = mGeo.attributes.position as THREE.BufferAttribute;
+    const mCol = new Float32Array(mPos.count * 3);
+    for (let i = 0; i < mPos.count; i++) {
+      let vx = mPos.getX(i) * rx;
+      let vy = mPos.getY(i) * ry;
+      let vz = mPos.getZ(i) * rz;
+      /* gentle organic lumpiness so each drift feels wind-sculpted */
+      const lump = 1 + 0.12 * Math.sin(vx * 36 + vz * 28) + 0.08 * Math.cos(vz * 42 - vx * 22);
+      vx *= lump;
+      vz *= lump;
+      vy = Math.max(0, vy * (0.94 + 0.12 * Math.sin(vx * 24 - vz * 30)));
+      mPos.setXYZ(i, vx, vy, vz);
+    }
+    mGeo.computeVertexNormals();
+    const mNorm = mGeo.attributes.normal as THREE.BufferAttribute;
+    for (let i = 0; i < mPos.count; i++) {
+      const vy = mPos.getY(i);
+      const baseTuck = 1 - smoothstep(0, ry * 0.45, vy);
+      const sunDot = clamp01(mNorm.getX(i) * keyDirX + mNorm.getY(i) * keyDirY + mNorm.getZ(i) * keyDirZ);
+      const shade = clamp01(baseTuck * 0.50 + clamp01((0.76 - sunDot) * 1.8) * 0.42);
+      mCol[i * 3] = clamp01(0.97 - shade * 0.24);
+      mCol[i * 3 + 1] = clamp01(0.98 - shade * 0.18);
+      mCol[i * 3 + 2] = clamp01(1.0 - shade * 0.09);
+    }
+    mGeo.setAttribute("color", new THREE.BufferAttribute(mCol, 3));
+    moundGeos.push(mGeo);
+
+    const mound = new THREE.Mesh(mGeo, mat);
+    mound.position.set(mx, snowSurfaceY(mx, mz) - 0.008, mz);
+    mound.receiveShadow = true;
+    mound.castShadow = true;
+    group.add(mound);
+  }
 
   return {
     group,
@@ -910,42 +1113,123 @@ function createSnowLayer(): SnowLayer {
     },
     dispose() {
       geo.dispose();
+      rimGeo.dispose();
+      rimMat.dispose();
+      for (const g of moundGeos) g.dispose();
       mat.dispose();
-      sparkleTex.dispose();
+      normalMap.dispose();
+      roughnessMap.dispose();
     },
   };
 }
 
-/** Procedural tileable snow micro-grain & crystalline glint texture. */
-function createSnowSparkleTexture(): THREE.CanvasTexture {
+/**
+ * Generates seamless tileable snow normal & roughness maps:
+ * - Multi-octave wind-rippled fBM normal map so snow texture reads crisply even at phone distance
+ * - Matte powdery roughness map speckled with low-roughness ice-crystal glints
+ */
+function createSnowSurfaceTextures(): { normalMap: THREE.CanvasTexture; roughnessMap: THREE.CanvasTexture } {
   const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d")!;
-  const img = ctx.createImageData(size, size);
-  const d = img.data;
-  /* deterministic hash for crisp, repeatable snow grain + micro ice sparkles */
+  const height = new Float32Array(size * size);
+
+  /* deterministic integer hash for seamless periodic value noise */
+  const hash2 = (ix: number, iy: number, period: number, seed: number) => {
+    const x = ((ix % period) + period) % period;
+    const y = ((iy % period) + period) % period;
+    let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+
+  const smoothNoise = (u: number, v: number, periodX: number, periodY: number, seed: number) => {
+    const gx = u * periodX;
+    const gy = v * periodY;
+    const x0 = Math.floor(gx);
+    const y0 = Math.floor(gy);
+    const fx = gx - x0;
+    const fy = gy - y0;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const n00 = hash2(x0, y0, periodX, seed);
+    const n10 = hash2(x0 + 1, y0, periodX, seed);
+    const n01 = hash2(x0, y0 + 1, periodX, seed);
+    const n11 = hash2(x0 + 1, y0 + 1, periodX, seed);
+    const nx0 = n00 + (n10 - n00) * sx;
+    const nx1 = n01 + (n11 - n01) * sx;
+    return nx0 + (nx1 - nx0) * sy;
+  };
+
+  /* 4-octave wind-rippled snow fBM (anisotropic low octave for soft wind drifts + powdery clumps) */
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const h =
+        smoothNoise(u, v, 4, 8, 11) * 0.46 +
+        smoothNoise(u, v, 10, 12, 29) * 0.28 +
+        smoothNoise(u, v, 22, 22, 53) * 0.16 +
+        smoothNoise(u, v, 48, 48, 97) * 0.10;
+      height[y * size + x] = h;
+    }
+  }
+
+  /* convert heightfield into a seamless tangent-space normal map */
+  const normCanvas = document.createElement("canvas");
+  normCanvas.width = normCanvas.height = size;
+  const normCtx = normCanvas.getContext("2d")!;
+  const normImg = normCtx.createImageData(size, size);
+  const nd = normImg.data;
+  const strength = 5.5;
+  for (let y = 0; y < size; y++) {
+    const ym = (y - 1 + size) % size;
+    const yp = (y + 1) % size;
+    for (let x = 0; x < size; x++) {
+      const xm = (x - 1 + size) % size;
+      const xp = (x + 1) % size;
+      const dx = (height[y * size + xp] - height[y * size + xm]) * strength;
+      const dy = (height[yp * size + x] - height[ym * size + x]) * strength;
+      const invLen = 1 / Math.hypot(-dx, -dy, 1);
+      const i = (y * size + x) * 4;
+      nd[i] = Math.round(((-dx * invLen) * 0.5 + 0.5) * 255);
+      nd[i + 1] = Math.round(((-dy * invLen) * 0.5 + 0.5) * 255);
+      nd[i + 2] = Math.round((invLen * 0.5 + 0.5) * 255);
+      nd[i + 3] = 255;
+    }
+  }
+  normCtx.putImageData(normImg, 0, 0);
+  const normalMap = new THREE.CanvasTexture(normCanvas);
+  normalMap.wrapS = THREE.RepeatWrapping;
+  normalMap.wrapT = THREE.RepeatWrapping;
+  normalMap.anisotropy = 4;
+  normalMap.needsUpdate = true;
+
+  /* powdery matte roughness map with subtle crystalline ice sparkles */
+  const roughCanvas = document.createElement("canvas");
+  roughCanvas.width = roughCanvas.height = size;
+  const roughCtx = roughCanvas.getContext("2d")!;
+  const roughImg = roughCtx.createImageData(size, size);
+  const rd = roughImg.data;
   let seed = 1337;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
   for (let i = 0; i < size * size; i++) {
-    const base = 175 + Math.floor(rand() * 55);
-    /* occasional low-roughness ice crystal glint */
-    const glint = rand() > 0.972 ? 60 : base;
-    d[i * 4] = glint;
-    d[i * 4 + 1] = glint;
-    d[i * 4 + 2] = glint;
-    d[i * 4 + 3] = 255;
+    const powder = 205 + Math.floor(height[i] * 38);
+    const val = rand() > 0.976 ? 34 : powder;
+    rd[i * 4] = val;
+    rd[i * 4 + 1] = val;
+    rd[i * 4 + 2] = val;
+    rd[i * 4 + 3] = 255;
   }
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  return tex;
+  roughCtx.putImageData(roughImg, 0, 0);
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.wrapS = THREE.RepeatWrapping;
+  roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.anisotropy = 4;
+  roughnessMap.needsUpdate = true;
+
+  return { normalMap, roughnessMap };
 }
 
 /* ---------- golden reins between Santa's sleigh and the two reindeer ---------- */
@@ -1017,6 +1301,9 @@ function createCozySnowProps(): CozyProps {
     opacity: 0,
     depthWrite: false,
     blending: THREE.NormalBlending,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3,
   });
   disposables.push(boxGeo, cylGeo, coneGeo, sphereGeo, spillTex, spillGeo, spillMat);
 
@@ -1077,7 +1364,7 @@ function createCozySnowProps(): CozyProps {
     group.add(pivot);
 
     const spill = new THREE.Mesh(spillGeo, spillMat);
-    spill.rotation.x = -Math.PI / 2;
+    spill.quaternion.setFromUnitVectors(CIRCLE_NORMAL, snowSurfaceNormal(x, z));
     spill.scale.setScalar(0.19);
     spill.renderOrder = 2;
     group.add(spill);
