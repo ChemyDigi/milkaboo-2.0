@@ -20,18 +20,18 @@ export async function mountChristmasPreview(canvas: HTMLCanvasElement): Promise<
     powerPreference: "high-performance",
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor("#161d1c", 1);
 
   const stage = new THREE.Scene();
 
-  /* warm festive studio environment map matching ArEngine */
+  /* soft neutral-warm studio environment map matching ArEngine */
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = new THREE.Scene();
-  env.background = new THREE.Color("#262235");
+  env.background = new THREE.Color("#48474e");
   const addPanel = (color: string, pos: [number, number, number], scale: [number, number, number]) => {
     const g = new THREE.PlaneGeometry(1, 1);
     const m = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
@@ -43,10 +43,11 @@ export async function mountChristmasPreview(canvas: HTMLCanvasElement): Promise<
     return { g, m };
   };
   const panels = [
-    addPanel("#fff4dc", [0, 5, 2], [9, 9, 1]),
-    addPanel("#ff82c4", [-5, 2, 1], [6, 5, 1]),
-    addPanel("#ffe082", [5, 2.5, 1], [6, 5, 1]),
-    addPanel("#82e8ff", [2, 1, -5], [5, 4, 1]),
+    addPanel("#fffaf0", [0, 5, 2], [9, 9, 1]),
+    addPanel("#f0e6ec", [-5, 2, 1], [6, 5, 1]),
+    addPanel("#f5efe4", [5, 2.5, 1], [6, 5, 1]),
+    addPanel("#e4edf2", [2, 1, -5], [5, 4, 1]),
+    addPanel("#edeae6", [0, -4, 2], [8, 8, 1]),
     addPanel("#ffffff", [0, 2, 6], [7, 4, 1]),
   ];
   const envRt = pmrem.fromScene(env, 0.045);

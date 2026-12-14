@@ -58,35 +58,35 @@ type Item = {
  */
 const ITEMS: Item[] = [
   /* center hero tree & gifts */
-  { piece: "tree", x: 0.0, z: -0.095, height: 0.345, turn: 0.25, spillColor: "#ffbe4d", spillSize: 0.30, revealOrder: 0.14 },
-  { piece: "giftBox1", x: -0.056, z: -0.015, height: 0.050, turn: 0.35, spillColor: "#ff5a79", spillSize: 0.11, revealOrder: 0.36 },
-  { piece: "giftBox2", x: 0.048, z: -0.012, height: 0.048, turn: -0.45, spillColor: "#ff4f6e", spillSize: 0.11, revealOrder: 0.40 },
+  { piece: "tree", x: 0.0, z: -0.095, height: 0.345, turn: 0.25, spillColor: "#f0d7a8", spillSize: 0.30, revealOrder: 0.14 },
+  { piece: "giftBox1", x: -0.056, z: -0.015, height: 0.050, turn: 0.35, spillColor: "#e6b0ba", spillSize: 0.11, revealOrder: 0.36 },
+  { piece: "giftBox2", x: 0.048, z: -0.012, height: 0.048, turn: -0.45, spillColor: "#e6aeb8", spillSize: 0.11, revealOrder: 0.40 },
   { piece: "giftBox4", x: -0.006, z: 0.008, height: 0.040, turn: 0.18, revealOrder: 0.44 },
-  { piece: "giftBox3", x: 0.092, z: -0.052, height: 0.044, turn: 0.55, spillColor: "#4de8a4", spillSize: 0.10, revealOrder: 0.42 },
+  { piece: "giftBox3", x: 0.092, z: -0.052, height: 0.044, turn: 0.55, spillColor: "#b4dec8", spillSize: 0.10, revealOrder: 0.42 },
   { piece: "giftBag2", x: -0.096, z: -0.058, height: 0.056, turn: 0.40, revealOrder: 0.38 },
 
   /* back-left evergreen grove */
-  { piece: "tree", x: -0.34, z: -0.175, height: 0.265, turn: 1.4, spillColor: "#ffd257", spillSize: 0.22, revealOrder: 0.22 },
+  { piece: "tree", x: -0.34, z: -0.175, height: 0.265, turn: 1.4, spillColor: "#f0dfb2", spillSize: 0.22, revealOrder: 0.22 },
   { piece: "tree", x: -0.39, z: -0.045, height: 0.185, turn: 3.1, revealOrder: 0.28 },
   { piece: "tree", x: -0.225, z: -0.20, height: 0.195, turn: 4.5, revealOrder: 0.24 },
   { piece: "tree", x: -0.125, z: -0.19, height: 0.155, turn: 0.9, revealOrder: 0.20 },
 
   /* left hero zone: Milka Boo cow mascot, snowman, waving elf & boba cups */
-  { piece: "cow", x: -0.225, z: -0.035, height: 0.185, turn: 0.32, lively: true, spillColor: "#ff9ed6", spillSize: 0.24, revealOrder: 0.30 },
-  { piece: "snowman", x: -0.125, z: 0.095, height: 0.148, turn: 0.26, lively: true, spillColor: "#9ee4ff", spillSize: 0.17, revealOrder: 0.48 },
-  { piece: "elf", x: -0.315, z: 0.035, height: 0.122, turn: 0.56, spillColor: "#5ef0a8", spillSize: 0.15, revealOrder: 0.46 },
-  { piece: "cup3", x: -0.215, z: 0.125, height: 0.084, turn: 0.22, lively: true, spillColor: "#ffb86b", spillSize: 0.13, revealOrder: 0.56 },
-  { piece: "cup6", x: -0.17, z: 0.165, height: 0.074, turn: -0.24, lively: true, spillColor: "#ff7eb8", spillSize: 0.12, revealOrder: 0.62 },
-  { piece: "gingerbread", x: -0.015, z: 0.135, height: 0.076, turn: 0.12, lively: true, spillColor: "#ffae44", spillSize: 0.12, revealOrder: 0.58 },
+  { piece: "cow", x: -0.225, z: -0.035, height: 0.185, turn: 0.32, lively: true, spillColor: "#ebd0e0", spillSize: 0.24, revealOrder: 0.30 },
+  { piece: "snowman", x: -0.125, z: 0.095, height: 0.148, turn: 0.26, lively: true, spillColor: "#cde2ee", spillSize: 0.17, revealOrder: 0.48 },
+  { piece: "elf", x: -0.315, z: 0.035, height: 0.122, turn: 0.56, spillColor: "#badec9", spillSize: 0.15, revealOrder: 0.46 },
+  { piece: "cup3", x: -0.215, z: 0.125, height: 0.084, turn: 0.22, lively: true, spillColor: "#ecd2b4", spillSize: 0.13, revealOrder: 0.56 },
+  { piece: "cup6", x: -0.17, z: 0.165, height: 0.074, turn: -0.24, lively: true, spillColor: "#e8c4d6", spillSize: 0.12, revealOrder: 0.62 },
+  { piece: "gingerbread", x: -0.015, z: 0.135, height: 0.076, turn: 0.12, lively: true, spillColor: "#ebd0ac", spillSize: 0.12, revealOrder: 0.58 },
   { piece: "candyCane", x: -0.365, z: 0.095, height: 0.098, turn: 0.5, lean: 0.14, revealOrder: 0.54 },
 
   /* back-right evergreen grove framing Santa's sleigh */
-  { piece: "tree", x: 0.34, z: -0.175, height: 0.255, turn: 2.3, spillColor: "#ff88bb", spillSize: 0.22, revealOrder: 0.24 },
+  { piece: "tree", x: 0.34, z: -0.175, height: 0.255, turn: 2.3, spillColor: "#e8c8d8", spillSize: 0.22, revealOrder: 0.24 },
   { piece: "tree", x: 0.395, z: -0.085, height: 0.195, turn: 4.8, revealOrder: 0.30 },
   { piece: "tree", x: 0.185, z: -0.205, height: 0.17, turn: 1.1, revealOrder: 0.22 },
 
   /* right foreground festive accents */
-  { piece: "cup2", x: 0.215, z: 0.155, height: 0.082, turn: -0.35, lively: true, spillColor: "#d98cff", spillSize: 0.13, revealOrder: 0.64 },
+  { piece: "cup2", x: 0.215, z: 0.155, height: 0.082, turn: -0.35, lively: true, spillColor: "#dac6e6", spillSize: 0.13, revealOrder: 0.64 },
   { piece: "giftBox5", x: 0.285, z: 0.145, height: 0.040, turn: -0.4, revealOrder: 0.68 },
   { piece: "candyCane", x: 0.355, z: 0.10, height: 0.095, turn: -0.6, lean: -0.14, revealOrder: 0.66 },
 ];
@@ -179,7 +179,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   ]);
   const disposables: { dispose(): void }[] = [];
 
-  /* boost colour saturation, contrast, and PBR sheen on every loaded GLB material */
+  /* keep natural GLB albedo colours with balanced PBR roughness & gentle env reflections */
   const upgradedMats = new Set<THREE.Material>();
   const pieces = new Map<string, { mesh: THREE.Mesh; height: number }>();
 
@@ -194,25 +194,19 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
       if (mat && !upgradedMats.has(mat)) {
         upgradedMats.add(mat);
         if (mat.map) {
-          const sat = isCow ? 1.12 : isBoba ? 1.35 : 1.42;
-          const contrast = isCow ? 1.03 : isBoba ? 1.08 : 1.10;
-          const vibrantMap = saturateTexture(mat.map, sat, contrast);
-          if (vibrantMap) {
-            mat.map.dispose();
-            mat.map = vibrantMap;
-            disposables.push(vibrantMap);
-          }
+          mat.map.anisotropy = 4;
+          mat.map.needsUpdate = true;
         }
         if (isCow) {
           /* preserve the cow's cute soft vinyl/plush shading and normal/roughness maps */
-          mat.roughness = 0.62;
+          mat.roughness = 0.68;
           mat.metalness = 0.02;
-          mat.envMapIntensity = 0.9;
+          mat.envMapIntensity = 0.6;
         } else {
-          /* richer satin holiday paint & glossy boba cup finish */
-          mat.roughness = isBoba ? 0.28 : 0.48;
-          mat.metalness = isBoba ? 0.05 : 0.07;
-          mat.envMapIntensity = isBoba ? 1.3 : 1.12;
+          /* natural satin holiday paint & gentle boba cup sheen */
+          mat.roughness = isBoba ? 0.36 : 0.58;
+          mat.metalness = isBoba ? 0.04 : 0.04;
+          mat.envMapIntensity = isBoba ? 0.85 : 0.72;
         }
         mat.needsUpdate = true;
       }
@@ -264,11 +258,11 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   table.rotation.x = Math.PI / 2;
   root.add(table);
 
-  /* ---------- warm cozy festive lighting vs crisp winter snow ---------- */
-  const hemi = new THREE.HemisphereLight("#eef6ff", "#889bd4", 1.18);
+  /* ---------- soft, natural festive lighting balanced for real camera feeds ---------- */
+  const hemi = new THREE.HemisphereLight("#f4f6fa", "#c8ccd6", 1.05);
   table.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight("#fff1d4", 1.85);
+  const keyLight = new THREE.DirectionalLight("#fff7eb", 1.45);
   keyLight.position.set(-0.42, 1.35, 0.82);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
@@ -283,47 +277,47 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   keyLight.shadow.radius = 3.0;
   table.add(keyLight);
 
-  /* soft cool winter rim + warm rosy rim for rich depth */
-  const pinkRim = new THREE.DirectionalLight("#ff98cc", 0.58);
+  /* gentle neutral-warm & neutral-cool rim fills for subtle depth without colour casts */
+  const pinkRim = new THREE.DirectionalLight("#f5e8ef", 0.26);
   pinkRim.position.set(-0.9, 0.6, -0.75);
   table.add(pinkRim);
 
-  const winterRim = new THREE.DirectionalLight("#8ad8ff", 0.68);
+  const winterRim = new THREE.DirectionalLight("#e6eff7", 0.32);
   winterRim.position.set(0.95, 0.72, -0.55);
   table.add(winterRim);
 
-  /* warm practical point lights: central tree, corner lanterns & top draped fairy garland */
-  const treeWarmLight = new THREE.PointLight("#ffc454", 1.05, 1.25, 1.6);
+  /* subtle warm practical point lights: central tree, corner lanterns & top draped fairy garland */
+  const treeWarmLight = new THREE.PointLight("#ffe2b3", 0.55, 1.25, 1.6);
   treeWarmLight.position.set(0, 0.22, -0.05);
   table.add(treeWarmLight);
 
-  const leftLanternLight = new THREE.PointLight("#ffae42", 0.85, 0.85, 1.7);
+  const leftLanternLight = new THREE.PointLight("#ffd699", 0.45, 0.85, 1.7);
   leftLanternLight.position.set(-0.33, 0.095, 0.17);
   table.add(leftLanternLight);
 
-  const rightLanternLight = new THREE.PointLight("#ffae42", 0.85, 0.85, 1.7);
+  const rightLanternLight = new THREE.PointLight("#ffd699", 0.45, 0.85, 1.7);
   rightLanternLight.position.set(0.33, 0.095, 0.17);
   table.add(rightLanternLight);
 
-  const topGarlandLight = new THREE.PointLight("#ffd27d", 0.72, 1.45, 1.5);
+  const topGarlandLight = new THREE.PointLight("#ffe6bd", 0.40, 1.45, 1.5);
   topGarlandLight.position.set(0, 0.52, -0.26);
   table.add(topGarlandLight);
 
   /* ---------- emissive materials for bulbs & central tree star topper ---------- */
   const baseMat = piece("tree").mesh.material as THREE.MeshStandardMaterial;
   const bulbGlow = baseMat.clone();
-  bulbGlow.emissive.set("#fff2cc");
+  bulbGlow.emissive.set("#fff4dc");
   bulbGlow.emissiveMap = baseMat.map;
-  bulbGlow.emissiveIntensity = 1.65;
-  bulbGlow.roughness = 0.24;
+  bulbGlow.emissiveIntensity = 1.05;
+  bulbGlow.roughness = 0.28;
   disposables.push(bulbGlow);
 
   const starGlow = baseMat.clone();
-  starGlow.emissive.set("#ffd447");
+  starGlow.emissive.set("#f2dc94");
   starGlow.emissiveMap = baseMat.map;
-  starGlow.emissiveIntensity = 1.15;
-  starGlow.roughness = 0.20;
-  starGlow.metalness = 0.28;
+  starGlow.emissiveIntensity = 0.75;
+  starGlow.roughness = 0.24;
+  starGlow.metalness = 0.24;
   disposables.push(starGlow);
 
   /* ---------- seamless card grounding: shadow catcher + sculpted 3D snow blanket ---------- */
@@ -506,10 +500,10 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   sleighPivot.add(sleighCrew);
   table.add(sleighPivot);
 
-  /* warm golden spill beneath Santa's sleigh */
+  /* soft warm spill beneath Santa's sleigh */
   const sleighSpillMat = new THREE.MeshBasicMaterial({
     map: spillTexture,
-    color: "#ffbe55",
+    color: "#f0d7a8",
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -568,11 +562,11 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   disposables.push(dot, sparkGeometry, sparkMaterial);
 
   const TINTS: [number, number, number][] = [
-    [1.0, 0.85, 0.34], /* warm gold */
-    [1.0, 0.96, 0.86], /* starlight white */
-    [1.0, 0.52, 0.82], /* Milka Boo pink */
-    [1.0, 0.42, 0.48], /* festive berry red */
-    [0.55, 0.92, 1.0], /* icy snow blue */
+    [1.0, 0.91, 0.64], /* soft gold */
+    [1.0, 0.97, 0.92], /* starlight white */
+    [0.96, 0.75, 0.88], /* soft blush pink */
+    [0.94, 0.66, 0.68], /* soft berry */
+    [0.78, 0.92, 0.98], /* soft ice blue */
   ];
   let nextSpark = 0;
   const emit = (x: number, y: number, z: number, spread: number, rise: number, span: number) => {
@@ -616,27 +610,27 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
 
     /* gently adapt scene lighting balance to real room brightness & warmth */
     if (ambientLight) {
-      const lumaScale = 0.90 + clamp01(ambientLight.luma) * 0.25;
+      const lumaScale = 0.90 + clamp01(ambientLight.luma) * 0.22;
       const maxC = Math.max(0.01, ambientLight.r, ambientLight.g, ambientLight.b);
       tintColor.setRGB(
-        0.70 * 1.0 + 0.30 * (ambientLight.r / maxC),
-        0.70 * 0.945 + 0.30 * (ambientLight.g / maxC),
-        0.70 * 0.835 + 0.30 * (ambientLight.b / maxC),
+        0.72 * 1.0 + 0.28 * (ambientLight.r / maxC),
+        0.72 * 0.97 + 0.28 * (ambientLight.g / maxC),
+        0.72 * 0.92 + 0.28 * (ambientLight.b / maxC),
       );
       keyLight.color.copy(tintColor);
-      keyLight.intensity = 1.85 * lumaScale;
-      hemi.intensity = 1.15 * lumaScale;
+      keyLight.intensity = 1.45 * lumaScale;
+      hemi.intensity = 1.02 * lumaScale;
     }
 
     /* warm cosy point lights breathing softly like real candlelight & lanterns */
     const lit = clamp01(presence * 2.1);
-    treeWarmLight.intensity = lit * (1.05 + 0.24 * Math.sin(time * 2.8));
+    treeWarmLight.intensity = lit * (0.55 + 0.12 * Math.sin(time * 2.8));
     treeWarmLight.position.z = -0.05 * fit;
-    leftLanternLight.intensity = lit * (0.85 + 0.16 * Math.sin(time * 5.2 + 0.7) + 0.08 * Math.sin(time * 11.3));
+    leftLanternLight.intensity = lit * (0.45 + 0.08 * Math.sin(time * 5.2 + 0.7) + 0.04 * Math.sin(time * 11.3));
     leftLanternLight.position.z = 0.17 * fit;
-    rightLanternLight.intensity = lit * (0.85 + 0.16 * Math.sin(time * 4.7 + 2.4) + 0.08 * Math.sin(time * 10.7));
+    rightLanternLight.intensity = lit * (0.45 + 0.08 * Math.sin(time * 4.7 + 2.4) + 0.04 * Math.sin(time * 10.7));
     rightLanternLight.position.z = 0.17 * fit;
-    topGarlandLight.intensity = lit * (0.72 + 0.16 * Math.sin(time * 2.4 + 1.5));
+    topGarlandLight.intensity = lit * (0.40 + 0.08 * Math.sin(time * 2.4 + 1.5));
     topGarlandLight.position.set(0, topGarlandY(0, fit) - 0.04, -HZ * fit * 0.86);
 
     /* scale point sizes to the card's current world size */
@@ -689,7 +683,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
         s.spill.position.y = s.baseY * snowGrown + 0.0055;
         s.spill.position.z = s.item.z * fit;
         const pulse = 0.8 + 0.2 * Math.sin(time * 2.5 + s.phase);
-        s.spillMat.opacity = grown * 0.52 * pulse;
+        s.spillMat.opacity = grown * 0.22 * pulse;
       }
 
       if (grown > 0 && !s.popped) {
@@ -709,7 +703,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     sleighPivot.rotation.y = (1 - sleighGrown) * 0.65;
     sleighSpill.visible = sleighGrown > 0.05;
     sleighSpill.position.set(SLEIGH_POS.x, sleighBaseY * snowGrown + 0.0055, SLEIGH_POS.z * fit);
-    sleighSpillMat.opacity = sleighGrown * 0.48 * (0.85 + 0.15 * Math.sin(time * 2.9));
+    sleighSpillMat.opacity = sleighGrown * 0.22 * (0.85 + 0.15 * Math.sin(time * 2.9));
     reindeerTeam.forEach((deer, i) => {
       /* subtle joyful prancing / nodding on the snow */
       const step = Math.max(0, Math.sin(time * 3.6 + i * 1.8));
@@ -735,9 +729,9 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     aoMaterial.opacity = shadowAlpha * 0.85;
     shadowCatcherMat.opacity = 0.24 * shadowAlpha;
 
-    /* vivid glowing bulbs & golden star */
-    bulbGlow.emissiveIntensity = t < 0.5 ? 0.6 : 1.55 + 0.55 * Math.sin(time * 3.4);
-    starGlow.emissiveIntensity = 1.0 + 0.45 * Math.sin(time * 4.2);
+    /* softly glowing bulbs & golden star */
+    bulbGlow.emissiveIntensity = t < 0.5 ? 0.45 : 1.0 + 0.28 * Math.sin(time * 3.4);
+    starGlow.emissiveIntensity = 0.70 + 0.25 * Math.sin(time * 4.2);
 
     /* 4 corner anchor brackets shimmer crisply on lock-in, then fade out */
     cornerAnchors.update(time, t, fit);
@@ -828,12 +822,12 @@ function createSnowLayer(): SnowLayer {
       uvs[idx * 2] = (x / SNOW_HX) * 2.5;
       uvs[idx * 2 + 1] = (z / SNOW_HZ) * 2.0;
 
-      /* subtle icy-blue tint in lower snow valleys & pure warm-white snow crests */
+      /* subtle cool-white shading in lower snow valleys & crisp white snow crests */
       const crest = clamp01(y / 0.036);
-      const warmCenter = Math.exp(-((x * x) / 0.14 + (z * z) / 0.10)) * 0.04;
-      colors[idx * 3] = 0.89 + 0.11 * crest + warmCenter;
-      colors[idx * 3 + 1] = 0.925 + 0.075 * crest + warmCenter * 0.5;
-      colors[idx * 3 + 2] = 0.985 + 0.015 * crest;
+      const warmCenter = Math.exp(-((x * x) / 0.14 + (z * z) / 0.10)) * 0.02;
+      colors[idx * 3] = 0.93 + 0.07 * crest + warmCenter;
+      colors[idx * 3 + 1] = 0.95 + 0.05 * crest + warmCenter * 0.5;
+      colors[idx * 3 + 2] = 0.98 + 0.02 * crest;
     }
   }
 
@@ -969,10 +963,10 @@ function createCozySnowProps(): CozyProps {
   const rockMat = new THREE.MeshStandardMaterial({ color: "#685950", roughness: 0.88, metalness: 0.02 });
   const snowCapMat = new THREE.MeshStandardMaterial({ color: "#f9fbff", roughness: 0.74, metalness: 0.02 });
   const amberGlassMat = new THREE.MeshStandardMaterial({
-    color: "#ffd98a",
-    emissive: "#ff9b26",
-    emissiveIntensity: 2.3,
-    roughness: 0.18,
+    color: "#f7dfb0",
+    emissive: "#eba854",
+    emissiveIntensity: 1.4,
+    roughness: 0.22,
     metalness: 0.05,
   });
   disposables.push(ironMat, woodMat, rockMat, snowCapMat, amberGlassMat);
@@ -982,7 +976,7 @@ function createCozySnowProps(): CozyProps {
   const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
   const coneGeo = new THREE.ConeGeometry(1, 1, 4);
   const sphereGeo = new THREE.SphereGeometry(1, 10, 8);
-  const spillTex = radialTexture((r) => 0.42 * Math.pow(1 - r, 2.2), [255, 180, 68]);
+  const spillTex = radialTexture((r) => 0.36 * Math.pow(1 - r, 2.2), [255, 212, 148]);
   const spillGeo = new THREE.CircleGeometry(1, 20);
   const spillMat = new THREE.MeshBasicMaterial({
     map: spillTex,
@@ -1162,7 +1156,7 @@ function createCozySnowProps(): CozyProps {
   return {
     group,
     update(time, revealTime, snowGrown, fit) {
-      const flicker = 2.05 + 0.38 * Math.sin(time * 5.8) + 0.18 * Math.sin(time * 13.1);
+      const flicker = 1.35 + 0.22 * Math.sin(time * 5.8) + 0.10 * Math.sin(time * 13.1);
       amberGlassMat.emissiveIntensity = flicker;
 
       let maxLanternGrown = 0;
@@ -1177,7 +1171,7 @@ function createCozySnowProps(): CozyProps {
           e.spill.position.set(e.x, e.baseY * snowGrown + 0.0055, e.z * fit);
         }
       }
-      spillMat.opacity = maxLanternGrown * (0.68 + 0.12 * Math.sin(time * 5.2));
+      spillMat.opacity = maxLanternGrown * (0.36 + 0.08 * Math.sin(time * 5.2));
     },
     dispose() {
       for (const d of disposables) d.dispose();
@@ -1268,7 +1262,7 @@ function createCornerAnchorMarkers(): CornerAnchorMarkers {
   const barGeo = new THREE.PlaneGeometry(1, 1);
   const dotGeo = new THREE.CircleGeometry(0.012, 16);
   const bracketMat = new THREE.MeshBasicMaterial({
-    color: "#ffe27a",
+    color: "#f2e0a8",
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -1276,7 +1270,7 @@ function createCornerAnchorMarkers(): CornerAnchorMarkers {
     side: THREE.DoubleSide,
   });
   const dotMat = new THREE.MeshBasicMaterial({
-    color: "#ff85c8",
+    color: "#e6b3cf",
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -1356,14 +1350,14 @@ function createFairyLights(): FairyLights {
   };
   const bulbs: Bulb[] = [];
 
-  const WARM_GOLD: [number, number, number] = [1.0, 0.84, 0.34];
-  const AMBER: [number, number, number] = [1.0, 0.68, 0.24];
+  const WARM_GOLD: [number, number, number] = [1.0, 0.90, 0.62];
+  const AMBER: [number, number, number] = [1.0, 0.80, 0.50];
   const TREE_PALETTE: [number, number, number][] = [
-    [1.0, 0.86, 0.32], /* warm gold */
-    [1.0, 0.30, 0.42], /* ruby red */
-    [1.0, 0.72, 0.26], /* cozy amber */
-    [1.0, 0.50, 0.80], /* Milka Boo pink */
-    [0.34, 0.94, 0.66], /* emerald */
+    [1.0, 0.91, 0.62], /* soft gold */
+    [0.95, 0.60, 0.64], /* soft berry red */
+    [1.0, 0.82, 0.56], /* soft amber */
+    [0.95, 0.72, 0.86], /* soft blush pink */
+    [0.64, 0.88, 0.76], /* soft emerald */
   ];
 
   /* 1. Draped warm golden fairy lights along the top edge of the upright writing half */
@@ -1664,62 +1658,6 @@ function createSnow3D(): Snow3D {
 }
 
 /* ---------- texture utilities ---------- */
-
-/**
- * Boosts colour saturation and contrast of a GLB albedo texture once at load time, while
- * protecting bright neutral whites (like snow caps, the snowman & the cow's coat) from clipping.
- */
-function saturateTexture(source: THREE.Texture, satBoost: number, contrast: number): THREE.CanvasTexture | null {
-  const img = source.image as HTMLImageElement | ImageBitmap | HTMLCanvasElement | undefined;
-  if (!img) return null;
-  const w = "naturalWidth" in img ? img.naturalWidth || img.width : img.width;
-  const h = "naturalHeight" in img ? img.naturalHeight || img.height : img.height;
-  if (!w || !h) return null;
-
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  ctx.drawImage(img, 0, 0, w, h);
-
-  const imgData = ctx.getImageData(0, 0, w, h);
-  const d = imgData.data;
-  for (let i = 0; i < d.length; i += 4) {
-    let r = d[i] / 255;
-    let g = d[i + 1] / 255;
-    let b = d[i + 2] / 255;
-
-    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-    const maxC = Math.max(r, g, b);
-    const minC = Math.min(r, g, b);
-    const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
-
-    const whiteGuard = Math.max(0, 1 - Math.max(0, luma - 0.85) * 4);
-    const boost = 1 + (satBoost - 1) * (1 - sat * 0.28) * whiteGuard;
-    r = luma + (r - luma) * boost;
-    g = luma + (g - luma) * boost;
-    b = luma + (b - luma) * boost;
-
-    r = (r - 0.5) * contrast + 0.51;
-    g = (g - 0.5) * contrast + 0.51;
-    b = (b - 0.5) * contrast + 0.51;
-
-    d[i] = Math.max(0, Math.min(255, Math.round(r * 255)));
-    d[i + 1] = Math.max(0, Math.min(255, Math.round(g * 255)));
-    d[i + 2] = Math.max(0, Math.min(255, Math.round(b * 255)));
-  }
-  ctx.putImageData(imgData, 0, 0);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.flipY = source.flipY;
-  tex.wrapS = source.wrapS;
-  tex.wrapT = source.wrapT;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  return tex;
-}
 
 /** A small square texture of one colour whose opacity depends only on distance from the centre (r = 0..1). */
 function radialTexture(alpha: (r: number) => number, rgb: [number, number, number]): THREE.CanvasTexture {

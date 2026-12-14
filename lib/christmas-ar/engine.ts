@@ -85,8 +85,8 @@ export class ArEngine {
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.autoClear = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -422,14 +422,14 @@ function projectCorner(anchor: THREE.Group, camera: THREE.Camera, x: number, y: 
 }
 
 /**
- * Generates a warm, colourful festive studio environment map procedurally so PBR models
- * get lively specular sheen and soft coloured reflections with zero extra asset fetches.
+ * Generates a soft, neutral-warm studio environment map procedurally so PBR models
+ * get natural reflections without strong colour casts or extra asset fetches.
  */
 function createFestiveEnvMap(renderer: THREE.WebGLRenderer): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const env = new THREE.Scene();
-  env.background = new THREE.Color("#2a1e3d");
+  env.background = new THREE.Color("#48474e");
 
   const panel = (color: string, pos: [number, number, number], scale: [number, number, number]) => {
     const geo = new THREE.PlaneGeometry(1, 1);
@@ -443,12 +443,12 @@ function createFestiveEnvMap(renderer: THREE.WebGLRenderer): THREE.Texture {
   };
 
   const parts = [
-    panel("#fff4dc", [0, 5, 2], [9, 9, 1]),       /* warm golden ceiling key */
-    panel("#ff82c4", [-5, 2, 1], [6, 5, 1]),      /* Milka Boo festive pink rim */
-    panel("#ffe082", [5, 2.5, 1], [6, 5, 1]),     /* warm amber fairy-light rim */
-    panel("#7ef5d4", [2, 1, -5], [5, 4, 1]),      /* subtle mint/winter back highlight */
-    panel("#ffb3d9", [0, -4, 2], [8, 8, 1]),      /* warm paper bounce from below */
-    panel("#ffffff", [0, 2, 6], [7, 4, 1]),       /* crisp front fill */
+    panel("#fffaf0", [0, 5, 2], [9, 9, 1]),       /* soft warm-white ceiling key */
+    panel("#f0e6ec", [-5, 2, 1], [6, 5, 1]),      /* subtle blush left fill */
+    panel("#f5efe4", [5, 2.5, 1], [6, 5, 1]),     /* subtle warm cream right fill */
+    panel("#e4edf2", [2, 1, -5], [5, 4, 1]),      /* soft cool back highlight */
+    panel("#edeae6", [0, -4, 2], [8, 8, 1]),      /* neutral card paper bounce from below */
+    panel("#ffffff", [0, 2, 6], [7, 4, 1]),       /* clean front fill */
   ];
 
   const rt = pmrem.fromScene(env, 0.045);
