@@ -157,19 +157,22 @@ function FacebookIcon({ className }: { className?: string }) {
   );
 }
 
-function YouTubeIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M21.2 8.2a2.5 2.5 0 0 0-1.8-1.8C17.8 6 12 6 12 6s-5.8 0-7.4.4a2.5 2.5 0 0 0-1.8 1.8C2.4 9.8 2.4 12 2.4 12s0 2.2.4 3.8a2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.4.4 7.4.4s5.8 0 7.4-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-3.8.4-3.8s0-2.2-.4-3.8ZM10.1 14.8V9.2L15 12l-4.9 2.8Z" />
-    </svg>
-  );
-}
-
 const SOCIAL_LINKS = [
-  { label: "Instagram", href: "https://instagram.com", Icon: InstagramIcon },
-  { label: "TikTok", href: "https://tiktok.com", Icon: TikTokIcon },
-  { label: "Facebook", href: "https://facebook.com", Icon: FacebookIcon },
-  { label: "YouTube", href: "https://youtube.com", Icon: YouTubeIcon },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/milkaboosrilanka",
+    Icon: InstagramIcon,
+  },
+  {
+    label: "TikTok",
+    href: "https://www.tiktok.com/@milkaboosrilanka",
+    Icon: TikTokIcon,
+  },
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/MilkaBooSriLanka",
+    Icon: FacebookIcon,
+  },
 ] as const;
 
 export default function Footer() {
