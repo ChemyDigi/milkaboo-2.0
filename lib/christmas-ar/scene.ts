@@ -425,7 +425,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
         transparent: true,
         opacity: 0,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: THREE.NormalBlending,
       });
       disposables.push(spillMat);
       spill = new THREE.Mesh(spillGeometry, spillMat);
@@ -507,7 +507,7 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     transparent: true,
     opacity: 0,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
   });
   const sleighSpill = new THREE.Mesh(spillGeometry, sleighSpillMat);
   sleighSpill.rotation.x = -Math.PI / 2;
@@ -538,28 +538,58 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
   disposables.push(fairyLights);
 
   /* ---------- magical festive sparkles ---------- */
-  const dot = radialTexture((r) => Math.pow(1 - r, 2.2), [255, 255, 255]);
   const sparkPos = new Float32Array(SPARKS * 3);
   const sparkCol = new Float32Array(SPARKS * 3);
+  const sparkAlpha = new Float32Array(SPARKS);
   const sparkVel = new Float32Array(SPARKS * 3);
   const sparkLife = new Float32Array(SPARKS);
   const sparkSpan = new Float32Array(SPARKS).fill(1);
-  const sparkTint = new Float32Array(SPARKS * 3);
   const sparkGeometry = new THREE.BufferGeometry();
   sparkGeometry.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3));
-  sparkGeometry.setAttribute("color", new THREE.BufferAttribute(sparkCol, 3));
-  const sparkMaterial = new THREE.PointsMaterial({
-    map: dot,
-    vertexColors: true,
+  sparkGeometry.setAttribute("aColor", new THREE.BufferAttribute(sparkCol, 3));
+  sparkGeometry.setAttribute("aAlpha", new THREE.BufferAttribute(sparkAlpha, 1));
+  const sparkMaterial = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
+    uniforms: {
+      uScale: { value: 300 },
+    },
+    vertexShader: `
+      attribute vec3 aColor;
+      attribute float aAlpha;
+      uniform float uScale;
+      varying vec3 vColor;
+      varying float vAlpha;
+      void main() {
+        vColor = aColor;
+        vAlpha = aAlpha;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float dist = max(0.2, -mv.z);
+        gl_PointSize = clamp((0.036 * uScale) / dist, 1.5, 36.0) * step(0.01, aAlpha);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying float vAlpha;
+      void main() {
+        if (vAlpha <= 0.005) discard;
+        vec2 d = gl_PointCoord - 0.5;
+        float r = length(d) * 2.0;
+        if (r > 1.0) discard;
+        float core = exp(-r * r * 12.0);
+        float halo = pow(1.0 - r, 2.2) * 0.65;
+        vec3 col = mix(vColor, vec3(1.0, 0.99, 0.95), clamp(core * 1.1, 0.0, 1.0));
+        gl_FragColor = vec4(col, clamp(core + halo, 0.0, 1.0) * vAlpha);
+      }
+    `,
   });
   const sparks = new THREE.Points(sparkGeometry, sparkMaterial);
   sparks.frustumCulled = false;
   sparks.renderOrder = 5;
   table.add(sparks);
-  disposables.push(dot, sparkGeometry, sparkMaterial);
+  disposables.push(sparkGeometry, sparkMaterial);
 
   const TINTS: [number, number, number][] = [
     [1.0, 0.91, 0.64], /* soft gold */
@@ -580,7 +610,8 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     sparkVel[i * 3 + 2] = (Math.random() - 0.5) * spread;
     sparkLife[i] = 1;
     sparkSpan[i] = span * (0.6 + Math.random() * 0.85);
-    sparkTint.set(TINTS[(Math.random() * TINTS.length) | 0], i * 3);
+    sparkCol.set(TINTS[(Math.random() * TINTS.length) | 0], i * 3);
+    sparkAlpha[i] = 0;
   };
 
   /* ---------- lush swirling 3D snowfall over the entire winter wonderland ---------- */
@@ -635,7 +666,8 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
 
     /* scale point sizes to the card's current world size */
     root.getWorldScale(worldScale);
-    sparkMaterial.size = 0.044 * worldScale.x;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    sparkMaterial.uniforms.uScale.value = worldScale.x * window.innerHeight * dpr * 0.52;
 
     /* sculpted snow blanket blooms smoothly upward out of the card first */
     const snowGrown = smoothstep(0, SNOW_BLOOM, t);
@@ -751,19 +783,20 @@ export async function createChristmasScene(): Promise<ChristmasScene> {
     }
 
     for (let i = 0; i < SPARKS; i++) {
-      if (sparkLife[i] <= 0) continue;
+      if (sparkLife[i] <= 0) {
+        sparkAlpha[i] = 0;
+        continue;
+      }
       sparkLife[i] = Math.max(0, sparkLife[i] - dt / sparkSpan[i]);
       sparkPos[i * 3] += sparkVel[i * 3] * dt;
       sparkPos[i * 3 + 1] += sparkVel[i * 3 + 1] * dt;
       sparkPos[i * 3 + 2] += sparkVel[i * 3 + 2] * dt;
       const life = sparkLife[i];
-      const shine = Math.min(1, (1 - life) * 8) * life * (0.78 + 0.22 * Math.sin(time * 28 + i));
-      sparkCol[i * 3] = sparkTint[i * 3] * shine;
-      sparkCol[i * 3 + 1] = sparkTint[i * 3 + 1] * shine;
-      sparkCol[i * 3 + 2] = sparkTint[i * 3 + 2] * shine;
+      sparkAlpha[i] = Math.min(1, (1 - life) * 8) * life * (0.78 + 0.22 * Math.sin(time * 28 + i));
     }
     sparkGeometry.attributes.position.needsUpdate = true;
-    sparkGeometry.attributes.color.needsUpdate = true;
+    sparkGeometry.attributes.aColor.needsUpdate = true;
+    sparkGeometry.attributes.aAlpha.needsUpdate = true;
 
     /* rich swirling 3D snow across the whole diorama */
     snow3D.update(time, dt, clamp01(presence * 1.8), fit, worldScale.x);
@@ -983,7 +1016,7 @@ function createCozySnowProps(): CozyProps {
     transparent: true,
     opacity: 0,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
   });
   disposables.push(boxGeo, cylGeo, coneGeo, sphereGeo, spillTex, spillGeo, spillMat);
 
@@ -1266,7 +1299,7 @@ function createCornerAnchorMarkers(): CornerAnchorMarkers {
     transparent: true,
     opacity: 0,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
     side: THREE.DoubleSide,
   });
   const dotMat = new THREE.MeshBasicMaterial({
@@ -1274,7 +1307,7 @@ function createCornerAnchorMarkers(): CornerAnchorMarkers {
     transparent: true,
     opacity: 0,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
     side: THREE.DoubleSide,
   });
 
@@ -1476,7 +1509,7 @@ function createFairyLights(): FairyLights {
   const mat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
     uniforms: {
       uTime: { value: 0 },
       uScale: { value: 300 },
@@ -1507,11 +1540,12 @@ function createFairyLights(): FairyLights {
         vec2 d = gl_PointCoord - 0.5;
         float r = length(d) * 2.0;
         if (r > 1.0) discard;
-        float core = exp(-r * r * 14.0);
-        float halo = pow(1.0 - r, 2.3) * 0.72;
-        float star = (exp(-abs(d.x) * 18.0 - r * 3.8) + exp(-abs(d.y) * 18.0 - r * 3.8)) * (1.0 - r);
-        vec3 rgb = vColor * (halo + star * 0.30) + vec3(1.0, 0.98, 0.92) * core * 0.95;
-        gl_FragColor = vec4(rgb * vPulse, 1.0);
+        float core = exp(-r * r * 18.0);
+        float halo = pow(1.0 - r, 2.6) * 0.62;
+        float star = (exp(-abs(d.x) * 20.0 - r * 4.0) + exp(-abs(d.y) * 20.0 - r * 4.0)) * (1.0 - r) * 0.28;
+        float alpha = clamp(core + halo + star, 0.0, 1.0) * vPulse;
+        vec3 col = mix(vColor, vec3(1.0, 0.99, 0.94), clamp(core * 1.15, 0.0, 1.0));
+        gl_FragColor = vec4(col, alpha);
       }
     `,
   });
