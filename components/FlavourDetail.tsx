@@ -170,23 +170,48 @@ export default function FlavourDetail({ flavour }: Props) {
         style={{ backgroundColor: flavour.domeColor }}
       />
 
-      {/* Top-Right Agrumea-Style MENU Pill + Accent Circle */}
-      <div className="fixed top-5 sm:top-7 right-5 sm:right-9 z-50">
+      {/* Left-Side Storybook Flavour-Matched Back Button */}
+      <div className="fixed left-4 sm:left-8 top-1/2 -translate-y-1/2 z-50">
         <Link
           href="/menu"
-          className="group inline-flex items-center gap-2 focus:outline-none"
-          aria-label="Back to Menu Showcase"
+          aria-label="Back to Menu"
+          style={{
+            backgroundColor: `${flavour.softBg}E8`,
+            borderColor: `${flavour.drinkColor}55`,
+            boxShadow: `0 10px 26px ${flavour.domeColor}24, inset 0 1px 0 rgba(255,255,255,0.85)`,
+          }}
+          className="group inline-flex items-center gap-2.5 rounded-full border-2 p-1.5 pr-4 sm:pr-5 backdrop-blur-md no-underline transition-all duration-300 hover:-translate-x-1 hover:scale-[1.03] active:scale-95"
         >
-          <span className="inline-flex items-center justify-center rounded-full border border-[#3B2622]/75 bg-white/85 px-5 sm:px-6 h-10 sm:h-11 text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-[#2B1D1B] transition-all duration-300 group-hover:bg-[#2B1D1B] group-hover:text-[#FAF4EC]">
-            MENU
+          <span
+            style={{
+              backgroundColor: flavour.drinkColor,
+              boxShadow: `0 4px 12px ${flavour.drinkColor}55`,
+            }}
+            className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-white transition-transform duration-300 group-hover:-translate-x-0.5"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <path
+                d="M14.5 10H5.5M5.5 10L9.8 5.7M5.5 10L9.8 14.3"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </span>
           <span
-            className="inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full text-[#FAF4EC] shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:rotate-45"
-            style={{ backgroundColor: flavour.accentColor }}
+            style={{
+              fontFamily: "var(--font-bherisi), sans-serif",
+              color: flavour.domeColor,
+            }}
+            className="font-bherisi text-base sm:text-lg font-normal tracking-wide leading-none pt-0.5"
           >
-            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-current" aria-hidden="true">
-              <path d="M8 1L10.2 5.8L15 8L10.2 10.2L8 15L5.8 10.2L1 8L5.8 5.8L8 1Z" />
-            </svg>
+            Back
           </span>
         </Link>
       </div>
