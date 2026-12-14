@@ -240,12 +240,11 @@ export default function Hero() {
 
   const scrollTo = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    const target = document.querySelector<HTMLElement>(id);
-    if (!target) return;
+    const targetY = id === "#journey" ? window.innerHeight * 1.8 : 0;
     if (lenis) {
-      lenis.scrollTo(target, { offset: 0, duration: 1.5 });
+      lenis.scrollTo(targetY, { duration: 2.8 });
     } else {
-      target.scrollIntoView({ behavior: "smooth" });
+      window.scrollTo({ top: targetY, behavior: "smooth" });
     }
   };
 
@@ -254,7 +253,7 @@ export default function Hero() {
       ref={sectionRef}
       id="top"
       aria-label="Milka Boo Hero"
-      className="relative z-10 w-full min-h-[100svh] overflow-hidden bg-transparent select-none"
+      className="fixed inset-0 z-20 w-full h-[100svh] overflow-hidden bg-transparent select-none"
     >
       {/* Fallback / Instant Full-HD Poster Frame (zero flash of black) */}
       <img
@@ -262,10 +261,6 @@ export default function Hero() {
         alt="Milka Boo Cow Stall"
         fetchPriority="high"
         aria-hidden="true"
-        style={{
-          maskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
-        }}
         className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-300 ${isReady ? "opacity-0" : "opacity-100"
           }`}
       />
@@ -274,10 +269,6 @@ export default function Hero() {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        style={{
-          maskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
-        }}
         className="absolute inset-0 w-full h-full pointer-events-none"
       />
 

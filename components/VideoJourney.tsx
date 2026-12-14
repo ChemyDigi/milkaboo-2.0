@@ -188,7 +188,7 @@ export default function VideoJourney() {
             },
           });
           const CRAWL = PER_SECOND * SLOW;
-          let pos = 0; /* scroll laid out so far */
+          let pos = 180; /* reserve first 180vh for lush, silky Hero -> Cloud Sea -> Journey handoff */
           let from = 0; /* and the video time it reaches */
           let slow = false;
           /* play on to `to`, at `rate` % of scroll per second of video */
