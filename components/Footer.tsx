@@ -10,12 +10,13 @@ const EXPLORE_LINKS = [
   { label: "Showcase", href: "/#journey" },
 ] as const;
 
-const SUPPORT_LINKS = [
-  { label: "FAQs", href: "/about#faq" },
-  { label: "Delivery & Pickup", href: "/menu" },
-  { label: "Terms & Conditions", href: "/about" },
-  { label: "Privacy Policy", href: "/about" },
-] as const;
+const CONTACT_INFO = {
+  address: "83, Ward Place, Colombo 07",
+  phoneDisplay: "070 165 5655",
+  phoneHref: "tel:+94701655655",
+  email: "info@edinboroughfoods.com",
+  emailHref: "mailto:info@edinboroughfoods.com",
+} as const;
 
 function LeafIcon({ className }: { className?: string }) {
   return (
@@ -258,15 +259,15 @@ export default function Footer() {
               top: "35.5%",
               width: "66.2%",
               height: "43.0%",
-              gridTemplateColumns: "0.92fr 1.05fr 1.38fr",
+              gridTemplateColumns: "0.86fr 1.24fr 1.26fr",
             }}
           >
             {/* Column 1: Explore */}
             <div
-              className="flex h-[84%] flex-col items-center justify-center border-r"
+              className="flex h-[84%] flex-col items-center justify-start border-r"
               style={{
                 borderColor: "rgba(182, 138, 98, 0.28)",
-                padding: "0.3cqw 1.4cqw",
+                padding: "1.1cqw 1.4cqw 0.3cqw",
               }}
             >
               <LeafIcon className="mb-[0.3cqw] h-[2.1cqw] w-[2.1cqw]" />
@@ -303,12 +304,12 @@ export default function Footer() {
               </ul>
             </div>
 
-            {/* Column 2: Support */}
+            {/* Column 2: Contact Us */}
             <div
-              className="flex h-[84%] flex-col items-center justify-center border-r"
+              className="flex h-[84%] flex-col items-center justify-start border-r"
               style={{
                 borderColor: "rgba(182, 138, 98, 0.28)",
-                padding: "0.3cqw 1.5cqw",
+                padding: "1.1cqw 1.35cqw 0.3cqw",
               }}
             >
               <HeadsetIcon className="mb-[0.3cqw] h-[2.1cqw] w-[2.1cqw]" />
@@ -321,35 +322,42 @@ export default function Footer() {
                   marginBottom: "0.85cqw",
                 }}
               >
-                Support
+                Contact Us
               </h2>
               <ul
-                className="flex flex-col font-lato"
+                className="flex flex-col items-center text-center font-lato"
                 style={{
-                  gap: "0.52cqw",
-                  fontSize: "1.12cqw",
+                  gap: "0.75cqw",
+                  fontSize: "clamp(11.5px, 1.14cqw, 17px)",
                   lineHeight: 1.28,
                   color: "#3c2747",
                 }}
               >
-                {SUPPORT_LINKS.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+                <li className="font-medium">{CONTACT_INFO.address}</li>
+                <li>
+                  <a
+                    href={CONTACT_INFO.phoneHref}
+                    className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
+                  >
+                    {CONTACT_INFO.phoneDisplay}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={CONTACT_INFO.emailHref}
+                    className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
+                  >
+                    {CONTACT_INFO.email}
+                  </a>
+                </li>
               </ul>
             </div>
 
             {/* Column 3: Stay Updated! */}
             <div
-              className="flex h-[84%] flex-col items-center justify-center text-center"
+              className="flex h-[84%] flex-col items-center justify-start text-center"
               style={{
-                padding: "0.3cqw 1.8cqw",
+                padding: "1.1cqw 1.8cqw 0.3cqw",
               }}
             >
               <EnvelopeIcon className="mb-[0.3cqw] h-[2.1cqw] w-[2.1cqw]" />
@@ -541,7 +549,7 @@ export default function Footer() {
               boxShadow: "0 12px 28px rgba(68, 42, 18, 0.14)",
             }}
           >
-            <div className="grid grid-cols-2 gap-6 pb-6 border-b border-[#d7a660]/30">
+            <div className="grid grid-cols-1 gap-6 pb-6 border-b border-[#d7a660]/30 sm:grid-cols-2">
               <div className="flex flex-col items-center gap-2 text-center">
                 <LeafIcon className="h-6 w-6" />
                 <h2 className="font-bherisi text-xl font-normal text-[#3b1f47]">
@@ -550,7 +558,10 @@ export default function Footer() {
                 <ul className="flex flex-col gap-2 font-lato text-sm text-[#3c2747]">
                   {EXPLORE_LINKS.map((item) => (
                     <li key={item.label}>
-                      <Link href={item.href} className="font-medium no-underline">
+                      <Link
+                        href={item.href}
+                        className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
+                      >
                         {item.label}
                       </Link>
                     </li>
@@ -561,16 +572,26 @@ export default function Footer() {
               <div className="flex flex-col items-center gap-2 text-center">
                 <HeadsetIcon className="h-6 w-6" />
                 <h2 className="font-bherisi text-xl font-normal text-[#3b1f47]">
-                  Support
+                  Contact Us
                 </h2>
-                <ul className="flex flex-col gap-2 font-lato text-sm text-[#3c2747]">
-                  {SUPPORT_LINKS.map((item) => (
-                    <li key={item.label}>
-                      <Link href={item.href} className="font-medium no-underline">
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
+                <ul className="flex flex-col items-center gap-2.5 font-lato text-sm text-[#3c2747]">
+                  <li className="font-medium">{CONTACT_INFO.address}</li>
+                  <li>
+                    <a
+                      href={CONTACT_INFO.phoneHref}
+                      className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
+                    >
+                      {CONTACT_INFO.phoneDisplay}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={CONTACT_INFO.emailHref}
+                      className="break-all font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
+                    >
+                      {CONTACT_INFO.email}
+                    </a>
+                  </li>
                 </ul>
               </div>
             </div>
