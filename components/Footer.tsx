@@ -11,7 +11,7 @@ const EXPLORE_LINKS = [
 ] as const;
 
 const SUPPORT_LINKS = [
-  { label: "FAQs", href: "/about" },
+  { label: "FAQs", href: "/about#faq" },
   { label: "Delivery & Pickup", href: "/menu" },
   { label: "Terms & Conditions", href: "/about" },
   { label: "Privacy Policy", href: "/about" },
