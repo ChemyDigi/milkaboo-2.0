@@ -382,7 +382,43 @@ export default function VideoJourney() {
           };
           gsap.ticker.add(sync);
 
+          /* If navigated to /#journey, jump straight to Step 01 ("Fresh Milk, Magic Begins") */
+          const scrollToJourneyStart = () => {
+            if (window.location.hash !== "#journey") return;
+            const firstStop = stops[0];
+            if (!firstStop) return;
+            const targetY =
+              trigger.start +
+              ((firstStop.freeze + 2) / total) * (trigger.end - trigger.start);
+            firstStop.armed = false;
+            target = firstStop.at;
+            if (video.readyState >= 1) {
+              try {
+                video.currentTime = firstStop.at;
+                current = firstStop.at;
+              } catch {
+                // ignore seek errors before metadata
+              }
+            }
+            const lenis = lenisRef.current;
+            if (lenis) {
+              lenis.scrollTo(targetY, { immediate: true, force: true });
+            } else {
+              window.scrollTo(0, targetY);
+            }
+            ScrollTrigger.update();
+          };
+
+          if (window.location.hash === "#journey") {
+            requestAnimationFrame(() => {
+              ScrollTrigger.refresh();
+              scrollToJourneyStart();
+            });
+          }
+          window.addEventListener("hashchange", scrollToJourneyStart);
+
           return () => {
+            window.removeEventListener("hashchange", scrollToJourneyStart);
             gsap.ticker.remove(sync);
             if (locked) unlock();
           };
