@@ -161,7 +161,7 @@ export default function FlavourDetail({ flavour }: Props) {
         sizes="100vw"
         aria-hidden="true"
         draggable={false}
-        className="object-cover object-center pointer-events-none select-none z-0"
+        className="object-cover object-bottom pointer-events-none select-none z-0"
       />
 
       {/* Top flavour accent hairline */}

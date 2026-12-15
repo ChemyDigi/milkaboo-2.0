@@ -189,373 +189,108 @@ export default function Footer() {
 
   return (
     <footer className="relative z-10 w-full overflow-hidden select-none bg-transparent">
-      {/* Main Content Wrapper */}
-      <div className="relative z-10 mx-auto max-w-[1480px] px-2 pt-2 pb-16 sm:px-4 md:pt-4 md:pb-24">
-        {/* ============================================================
+        {/* Main Content Wrapper — proportional bottom padding keeps cow & rocks anchored to the meadow grass across all desktop widths */}
+        <div className="relative z-10 mx-auto w-full max-w-[1680px] px-3 pt-4 pb-6 sm:px-5 md:px-[2.5vw] md:pt-6 md:pb-[clamp(1rem,3.2vw,3.5rem)]">
+          {/* ============================================================
             DESKTOP / TABLET: Illustrated Signboard with cqw-scaled content
            ============================================================ */}
-        <div
-          className="relative mx-auto hidden w-full md:block"
-          style={{
-            aspectRatio: "1024 / 473",
-            containerType: "inline-size",
-          }}
-        >
-          {/* Base transparent signboard + cow + branch illustration */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/footer-signboard.png"
-            alt="Milka Boo wooden signboard with cute purple cow holding bubble tea"
-            className="pointer-events-none h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(68,42,18,0.18)]"
-          />
-
-          {/* Left Wooden Plaque: Milka Boo Logo + Tagline */}
           <div
-            className="absolute flex flex-col items-center justify-center text-center"
+            className="relative mx-auto hidden w-full md:block"
             style={{
-              left: "10.3%",
-              top: "29.5%",
-              width: "11.1%",
-              height: "24.8%",
-              padding: "0.7cqw 0.4cqw 0.4cqw",
+              aspectRatio: "1024 / 473",
+              containerType: "inline-size",
             }}
           >
-            <Link
-              href="/"
-              aria-label="Milka Boo Home"
-              className="flex flex-col items-center transition-transform duration-200 hover:scale-[1.03]"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/logo.png"
-                alt="Milka Boo"
-                className="h-auto object-contain"
-                style={{
-                  width: "6.3cqw",
-                  filter: "drop-shadow(0 1px 2px rgba(60, 28, 12, 0.14))",
-                }}
-              />
-            </Link>
-            <p
-              className="font-jamoa leading-[1.02] tracking-wide"
-              style={{
-                marginTop: "0.35cqw",
-                fontSize: "1.06cqw",
-                color: "#432215",
-                textShadow: "0 1px 0 rgba(255, 240, 218, 0.55)",
-              }}
-            >
-              Happiness
-              <br />
-              in Every Cup
-            </p>
-          </div>
-
-          {/* Inside the Large Hanging Cream Signboard: 3-Column Content */}
-          <div
-            className="absolute grid items-center"
-            style={{
-              left: "24.2%",
-              top: "35.5%",
-              width: "66.2%",
-              height: "43.0%",
-              gridTemplateColumns: "0.86fr 1.24fr 1.26fr",
-            }}
-          >
-            {/* Column 1: Explore */}
-            <div
-              className="flex h-[84%] flex-col items-center justify-start border-r"
-              style={{
-                borderColor: "rgba(182, 138, 98, 0.28)",
-                padding: "1.1cqw 1.4cqw 0.3cqw",
-              }}
-            >
-              <LeafIcon className="mb-[0.3cqw] h-[2.1cqw] w-[2.1cqw]" />
-              <h2
-                className="font-bherisi text-center font-normal tracking-wide"
-                style={{
-                  fontSize: "1.95cqw",
-                  lineHeight: 1.15,
-                  color: "#3b1f47",
-                  marginBottom: "0.85cqw",
-                }}
-              >
-                Explore
-              </h2>
-              <ul
-                className="flex flex-col font-lato"
-                style={{
-                  gap: "0.52cqw",
-                  fontSize: "1.12cqw",
-                  lineHeight: 1.28,
-                  color: "#3c2747",
-                }}
-              >
-                {EXPLORE_LINKS.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Column 2: Contact Us */}
-            <div
-              className="flex h-[84%] flex-col items-center justify-start border-r"
-              style={{
-                borderColor: "rgba(182, 138, 98, 0.28)",
-                padding: "1.1cqw 1.35cqw 0.3cqw",
-              }}
-            >
-              <HeadsetIcon className="mb-[0.3cqw] h-[2.1cqw] w-[2.1cqw]" />
-              <h2
-                className="font-bherisi text-center font-normal tracking-wide"
-                style={{
-                  fontSize: "1.95cqw",
-                  lineHeight: 1.15,
-                  color: "#3b1f47",
-                  marginBottom: "0.85cqw",
-                }}
-              >
-                Contact Us
-              </h2>
-              <ul
-                className="flex flex-col items-center text-center font-lato"
-                style={{
-                  gap: "0.75cqw",
-                  fontSize: "clamp(11.5px, 1.14cqw, 17px)",
-                  lineHeight: 1.28,
-                  color: "#3c2747",
-                }}
-              >
-                <li className="font-medium">{CONTACT_INFO.address}</li>
-                <li>
-                  <a
-                    href={CONTACT_INFO.phoneHref}
-                    className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
-                  >
-                    {CONTACT_INFO.phoneDisplay}
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={CONTACT_INFO.emailHref}
-                    className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
-                  >
-                    {CONTACT_INFO.email}
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 3: Stay Updated! */}
-            <div
-              className="flex h-[84%] flex-col items-center justify-start text-center"
-              style={{
-                padding: "1.1cqw 1.8cqw 0.3cqw",
-              }}
-            >
-              <EnvelopeIcon className="mb-[0.3cqw] h-[2.1cqw] w-[2.1cqw]" />
-              <h2
-                className="font-bherisi font-normal tracking-wide"
-                style={{
-                  fontSize: "1.95cqw",
-                  lineHeight: 1.15,
-                  color: "#3b1f47",
-                  marginBottom: "0.45cqw",
-                }}
-              >
-                Stay Updated!
-              </h2>
-              <p
-                className="font-lato"
-                style={{
-                  fontSize: "1.0cqw",
-                  lineHeight: 1.32,
-                  color: "#4a3357",
-                  maxWidth: "18cqw",
-                  marginBottom: "0.75cqw",
-                }}
-              >
-                Get the latest flavours, updates, and special offers!
-              </p>
-
-              {/* Newsletter Pill Input */}
-              {subscribed ? (
-                <div
-                  className="flex w-full max-w-[20.5cqw] items-center justify-center rounded-full font-lato font-semibold"
-                  style={{
-                    height: "2.8cqw",
-                    fontSize: "0.98cqw",
-                    backgroundColor: "#f3e4fe",
-                    color: "#6b21a8",
-                    padding: "0 1cqw",
-                  }}
-                >
-                  Thanks for joining our meadow!
-                </div>
-              ) : (
-                <form
-                  onSubmit={handleSubmit}
-                  className="flex w-full max-w-[20.5cqw] items-center rounded-full bg-white"
-                  style={{
-                    height: "2.85cqw",
-                    padding: "0.24cqw 0.26cqw 0.24cqw 1.05cqw",
-                    boxShadow: "0 4px 12px rgba(96, 52, 128, 0.12)",
-                  }}
-                >
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email"
-                    aria-label="Email address"
-                    className="min-w-0 flex-1 bg-transparent font-lato outline-none placeholder:text-[#a291ae]"
-                    style={{
-                      fontSize: "0.96cqw",
-                      color: "#3b1f47",
-                    }}
-                  />
-                  <button
-                    type="submit"
-                    aria-label="Subscribe"
-                    className="flex shrink-0 items-center justify-center rounded-full text-white transition-transform duration-150 hover:scale-105 active:scale-95"
-                    style={{
-                      width: "2.35cqw",
-                      height: "2.35cqw",
-                      background:
-                        "linear-gradient(135deg, #b86be8 0%, #8f35d4 100%)",
-                      boxShadow: "0 2px 6px rgba(143, 53, 212, 0.35)",
-                    }}
-                  >
-                    <svg
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      style={{ width: "1.1cqw", height: "1.1cqw" }}
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5"
-                        stroke="currentColor"
-                        strokeWidth="2.1"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                </form>
-              )}
-
-              {/* Social Icons Row */}
-              <div
-                className="flex items-center justify-center"
-                style={{
-                  gap: "1cqw",
-                  marginTop: "0.9cqw",
-                }}
-              >
-                {SOCIAL_LINKS.map(({ label, href, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={label}
-                    className="flex items-center justify-center rounded-full transition-transform duration-150 hover:-translate-y-0.5 hover:scale-105"
-                    style={{
-                      width: "2.65cqw",
-                      height: "2.65cqw",
-                      backgroundColor: "#efd8fb",
-                      color: "#3b1f47",
-                      boxShadow: "0 2px 6px rgba(96, 52, 128, 0.1)",
-                    }}
-                  >
-                    <Icon className="h-[1.35cqw] w-[1.35cqw]" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ============================================================
-            MOBILE: Illustrated Header + Scalloped Cream Signboard Card
-           ============================================================ */}
-        <div className="mx-auto flex max-w-md flex-col items-center md:hidden">
-          <div
-            className="relative w-full"
-            style={{ aspectRatio: "1024 / 473", containerType: "inline-size" }}
-          >
+            {/* Base transparent signboard + cow + branch illustration */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/footer-signboard.png"
               alt="Milka Boo wooden signboard with cute purple cow holding bubble tea"
-              className="pointer-events-none h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(68,42,18,0.16)]"
+              className="pointer-events-none h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(68,42,18,0.18)]"
             />
-            {/* Plaque Logo on mobile */}
+
+            {/* Left Wooden Plaque: Milka Boo Logo + Tagline */}
             <div
-              className="absolute flex flex-col items-center justify-center"
+              className="absolute flex flex-col items-center justify-center text-center"
               style={{
                 left: "10.3%",
                 top: "29.5%",
                 width: "11.1%",
                 height: "24.8%",
+                padding: "0.7cqw 0.4cqw 0.4cqw",
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/logo.png"
-                alt="Milka Boo"
-                className="w-[74%] h-auto object-contain"
-              />
-            </div>
-            {/* Tagline inside cream board on mobile */}
-            <div
-              className="absolute flex flex-col items-center justify-center text-center px-3"
-              style={{
-                left: "24%",
-                top: "35.5%",
-                width: "66%",
-                height: "43%",
-              }}
-            >
-              <span
-                className="font-jamoa"
-                style={{ fontSize: "4.8cqw", color: "#3b1f47", lineHeight: 1.1 }}
+              <Link
+                href="/"
+                aria-label="Milka Boo Home"
+                className="flex flex-col items-center transition-transform duration-200 hover:scale-[1.03]"
               >
-                Happiness in Every Cup
-              </span>
-              <span
-                className="font-lato mt-1"
-                style={{ fontSize: "2.6cqw", color: "#684e75" }}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/logo.png"
+                  alt="Milka Boo"
+                  className="h-auto object-contain"
+                  style={{
+                    width: "6.3cqw",
+                    filter: "drop-shadow(0 1px 2px rgba(60, 28, 12, 0.14))",
+                  }}
+                />
+              </Link>
+              <p
+                className="font-jamoa leading-[1.02] tracking-wide"
+                style={{
+                  marginTop: "0.35cqw",
+                  fontSize: "1.06cqw",
+                  color: "#432215",
+                  textShadow: "0 1px 0 rgba(255, 240, 218, 0.55)",
+                }}
               >
-                Handcrafted meadow bubble tea
-              </span>
+                Happiness
+                <br />
+                in Every Cup
+              </p>
             </div>
-          </div>
 
-          {/* Mobile Signboard Links Card */}
-          <div
-            className="mt-4 w-full rounded-[28px] px-6 py-7"
-            style={{
-              backgroundColor: "#fcecd9",
-              border: "3px solid #d7a660",
-              boxShadow: "0 12px 28px rgba(68, 42, 18, 0.14)",
-            }}
-          >
-            <div className="grid grid-cols-1 gap-6 pb-6 border-b border-[#d7a660]/30 sm:grid-cols-2">
-              <div className="flex flex-col items-center gap-2 text-center">
-                <LeafIcon className="h-6 w-6" />
-                <h2 className="font-bherisi text-xl font-normal text-[#3b1f47]">
+            {/* Inside the Large Hanging Cream Signboard: 3-Column Content */}
+            <div
+              className="absolute grid items-center"
+              style={{
+                left: "24.2%",
+                top: "35.5%",
+                width: "66.2%",
+                height: "43.0%",
+                gridTemplateColumns: "0.86fr 1.24fr 1.26fr",
+              }}
+            >
+              {/* Column 1: Explore */}
+              <div
+                className="flex h-[84%] flex-col items-center justify-start border-r"
+                style={{
+                  borderColor: "rgba(182, 138, 98, 0.28)",
+                  padding: "1.1cqw 1.4cqw 0.3cqw",
+                }}
+              >
+                <LeafIcon className="mb-[0.3cqw] h-[2.1cqw] w-[2.1cqw]" />
+                <h2
+                  className="font-bherisi text-center font-normal tracking-wide"
+                  style={{
+                    fontSize: "1.95cqw",
+                    lineHeight: 1.15,
+                    color: "#3b1f47",
+                    marginBottom: "0.85cqw",
+                  }}
+                >
                   Explore
                 </h2>
-                <ul className="flex flex-col gap-2 font-lato text-sm text-[#3c2747]">
+                <ul
+                  className="flex flex-col font-lato"
+                  style={{
+                    gap: "0.52cqw",
+                    fontSize: "1.12cqw",
+                    lineHeight: 1.28,
+                    color: "#3c2747",
+                  }}
+                >
                   {EXPLORE_LINKS.map((item) => (
                     <li key={item.label}>
                       <Link
@@ -569,12 +304,35 @@ export default function Footer() {
                 </ul>
               </div>
 
-              <div className="flex flex-col items-center gap-2 text-center">
-                <HeadsetIcon className="h-6 w-6" />
-                <h2 className="font-bherisi text-xl font-normal text-[#3b1f47]">
+              {/* Column 2: Contact Us */}
+              <div
+                className="flex h-[84%] flex-col items-center justify-start border-r"
+                style={{
+                  borderColor: "rgba(182, 138, 98, 0.28)",
+                  padding: "1.1cqw 1.35cqw 0.3cqw",
+                }}
+              >
+                <HeadsetIcon className="mb-[0.3cqw] h-[2.1cqw] w-[2.1cqw]" />
+                <h2
+                  className="font-bherisi text-center font-normal tracking-wide"
+                  style={{
+                    fontSize: "1.95cqw",
+                    lineHeight: 1.15,
+                    color: "#3b1f47",
+                    marginBottom: "0.85cqw",
+                  }}
+                >
                   Contact Us
                 </h2>
-                <ul className="flex flex-col items-center gap-2.5 font-lato text-sm text-[#3c2747]">
+                <ul
+                  className="flex flex-col items-center text-center font-lato"
+                  style={{
+                    gap: "0.75cqw",
+                    fontSize: "clamp(11.5px, 1.14cqw, 17px)",
+                    lineHeight: 1.28,
+                    color: "#3c2747",
+                  }}
+                >
                   <li className="font-medium">{CONTACT_INFO.address}</li>
                   <li>
                     <a
@@ -587,101 +345,362 @@ export default function Footer() {
                   <li>
                     <a
                       href={CONTACT_INFO.emailHref}
-                      className="break-all font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
+                      className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
                     >
                       {CONTACT_INFO.email}
                     </a>
                   </li>
                 </ul>
               </div>
+
+              {/* Column 3: Stay Updated! */}
+              <div
+                className="flex h-[84%] flex-col items-center justify-start text-center"
+                style={{
+                  padding: "1.1cqw 1.8cqw 0.3cqw",
+                }}
+              >
+                <EnvelopeIcon className="mb-[0.3cqw] h-[2.1cqw] w-[2.1cqw]" />
+                <h2
+                  className="font-bherisi font-normal tracking-wide"
+                  style={{
+                    fontSize: "1.95cqw",
+                    lineHeight: 1.15,
+                    color: "#3b1f47",
+                    marginBottom: "0.45cqw",
+                  }}
+                >
+                  Stay Updated!
+                </h2>
+                <p
+                  className="font-lato"
+                  style={{
+                    fontSize: "1.0cqw",
+                    lineHeight: 1.32,
+                    color: "#4a3357",
+                    maxWidth: "18cqw",
+                    marginBottom: "0.75cqw",
+                  }}
+                >
+                  Get the latest flavours, updates, and special offers!
+                </p>
+
+                {/* Newsletter Pill Input */}
+                {subscribed ? (
+                  <div
+                    className="flex w-full max-w-[20.5cqw] items-center justify-center rounded-full font-lato font-semibold"
+                    style={{
+                      height: "2.8cqw",
+                      fontSize: "0.98cqw",
+                      backgroundColor: "#f3e4fe",
+                      color: "#6b21a8",
+                      padding: "0 1cqw",
+                    }}
+                  >
+                    Thanks for joining our meadow!
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleSubmit}
+                    className="flex w-full max-w-[20.5cqw] items-center rounded-full bg-white"
+                    style={{
+                      height: "2.85cqw",
+                      padding: "0.24cqw 0.26cqw 0.24cqw 1.05cqw",
+                      boxShadow: "0 4px 12px rgba(96, 52, 128, 0.12)",
+                    }}
+                  >
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your email"
+                      aria-label="Email address"
+                      className="min-w-0 flex-1 bg-transparent font-lato outline-none placeholder:text-[#a291ae]"
+                      style={{
+                        fontSize: "0.96cqw",
+                        color: "#3b1f47",
+                      }}
+                    />
+                    <button
+                      type="submit"
+                      aria-label="Subscribe"
+                      className="flex shrink-0 items-center justify-center rounded-full text-white transition-transform duration-150 hover:scale-105 active:scale-95"
+                      style={{
+                        width: "2.35cqw",
+                        height: "2.35cqw",
+                        background:
+                          "linear-gradient(135deg, #b86be8 0%, #8f35d4 100%)",
+                        boxShadow: "0 2px 6px rgba(143, 53, 212, 0.35)",
+                      }}
+                    >
+                      <svg
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        style={{ width: "1.1cqw", height: "1.1cqw" }}
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5"
+                          stroke="currentColor"
+                          strokeWidth="2.1"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </form>
+                )}
+
+                {/* Social Icons Row */}
+                <div
+                  className="flex items-center justify-center"
+                  style={{
+                    gap: "1cqw",
+                    marginTop: "0.9cqw",
+                  }}
+                >
+                  {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={label}
+                      className="flex items-center justify-center rounded-full transition-transform duration-150 hover:-translate-y-0.5 hover:scale-105"
+                      style={{
+                        width: "2.65cqw",
+                        height: "2.65cqw",
+                        backgroundColor: "#efd8fb",
+                        color: "#3b1f47",
+                        boxShadow: "0 2px 6px rgba(96, 52, 128, 0.1)",
+                      }}
+                    >
+                      <Icon className="h-[1.35cqw] w-[1.35cqw]" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+            {/* Desktop Copyright nestled cleanly in the open bottom-center grass gap between cow & rocks */}
+            <div
+              className="absolute inset-x-0 flex justify-center"
+              style={{ bottom: "1.8%" }}
+            >
+              <p
+                className="rounded-full font-lato font-bold tracking-wide"
+                style={{
+                  padding: "0.35cqw 1.6cqw",
+                  fontSize: "1.05cqw",
+                  color: "#2a1b36",
+                  background:
+                    "radial-gradient(ellipse at center, rgba(255, 253, 224, 0.88) 0%, rgba(255, 253, 224, 0.35) 60%, rgba(255, 253, 224, 0) 100%)",
+                  textShadow: "0 1px 6px rgba(255, 255, 240, 0.9)",
+                }}
+              >
+                © 2026 Milka Boo. All rights reserved.
+              </p>
+            </div>
+          </div>
+
+          {/* ============================================================
+            MOBILE: Illustrated Header + Scalloped Cream Signboard Card
+           ============================================================ */}
+          <div className="mx-auto flex max-w-md flex-col items-center md:hidden">
+            <div
+              className="relative w-full"
+              style={{ aspectRatio: "1024 / 473", containerType: "inline-size" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/footer-signboard.png"
+                alt="Milka Boo wooden signboard with cute purple cow holding bubble tea"
+                className="pointer-events-none h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(68,42,18,0.16)]"
+              />
+              {/* Plaque Logo on mobile */}
+              <div
+                className="absolute flex flex-col items-center justify-center"
+                style={{
+                  left: "10.3%",
+                  top: "29.5%",
+                  width: "11.1%",
+                  height: "24.8%",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/logo.png"
+                  alt="Milka Boo"
+                  className="w-[74%] h-auto object-contain"
+                />
+              </div>
+              {/* Tagline inside cream board on mobile */}
+              <div
+                className="absolute flex flex-col items-center justify-center text-center px-3"
+                style={{
+                  left: "24%",
+                  top: "35.5%",
+                  width: "66%",
+                  height: "43%",
+                }}
+              >
+                <span
+                  className="font-jamoa"
+                  style={{ fontSize: "4.8cqw", color: "#3b1f47", lineHeight: 1.1 }}
+                >
+                  Happiness in Every Cup
+                </span>
+                <span
+                  className="font-lato mt-1"
+                  style={{ fontSize: "2.6cqw", color: "#684e75" }}
+                >
+                  Handcrafted meadow bubble tea
+                </span>
+              </div>
             </div>
 
-            <div className="flex flex-col items-center gap-2.5 pt-6 text-center">
-              <EnvelopeIcon className="h-6 w-6" />
-              <h2 className="font-bherisi text-xl font-normal text-[#3b1f47]">
-                Stay Updated!
-              </h2>
-              <p className="font-lato text-xs text-[#4a3357] max-w-[230px]">
-                Get the latest flavours, updates, and special offers!
-              </p>
-
-              {subscribed ? (
-                <div className="w-full rounded-full bg-[#f3e4fe] py-2.5 text-xs font-semibold text-[#6b21a8]">
-                  Thanks for joining our meadow!
+            {/* Mobile Signboard Links Card */}
+            <div
+              className="mt-4 w-full rounded-[28px] px-6 py-7"
+              style={{
+                backgroundColor: "#fcecd9",
+                border: "3px solid #d7a660",
+                boxShadow: "0 12px 28px rgba(68, 42, 18, 0.14)",
+              }}
+            >
+              <div className="grid grid-cols-1 gap-6 pb-6 border-b border-[#d7a660]/30 sm:grid-cols-2">
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <LeafIcon className="h-6 w-6" />
+                  <h2 className="font-bherisi text-xl font-normal text-[#3b1f47]">
+                    Explore
+                  </h2>
+                  <ul className="flex flex-col gap-2 font-lato text-sm text-[#3c2747]">
+                    {EXPLORE_LINKS.map((item) => (
+                      <li key={item.label}>
+                        <Link
+                          href={item.href}
+                          className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              ) : (
-                <form
-                  onSubmit={handleSubmit}
-                  className="flex w-full items-center rounded-full bg-white p-1 pl-4 shadow-sm"
-                >
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email"
-                    aria-label="Email address"
-                    className="min-w-0 flex-1 bg-transparent font-lato text-xs text-[#3b1f47] outline-none placeholder:text-[#a291ae]"
-                  />
-                  <button
-                    type="submit"
-                    aria-label="Subscribe"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, #b86be8 0%, #8f35d4 100%)",
-                    }}
-                  >
-                    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
-                      <path
-                        d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5"
-                        stroke="currentColor"
-                        strokeWidth="2.1"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                </form>
-              )}
 
-              <div className="mt-4 flex items-center justify-center gap-3">
-                {SOCIAL_LINKS.map(({ label, href, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full"
-                    style={{
-                      backgroundColor: "#efd8fb",
-                      color: "#3b1f47",
-                    }}
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <HeadsetIcon className="h-6 w-6" />
+                  <h2 className="font-bherisi text-xl font-normal text-[#3b1f47]">
+                    Contact Us
+                  </h2>
+                  <ul className="flex flex-col items-center gap-2.5 font-lato text-sm text-[#3c2747]">
+                    <li className="font-medium">{CONTACT_INFO.address}</li>
+                    <li>
+                      <a
+                        href={CONTACT_INFO.phoneHref}
+                        className="font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
+                      >
+                        {CONTACT_INFO.phoneDisplay}
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href={CONTACT_INFO.emailHref}
+                        className="break-all font-medium no-underline transition-colors duration-150 hover:text-[#9333ea]"
+                      >
+                        {CONTACT_INFO.email}
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center gap-2.5 pt-6 text-center">
+                <EnvelopeIcon className="h-6 w-6" />
+                <h2 className="font-bherisi text-xl font-normal text-[#3b1f47]">
+                  Stay Updated!
+                </h2>
+                <p className="font-lato text-xs text-[#4a3357] max-w-[230px]">
+                  Get the latest flavours, updates, and special offers!
+                </p>
+
+                {subscribed ? (
+                  <div className="w-full rounded-full bg-[#f3e4fe] py-2.5 text-xs font-semibold text-[#6b21a8]">
+                    Thanks for joining our meadow!
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleSubmit}
+                    className="flex w-full items-center rounded-full bg-white p-1 pl-4 shadow-sm"
                   >
-                    <Icon className="h-4 w-4" />
-                  </a>
-                ))}
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your email"
+                      aria-label="Email address"
+                      className="min-w-0 flex-1 bg-transparent font-lato text-xs text-[#3b1f47] outline-none placeholder:text-[#a291ae]"
+                    />
+                    <button
+                      type="submit"
+                      aria-label="Subscribe"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #b86be8 0%, #8f35d4 100%)",
+                      }}
+                    >
+                      <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
+                        <path
+                          d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5"
+                          stroke="currentColor"
+                          strokeWidth="2.1"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </form>
+                )}
+
+                <div className="mt-4 flex items-center justify-center gap-3">
+                  {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={label}
+                      className="flex h-9 w-9 items-center justify-center rounded-full"
+                      style={{
+                        backgroundColor: "#efd8fb",
+                        color: "#3b1f47",
+                      }}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Bottom Centered Copyright over the Sunlit Grass */}
-        <div className="mt-4 flex justify-center md:mt-2">
-          <p
-            className="rounded-full px-6 py-1.5 font-lato text-xs font-bold tracking-wide sm:text-sm"
-            style={{
-              color: "#2a1b36",
-              background:
-                "radial-gradient(ellipse at center, rgba(255, 253, 224, 0.88) 0%, rgba(255, 253, 224, 0.35) 60%, rgba(255, 253, 224, 0) 100%)",
-              textShadow: "0 1px 6px rgba(255, 255, 240, 0.9)",
-            }}
-          >
-            © 2026 Milka Boo. All rights reserved.
-          </p>
-        </div>
-      </div>
-    </footer>
-  );
+            {/* Mobile Copyright over the Sunlit Grass */}
+            <div className="mt-5 flex justify-center md:hidden">
+              <p
+                className="rounded-full px-6 py-1.5 font-lato text-xs font-bold tracking-wide"
+                style={{
+                  color: "#2a1b36",
+                  background:
+                    "radial-gradient(ellipse at center, rgba(255, 253, 224, 0.88) 0%, rgba(255, 253, 224, 0.35) 60%, rgba(255, 253, 224, 0) 100%)",
+                  textShadow: "0 1px 6px rgba(255, 255, 240, 0.9)",
+                }}
+              >
+                © 2026 Milka Boo. All rights reserved.
+              </p>
+            </div>
+          </div>
+        </footer>
+        );
 }
